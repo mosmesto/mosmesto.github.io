@@ -1839,12 +1839,20 @@ body[data-page=map] .contact-fab, body.modal-lock .contact-fab, body:has(.concie
 [data-theme="dark"] .ip-dock .btn.black { color: #17181c; }
 
 /* ---------- тарифы: одинаковые крайние карточки, увеличенная центральная ---------- */
-.tariff-grid { align-items: stretch; grid-template-columns: minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr); padding-top: 40px; }
-.tariff-grid > .tariff-basic,.tariff-grid > .tariff-premium { margin-block: 18px; }
+.tariff-grid { align-items: stretch; grid-template-columns: minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr); padding-top: 32px; }
+.tariff-grid > .tariff-basic,.tariff-grid > .tariff-premium { margin-block: 12px; }
 .tariff-grid > .tariff-optimal { transform: none; margin-block: 0; }
-.tariff-grid > .tariff { box-sizing:border-box; align-self:stretch; }
-.tariff-grid > .tariff .more-btn { margin-top:auto; }
-@media (max-width: 900px) { .tariff-grid { grid-template-columns:minmax(0,1fr); grid-template-rows:1fr 1.10fr 1fr; grid-auto-rows:auto; gap:24px; padding-top:26px; } .tariff-grid > .tariff-basic,.tariff-grid > .tariff-premium { width:calc(100% - 16px); margin:0 auto; } .tariff-grid > .tariff-optimal { width:100%; margin:0; } }
+.tariff-grid > .tariff { box-sizing:border-box; align-self:stretch; gap:7px; padding:22px 22px 20px; }
+.tariff-grid > .tariff .tariff-price b { font-size:calc(34px * var(--ms-font-scale,1)); }
+.tariff-grid > .tariff .tariff-list { gap:6px; margin-top:4px; line-height:1.45; }
+.tariff-grid > .tariff .tariff-more:not(.open) { display:none; }
+.tariff-grid > .tariff .tariff-more.open { display:block; }
+.tariff-grid > .tariff .tariff-more.open > * { margin-top:0; }
+.tariff-grid > .tariff .more-btn { margin-top:4px; }
+.tariff-grid > .tariff .more-btn + .btn { margin-top:4px; }
+.tariff-grid > .tariff-optimal { padding-top:34px; padding-bottom:32px; }
+.tariff-grid:has(.tariff-more.open) > .tariff:not(:has(.tariff-more.open)) { align-self:start; }
+@media (max-width: 900px) { .tariff-grid { grid-template-columns:minmax(0,1fr); grid-template-rows:1fr 1.06fr 1fr; grid-auto-rows:auto; gap:18px; padding-top:24px; } .tariff-grid > .tariff-basic,.tariff-grid > .tariff-premium { width:calc(100% - 16px); margin:0 auto; } .tariff-grid > .tariff-optimal { width:100%; margin:0; padding-block:25px; } .tariff-grid:has(.tariff-more.open){grid-template-rows:auto auto auto} }
 .tariff-tag { min-height: 0; }
 
 /* ---------- статьи ---------- */
@@ -3237,27 +3245,27 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       <article class="tariff tariff-basic" data-plan="basic">
         <h3>Базовый</h3>
         <div class="tariff-price"><b>499&nbsp;₽</b> / мес</div>
-        <p class="tariff-tag">Удобный старт для регулярной аренды</p>
-        <ul class="tariff-list"><li>До 2 активных бронирований</li><li>Сервисная комиссия — 5%</li><li>Начисление 2% баллами</li><li>Оплата баллами до 10% стоимости аренды</li></ul>
-        <div class="tariff-more" id="more-basic"><p>Для самостоятельных специалистов и небольших команд, которым нужны рабочие пространства без лишних расходов.</p></div>
+        <p class="tariff-tag">Для регулярной аренды</p>
+        <ul class="tariff-list"><li>До 2 активных бронирований</li><li>Комиссия 5%</li><li>Начисление 2% баллами</li></ul>
+        <div class="tariff-more" id="more-basic"><ul class="tariff-list"><li>Оплата баллами до 10% стоимости аренды</li></ul><p>Для самостоятельных специалистов и небольших команд, которым нужны рабочие пространства без лишних расходов.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-basic">Показать полностью</button>
         <a class="btn plan-btn-blue" href="#/pay?plan=basic">Подключить</a>
       </article>
       <article class="tariff tariff-optimal" data-plan="optimal"><span class="plan-badge">Выгодно</span>
         <h3>Оптимальный</h3>
         <div class="tariff-price"><b>899&nbsp;₽</b> / мес</div>
-        <p class="tariff-tag">Максимум выгоды для регулярной работы</p>
-        <ul class="tariff-list"><li>До 4 активных бронирований</li><li>Сервисная комиссия — 2%</li><li>Начисление 4% баллами</li><li>Оплата баллами до 15% стоимости аренды</li><li>Бесплатная отмена за 24 часа до начала аренды</li></ul>
-        <div class="tariff-more" id="more-optimal"><p>Для активной работы и бизнеса: вдвое больше бронирований, сниженная комиссия и повышенное начисление баллов. При расходах на аренду 20 000 ₽ в месяц экономия относительно «Базового» составляет 200 ₽ без учёта баллов.</p></div>
+        <p class="tariff-tag">Для активной работы и бизнеса</p>
+        <ul class="tariff-list"><li>До 4 активных бронирований</li><li>Комиссия 2%</li><li>Начисление 4% баллами</li></ul>
+        <div class="tariff-more" id="more-optimal"><ul class="tariff-list"><li>Оплата баллами до 15% стоимости аренды</li><li>Бесплатная отмена за 24 часа до начала аренды</li></ul><p>При расходах на аренду 20 000 ₽ в месяц экономия относительно «Базового» составляет 200 ₽ без учёта баллов.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-optimal">Показать полностью</button>
         <a class="btn plan-btn-green btn-pulse" href="#/pay?plan=optimal">Подключить</a>
       </article>
       <article class="tariff tariff-premium" data-plan="premium">
         <h3>Премиум</h3>
         <div class="tariff-price"><b>1 499&nbsp;₽</b> / мес</div>
-        <p class="tariff-tag">Полная свобода для компаний</p>
-        <ul class="tariff-list"><li>Неограниченное количество активных бронирований</li><li>Сервисная комиссия — 1%</li><li>Начисление 5% баллами</li><li>Оплата баллами до 20% стоимости аренды</li><li>Бесплатная отмена за 24 часа до начала аренды</li><li>Оформление договоров для юридических лиц</li></ul>
-        <div class="tariff-more" id="more-premium"><p>Для компаний с несколькими проектами и меняющимся расписанием. Минимальная комиссия, максимальные возможности программы бонусов и документы для организаций.</p></div>
+        <p class="tariff-tag">Для компаний и команд</p>
+        <ul class="tariff-list"><li>Безлимит бронирований</li><li>Комиссия 1%</li><li>Начисление 5% баллами</li></ul>
+        <div class="tariff-more" id="more-premium"><ul class="tariff-list"><li>Оплата баллами до 20% стоимости аренды</li><li>Бесплатная отмена за 24 часа до начала аренды</li><li>Оформление договоров для юридических лиц</li></ul><p>Для компаний с несколькими проектами и меняющимся расписанием.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-premium">Показать полностью</button>
         <a class="btn plan-btn-gold" href="#/pay?plan=premium">Подключить</a>
       </article>
