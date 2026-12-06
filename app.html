@@ -620,10 +620,16 @@ body{background:var(--bg)}
 .bonus{background:#b45309!important;box-shadow:none!important;border-radius:16px}
 .promo{background:var(--surface)!important;color:var(--text)!important;box-shadow:none!important;border:1px solid var(--line)}
 .tbadge{background:#16a34a!important}
+@keyframes msPlanPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.tcard.t-optimal .btn[data-pl="optimal"]:hover{animation:msPlanPulse 1.1s ease-in-out infinite}}
 .pcx{background:#1d4ed8!important}
 #updb .x{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px;line-height:1}
 #updb{box-shadow:0 10px 26px rgba(0,0,0,.35)!important}
 </style>
+<script src="smart-search-v27.js"></script>
+<script src="support-engine-v31.js"></script>
+<link rel="stylesheet" href="map-markers.css">
+<script src="map-markers.js"></script>
 </head>
 <body>
 <div id="splash"><i></i><b>МосМесто</b><small>Единый сервис бронирования помещений</small></div>
@@ -1393,8 +1399,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     { id: "office-savelovskaya", hourPrice: 1200, lat: 55.793, lng: 37.5862, pic: "pic-o-green", type: "office", title: "Офис в БЦ класса B", price: 120000, unit: "мес", area: 70, people: 12, metro: "Савёловская", district: "САО", metroMin: 6, highwayKm: 0.8, power: 15, ceiling: 3, water: 1, vent: true, heat: true },
     { id: "office-chkalovskaya", hourPrice: 1900, lat: 55.757, lng: 37.6615, pic: "pic-o-small", type: "office", title: "Офис на 10–15 человек у Курского вокзала", price: 190000, unit: "мес", area: 75, people: 15, metro: "Чкаловская", district: "ЦАО", metroMin: 2, highwayKm: 0.6, power: 20, ceiling: 3.1, water: 1, vent: true, heat: true },
     { id: "coworking", lat: 55.7768, lng: 37.5845, type: "coworking", title: "Рабочее место в коворкинге", price: 18000, unit: "мес", area: 6, people: 30, metro: "Белорусская", district: "ЦАО", metroMin: 5, highwayKm: 0.3, power: 1, ceiling: 3.2, water: 0, vent: true, heat: true },
-    { id: "hall-12", lat: 55.7548, lng: 37.6572, pic: "pic-h-small", type: "hall", title: "Переговорная на 12 человек", price: 2500, unit: "час", area: 30, people: 12, metro: "Чкаловская", district: "ЦАО", metroMin: 3, highwayKm: 0.6, power: 5, ceiling: 3, water: 0, vent: true, heat: true },
-    { id: "hall-40", lat: 55.7305, lng: 37.6385, pic: "pic-h-big", type: "hall", title: "Конференц-зал на 40 человек", price: 6000, unit: "час", area: 90, people: 40, metro: "Павелецкая", district: "ЦАО", metroMin: 4, highwayKm: 0.4, power: 10, ceiling: 4, water: 1, vent: true, heat: true },
+    { id: "hall-12", lat: 55.7548, lng: 37.6572, pic: "pic-h-small", type: "hall", title: "Переговорная для деловых встреч (до 12 человек)", price: 2500, unit: "час", area: 30, people: 12, metro: "Чкаловская", district: "ЦАО", metroMin: 3, highwayKm: 0.6, power: 5, ceiling: 3, water: 0, vent: true, heat: true },
+    { id: "hall-40", lat: 55.7305, lng: 37.6385, pic: "pic-h-big", type: "hall", title: "Конференц-зал для деловых мероприятий (до 40 человек)", price: 6000, unit: "час", area: 90, people: 40, metro: "Павелецкая", district: "ЦАО", metroMin: 4, highwayKm: 0.4, power: 10, ceiling: 4, water: 1, vent: true, heat: true },
     { id: "warehouse-a", lat: 55.634, lng: 37.66, pic: "pic-w-a", type: "warehouse", title: "Склад класса A, 1200 м²", price: 900000, unit: "мес", area: 1200, people: 0, metro: "Кантемировская", district: "ЮАО", metroMin: 15, highwayKm: 1, power: 150, ceiling: 12, water: 2, vent: true, heat: true },
     { id: "warehouse-b", lat: 55.7565, lng: 37.755, pic: "pic-w-b", type: "warehouse", title: "Склад класса B, 400 м²", price: 260000, unit: "мес", area: 400, people: 0, metro: "Шоссе Энтузиастов", district: "ВАО", metroMin: 10, highwayKm: 0.5, power: 60, ceiling: 8, water: 1, vent: true, heat: false },
     { id: "warehouse-c", lat: 55.8885, lng: 37.664, pic: "pic-w-c", type: "warehouse", title: "Склад класса C, 250 м²", price: 110000, unit: "мес", area: 250, people: 0, metro: "Медведково", district: "СВАО", metroMin: 12, highwayKm: 0.7, power: 30, ceiling: 6, water: 0, vent: false, heat: false },
@@ -1417,7 +1423,7 @@ window.__THUMBS={"pic-office": 1, "pic-coworking": 1, "pic-hall": 1, "pic-wareho
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var qs=new URLSearchParams(location.search),DEMO=qs.get("demo")==="1",AUTO=qs.get("auto")==="1";
-var TYPES={office:"Офис",coworking:"Рабочее место",hall:"Зал для встреч",warehouse:"Склад",shop:"Торговое помещение",catering:"Общепит",production:"Производство",podcast:"Студия подкастов"};
+var TYPES={office:"Офис",coworking:"Рабочее место",hall:"Переговорные и конференц-залы",warehouse:"Склад",shop:"Торговое помещение",catering:"Общепит",production:"Производство",podcast:"Студия подкастов"};
 var TPIC={office:"pic-office",coworking:"pic-coworking",hall:"pic-hall",warehouse:"pic-warehouse",shop:"pic-office",catering:"pic-cafe",production:"pic-production",podcast:"pic-podcast"};
 var IC={
  home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',near:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
@@ -1440,7 +1446,7 @@ function nk(k){var u=lsGet("ms_user",null);return "ms_"+k+(u&&u.email?"@"+String
 var demoKey=false,demoBooks=null;
 function mkDemo(){var n=new Date(),h=3600e3,d=24*h;return [
  {id:"d1",kind:"Офис",type:"office",itemId:"office-chistye",title:"Офис у Чистых прудов",metro:"Чистые пруды",mode:"hours",hours:2,start:new Date(n.getTime()-40*60000).toISOString(),until:new Date(n.getTime()+80*60000).toISOString(),paid:3000,total:3000,docNo:1407,created:n.toISOString()},
- {id:"d2",kind:"Зал для встреч",type:"hall",itemId:"hall-40",title:"Зал для встреч на 30 человек",metro:"Тверская",mode:"hours",hours:3,start:new Date(n.getTime()-9*d).toISOString(),until:new Date(n.getTime()-9*d+3*h).toISOString(),paid:12600,total:12600,docNo:1398,created:n.toISOString()},
+ {id:"d2",kind:"Переговорные и конференц-залы",type:"hall",itemId:"hall-40",title:"Конференц-зал для деловых мероприятий",metro:"Тверская",mode:"hours",hours:3,start:new Date(n.getTime()-9*d).toISOString(),until:new Date(n.getTime()-9*d+3*h).toISOString(),paid:12600,total:12600,docNo:1398,created:n.toISOString()},
  {id:"d3",kind:"Запись на просмотр",title:"Склад класса B у МКАД",itemId:"warehouse-b",metro:"Нахабино",note:"запись на просмотр",viewAt:new Date(n.getTime()+2*d).toISOString(),created:n.toISOString()}]}
 function books(){if(DEMO||demoKey){demoBooks=demoBooks||mkDemo();return demoBooks}var l=lsGet(nk("bookings"),[]);return Array.isArray(l)?l:[]}
 function favs(){if(DEMO)return["office-chistye","hall-40"];var l=lsGet(nk("favorites"),[]);return Array.isArray(l)?l:[]}
@@ -1493,8 +1499,8 @@ function doSearch(txt){q=(txt||"").trim().toLowerCase();if(!q){return}var w=q.sp
  h+=res.length?res.map(function(l){return rrow(l)}).join(""):'<div class="empty"><div class="ico">'+svg("search")+'</div><p>Попробуйте станцию метро или тип помещения, например «склад» или «Тверская».</p></div>';
  openSheet(h)}
 /* ---------- карта ---------- */
-var pos=null,posNote="",map=null,pins={},sel=null,mType="all",meMk=null,tileWarned=false,carList=[],carTimer=null;
-var TCOL={office:"#4f7cff",coworking:"#c2455f",hall:"#d9b81f",warehouse:"#d08b3a",shop:"#3f9a3a",catering:"#e0607e",production:"#7d8494",podcast:"#5c9fff"};
+var pos=null,posNote="",map=null,pins={},mapPinLayer=null,sel=null,mType="all",meMk=null,tileWarned=false,carList=[],carTimer=null;
+var TCOL=MosMapPins.colors;
 function msMapPlace(l){return l.address?(l.address+' · адрес в объявлении, требует подтверждения'):('Район метро '+l.metro+' · точный адрес уточняется')}
 function msMapRoute(l,p){var dest=l.address||[l.lat,l.lng].join(',');var start=p?[p.lat,p.lng].join(','):'';return 'https://yandex.ru/maps/?rtext='+encodeURIComponent(start+'~'+dest)+'&rtt=mt'}
 function pinTxt(l){return l.unit==="час"?l.price+" ₽/ч":(l.price>=1000?Math.round(l.price/1000)+" тыс":l.price)+" ₽"}
@@ -1504,23 +1510,23 @@ function rNear(){
  if(!map){
   var chips='<button class="mchip on" data-mtype="all">Все</button>'+Object.keys(TYPES).map(function(k){return '<button class="mchip" data-mtype="'+k+'" style="--c:'+TCOL[k]+'"><i></i>'+TYPES[k]+'</button>'}).join("");
   el.innerHTML='<div id="mapc"></div><div class="mtop"><div class="msearch">'+svg("map")+'<span id="mcount">Москва</span><small>МосМесто</small></div><div class="mchips">'+chips+'</div></div><div class="mnote" id="mnote">Подложка карты загружается из интернета. Без сети видны только метки.</div><button class="mfab" data-act="fit" aria-label="Показать все">'+svg("web")+'</button><button class="mfab acc" id="locb" data-act="locate" aria-label="Где я">'+svg("near")+'</button><div class="mcar" id="mcar"></div>';
-  map=L.map("mapc",{zoomControl:false,tap:true,zoomSnap:.5,preferCanvas:true,fadeAnimation:false}).setView([55.751,37.618],10.5);
-  map.attributionControl.setPrefix(false);function farT(){$("#mapc").classList.toggle("far",map.getZoom()<12.5)}map.on("zoomend",farT);farT();
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,updateWhenIdle:true,keepBuffer:1,referrerPolicy:"origin",attribution:"© OpenStreetMap"}).on("tileerror",function(){if(!tileWarned){tileWarned=true;var n=$("#mnote");if(n)n.classList.add("on")}}).addTo(map);
-  LISTINGS.forEach(function(l){if(!l.lat)return;var m=L.marker([l.lat,l.lng],{icon:L.divIcon({className:"",html:'<div class="pin'+(l.type==="hall"?" hl":"")+'" style="--c:'+TCOL[l.type]+'">'+pinTxt(l)+'</div>',iconSize:[0,0]}),riseOnHover:true}).addTo(map);m.on("click",function(){select(l.id,false);itemSheet(l.id)});pins[l.id]=m});
+  map=L.map("mapc",{zoomControl:false,tap:true,zoomSnap:.5,preferCanvas:true,fadeAnimation:false,markerZoomAnimation:false}).setView([55.751,37.618],10.5);
+  map.attributionControl.setPrefix(false);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:1,referrerPolicy:"origin",attribution:"© OpenStreetMap"}).on("tileerror",function(){if(!tileWarned){tileWarned=true;var n=$("#mnote");if(n)n.classList.add("on")}}).addTo(map);
+  mapPinLayer=MosMapPins.create(map,LISTINGS,{onSelect:function(l){select(l.id,false);itemSheet(l.id);}});
   $("#mcar").addEventListener("scroll",function(){clearTimeout(carTimer);carTimer=setTimeout(function(){var c=$("#mcar"),w=c.firstChild?c.firstChild.getBoundingClientRect().width+12:1,i=Math.round(c.scrollLeft/w);if(carList[i]&&carList[i].id!==sel)select(carList[i].id,true)},140)});
   setTimeout(fitAll,120)
  }
  refresh();setTimeout(function(){map.invalidateSize()},380)}
 function fitAll(){if(!map)return;var pts=LISTINGS.filter(function(l){return l.lat&&(mType==="all"||l.type===mType)}).map(function(l){return[l.lat,l.lng]});if(pos)pts.push([pos.lat,pos.lng]);if(pts.length)map.fitBounds(pts,{paddingTopLeft:[24,130],paddingBottomRight:[24,250],maxZoom:14,animate:true})}
 function refresh(){
- carList=visList();Object.keys(pins).forEach(function(id){var l=item(id),on=mType==="all"||l.type===mType;if(on&&!map.hasLayer(pins[id]))pins[id].addTo(map);if(!on&&map.hasLayer(pins[id]))map.removeLayer(pins[id])});
+ carList=visList();if(mapPinLayer)mapPinLayer.setVisible(carList);
  var c=$("#mcar");c.innerHTML=carList.map(function(l){return '<div class="mc'+(l.id===sel?" sel":"")+'" data-sel="'+l.id+'"><div class="th '+picOf(l)+'"></div><div class="tx"><h4>'+esc(l.title)+'</h4><div class="meta">'+esc(l.metro||"")+(l.area?" · "+l.area+" м²":"")+'</div>'+(l._d!=null?'<div class="dd">'+dtxt(l._d)+" · "+walk(l._d)+'</div>':'')+'<div class="pr">'+priceTxt(l)+'</div></div></div>'}).join("");
  var n=$("#mcount");if(n)n.innerHTML=carList.length+" "+(carList.length%10===1&&carList.length!==11?"помещение":"помещений")+(pos?" · рядом с вами":" в Москве");
  $$(".mchip").forEach(function(b){b.classList.toggle("on",b.dataset.mtype===mType)});
  if(sel&&!carList.some(function(l){return l.id===sel}))sel=null;
  paintSel()}
-function paintSel(){Object.keys(pins).forEach(function(id){var e=pins[id].getElement();if(e){var p=e.firstChild;p.classList.toggle("sel",id===sel);e.style.zIndex=id===sel?9999:""}});$$(".mc").forEach(function(c){c.classList.toggle("sel",c.dataset.sel===sel)})}
+function paintSel(){if(mapPinLayer)mapPinLayer.setSelected(sel);$$(".mc").forEach(function(c){c.classList.toggle("sel",c.dataset.sel===sel)})}
 function select(id,fromCar){var l=item(id);if(!l||!map)return;sel=id;vib(8);paintSel();var z=Math.max(map.getZoom(),13),p=map.project([l.lat,l.lng],z).add([0,70]);map.setView(map.unproject(p,z),z,{animate:false});if(!fromCar){var c=$("#mcar"),i=carList.findIndex?carList.findIndex(function(x){return x.id===id}):0;if(i>-1&&c.firstChild){c.scrollTo({left:i*(c.firstChild.getBoundingClientRect().width+12),behavior:"smooth"})}}}
 function locate(){
  var b=$("#locb");function done(){if(b)b.classList.remove("busy")}
@@ -1609,13 +1615,12 @@ function itemSheet(id){var l=item(id);if(!l)return;viewedAdd(id);var f=favs().in
 var BK=null,SKIP=null;
 function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function hsh(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-var PROMOS={MOS10:{p:10,t:"Промокод MOS10"},FIRST:{p:15,t:"Промокод FIRST (первая бронь)",first:1},VIP:{p:7,t:"Промокод VIP"}};
 var demoBonus=1240,MN=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
-function getBonus(){if(DEMO)return demoBonus;return +localStorage.getItem("ms_app_bonus")||0}
-function setBonus(n){n=Math.max(0,Math.round(n));if(DEMO){demoBonus=n;return}try{localStorage.setItem("ms_app_bonus",String(n))}catch(e){}}
+function getBonus(){if(DEMO)return demoBonus;return user()?Math.max(0,Math.floor(+lsGet(nk("bonus"),0)||0)):0}
+function setBonus(n){n=Math.max(0,Math.round(n));if(DEMO){demoBonus=n;return}if(user())try{localStorage.setItem(nk("bonus"),String(n))}catch(e){}}
+function bonusRate(){return ({free:0,basic:2,optimal:4,premium:5})[planKey()]}
+function bonusLimit(){return ({free:0,basic:10,optimal:15,premium:20})[planKey()]}
 function doneBooks(){return books().filter(function(b){return b.total&&!b.cancelled})}
-function dealList(){var d=iso(new Date());return LISTINGS.map(function(l){return{l:l,h:hsh(l.id+d)}}).sort(function(a,b){return a.h-b.h}).slice(0,4).map(function(x){return{l:x.l,p:10+x.h%16}})}
-function dealFor(l){var r=dealList().filter(function(x){return x.l.id===l.id})[0];return r?r.p:0}
 function busyDay(l,d){var t=new Date(d+"T00:00:00"),td=new Date();td.setHours(0,0,0,0);if(t<td)return true;if(hsh(l.id+d)%100<22)return true;
  return books().some(function(b){if(b.cancelled||b.itemId!==l.id||!b.start||SKIP===b.id)return false;var s=new Date(b.start),u=new Date(b.until);s.setHours(0,0,0,0);return t>=s&&t<=u})}
 function calHtml(m,sel,busyFn,dayAttr,monAttr,clickBusy){var y=m.getFullYear(),mo=m.getMonth(),off=(new Date(y,mo,1).getDay()+6)%7,days=new Date(y,mo+1,0).getDate();
@@ -1623,26 +1628,24 @@ function calHtml(m,sel,busyFn,dayAttr,monAttr,clickBusy){var y=m.getFullYear(),m
  for(var i=0;i<off;i++)h+='<span></span>';
  for(var d=1;d<=days;d++){var k=y+"-"+pad(mo+1)+"-"+pad(d),bz=busyFn(k);h+='<button type="button" class="cdy'+(bz?(clickBusy?" owb":" bz"):"")+(k===sel?" sel":"")+'" '+(bz&&!clickBusy?"disabled ":"")+dayAttr+'="'+k+'">'+d+'</button>'}
  return h+'</div><div class="calleg"><span><i class="f"></i>свободно</span><span><i class="b"></i>занято</span></div></div>'}
-function bkOpen(id,from){var l=item(id);if(!l)return;SKIP=null;var hrs=l.unit==="час"||!!l.hourPrice,mon=l.unit!=="час",t=new Date(Date.now()+864e5),g=0;while(busyDay(l,iso(t))&&g++<60)t=new Date(t.getTime()+864e5);
+function bookingLimitReached(){return books().filter(function(b){return b.until&&!b.cancelled&&new Date(b.until)>new Date()}).length>=({free:1,basic:2,optimal:4,premium:Infinity})[planKey()]}
+function bkOpen(id,from){var l=item(id);if(!l)return;if(bookingLimitReached()){toast("Лимит активных броней достигнут. Выберите другой тариф.");return}SKIP=null;var hrs=l.unit==="час"||!!l.hourPrice,mon=l.unit!=="час",t=new Date(Date.now()+864e5),g=0;while(busyDay(l,iso(t))&&g++<60)t=new Date(t.getTime()+864e5);
  BK={id:id,mode:mon?"months":"hours",hrs:hrs,mon:mon,n:mon?1:2,date:iso(t),time:"10:00",month:new Date(t.getFullYear(),t.getMonth(),1),promo:"",pmsg:"",bonus:false,method:"card"};
  if(from&&from.mode&&((from.mode==="hours"&&hrs)||(from.mode==="months"&&mon))){BK.mode=from.mode;BK.n=Math.min(12,from.hours||from.months||BK.n)}
  bkDraw()}
-function bkCalc(l){var base=(BK.mode==="hours"?(l.hourPrice||l.price):l.price)*BK.n,lines=[],pc=0,dp=dealFor(l);
- if(dp){lines.push(["Акция дня",dp]);pc+=dp}
- if(doneBooks().length>0){lines.push(["Постоянный клиент",5]);pc+=5}
- var pr=BK.promo&&PROMOS[BK.promo];if(pr&&!(pr.first&&doneBooks().length>0)){lines.push([pr.t,pr.p]);pc+=pr.p}
- pc=Math.min(pc,30);var disc=Math.round(base*pc/100),after=base-disc,spend=BK.bonus?Math.min(getBonus(),Math.round(after*.3)):0,total=after-spend;
- return{base:base,lines:lines,pc:pc,disc:disc,after:after,spend:spend,total:total,earn:Math.floor(total*.05)}}
+function bkCalc(l){var base=(BK.mode==="hours"?(l.hourPrice||l.price):l.price)*BK.n,lines=[],pc=0,pk=planKey();
+ if(BK.mode==="months"&&BK.n>=6){lines.push(["Долгосрочная аренда",20]);pc=20}
+ var disc=Math.round(base*pc/100),after=base-disc,fee=Math.round(after*({free:.10,basic:.05,optimal:.02,premium:.01})[pk]),spend=BK.bonus?Math.min(getBonus(),Math.floor(after*bonusLimit()/100)):0,total=after+fee-spend;
+ return{base:base,lines:lines,pc:pc,disc:disc,after:after,fee:fee,spend:spend,total:total,earn:user()?Math.floor((after-spend)*bonusRate()/100):0}}
 function bkDraw(){var l=item(BK.id),c=bkCalc(l),times=[];for(var h=8;h<=20;h++)times.push(pad(h)+":00");
  var h='<div class="grip"></div><h3>Бронирование</h3><p class="meta" style="margin-bottom:12px">'+esc(l.title)+'</p>'+(BK.hrs&&BK.mon?'<div class="seg"><button data-bkmode="hours" class="'+(BK.mode==="hours"?"on":"")+'">На часы</button><button data-bkmode="months" class="'+(BK.mode==="months"?"on":"")+'">На месяцы</button></div>':'')+
  calHtml(BK.month,BK.date,function(d){return busyDay(l,d)},"data-bkday","data-bkmon")+
  '<div class="stp"><span>Начало</span><select class="fld" id="bkt" style="width:110px;margin:0">'+times.map(function(t){return '<option'+(t===BK.time?" selected":"")+'>'+t+'</option>'}).join("")+'</select></div>'+
  '<div class="stp"><span>'+(BK.mode==="hours"?"Сколько часов":"Сколько месяцев")+'</span><div class="ctl"><button data-bkn="-1" aria-label="Меньше">−</button><b>'+BK.n+(BK.mode==="hours"?" ч":" мес")+'</b><button data-bkn="1" aria-label="Больше">+</button></div></div>'+
  '<div class="kv"><span>Ставка</span><b>'+money(BK.mode==="hours"?(l.hourPrice||l.price):l.price)+' / '+(BK.mode==="hours"?"час":"мес")+'</b></div>'+
- c.lines.map(function(x){return '<div class="kv"><span>'+esc(x[0])+'</span><b style="color:var(--ok)">−'+x[1]+'%</b></div>'}).join("")+(c.pc===30?'<p class="meta" style="margin-top:6px">Скидки суммируются, максимум 30%.</p>':'')+
- '<div class="prow"><input class="fld" id="bkpromo" placeholder="Промокод" value="'+esc(BK.promo)+'" autocomplete="off"><button class="btn ghost" data-bkpromo>Применить</button></div><p class="meta" style="margin:4px 0 6px;'+(BK.pmsg&&/не|нельзя/.test(BK.pmsg)?"color:var(--bad)":"")+'">'+(BK.pmsg||"Попробуйте MOS10 или FIRST для первой брони")+'</p>'+
- (getBonus()>0?'<button class="swr" data-bkbonus><span class="sw'+(BK.bonus?" on":"")+'" style="margin:0"></span><span>Списать баллы<small>Доступно '+getBonus().toLocaleString("ru-RU")+' баллов, до 30% стоимости</small></span></button>':'')+
- '<div class="tot"><span style="color:var(--muted)">Итого</span><span>'+(c.disc||c.spend?'<span class="old">'+money(c.base)+'</span>':'')+'<b>'+money(c.total)+'</b></span></div><p class="meta" style="margin:0 0 10px;color:var(--ok)">+'+c.earn+' баллов за эту бронь (5%)</p>'+
+ c.lines.map(function(x){return '<div class="kv"><span>'+esc(x[0])+'</span><b style="color:var(--ok)">−'+x[1]+'%</b></div>'}).join("")+
+ (getBonus()>0&&bonusLimit()>0?'<button class="swr" data-bkbonus><span class="sw'+(BK.bonus?" on":"")+'" style="margin:0"></span><span>Списать баллы<small>Доступно '+getBonus().toLocaleString("ru-RU")+' баллов, до '+bonusLimit()+'% стоимости</small></span></button>':'')+
+ '<div class="kv"><span>Сервисная комиссия</span><b>'+money(c.fee)+'</b></div><div class="tot"><span style="color:var(--muted)">Итого</span><span>'+(c.disc||c.spend?'<span class="old">'+money(c.base)+'</span>':'')+'<b>'+money(c.total)+'</b></span></div><p class="meta" style="margin:0 0 10px;color:var(--ok)">+'+c.earn+' баллов за эту бронь ('+bonusRate()+'%)</p>'+
  '<button class="btn" style="width:100%" data-bkpay>'+svg("lock")+'К оплате</button>';
  var sh=$("#sheet"),y=sh.scrollTop;openSheet(h);sh.scrollTop=y}
 function bkPay(){var l=item(BK.id),st=new Date(BK.date+"T"+BK.time+":00");if(isNaN(st)||busyDay(l,BK.date)){toast("Выберите свободную дату в календаре");return}payOpen()}
@@ -1656,7 +1659,7 @@ function payFin(){if(BK.method==="card"){var n=($("#pn").value||"").replace(/\s/
   if(!m||+m[1]<1||+m[1]>12||new Date(2000+ +m[2],+m[1],0,23,59)<new Date()){toast("Проверьте срок действия карты");return}
   if(cv.length!==3){toast("Введите CVC из 3 цифр");return}}
  openSheet('<div class="grip"></div><div class="empty"><div class="ico" style="animation:spin 1s linear infinite">'+svg("lock")+'</div><h3>Обрабатываем платёж…</h3><p>Не закрывайте приложение</p></div>');setTimeout(bkFinish,1100)}
-function bkFinish(){if(!BK)return;var l=item(BK.id),c=bkCalc(l),st=new Date(BK.date+"T"+BK.time+":00"),en=new Date(st);
+function bkFinish(){if(!BK)return;if(bookingLimitReached()){closeSheet();toast("Лимит активных броней достигнут");return}var l=item(BK.id),c=bkCalc(l),st=new Date(BK.date+"T"+BK.time+":00"),en=new Date(st);
  if(BK.mode==="hours")en.setHours(en.getHours()+BK.n);else en.setMonth(en.getMonth()+BK.n);
  var no=(+localStorage.getItem("ms_app_doc")||1500)+1;try{localStorage.setItem("ms_app_doc",String(no))}catch(e){}
  var b={id:"app"+Date.now(),kind:TYPES[l.type]||"Помещение",type:l.type,itemId:l.id,title:l.title,metro:l.metro,mode:BK.mode,start:st.toISOString(),until:en.toISOString(),paid:c.total,total:c.total,docNo:no,created:new Date().toISOString(),base:c.base,discPct:c.pc,bonusSpent:c.spend,earned:c.earn,method:BK.method,promo:BK.promo||""};
@@ -1671,7 +1674,7 @@ function viewedGet(){var v=DEMO?["hall-40","warehouse-b"]:lsGet("ms_app_viewed",
 function viewedAdd(id){if(DEMO)return;var v=lsGet("ms_app_viewed",[]);if(!Array.isArray(v))v=[];v=[id].concat(v.filter(function(x){return x!==id})).slice(0,12);try{localStorage.setItem("ms_app_viewed",JSON.stringify(v))}catch(e){}}
 function catsHtml(){var n={},ex={};LISTINGS.forEach(function(l){n[l.type]=(n[l.type]||0)+1;if(!ex[l.type])ex[l.type]=l});
  var fv=favs().map(item).filter(Boolean),vw=viewedGet();
- return railSec("Акции дня",dealList(),function(x){return pcardDeal(x.l,x.p)})+railSec("Избранное",fv,pcard)+railSec("Вы смотрели",vw,pcard)+
+ return railSec("Избранное",fv,pcard)+railSec("Вы смотрели",vw,pcard)+
  '<div class="sec rv"><h2>Категории</h2></div><div class="cats rv">'+Object.keys(TYPES).filter(function(k){return n[k]}).map(function(k){return '<button class="cat '+picOf(ex[k])+'" data-cat="'+k+'"><span>'+TYPES[k]+'<small>'+n[k]+' '+(n[k]%10===1&&n[k]!==11?"вариант":n[k]%10>1&&n[k]%10<5&&(n[k]<10||n[k]>20)?"варианта":"вариантов")+'</small></span></button>'}).join("")+'</div><div class="promo rv">'+svg("bolt")+'<div><b>Нужно сегодня?</b><p>Почасовая аренда: от 1 часа</p></div><button class="btn" data-act="urgent">Смотреть</button></div>'}
 document.addEventListener("click",function(e){var t=e.target,el;
  if(el=t.closest("[data-mtype]")){mType=el.dataset.mtype;refresh();fitAll();vib(6);return}
@@ -1801,16 +1804,16 @@ document.addEventListener("change",function(e){if(e.target.id==="ifile"&&INSP)in
 initShake();
 
 /* ===== версия 2.0: сервис вокруг брони ===== */
-var APP_VERSION="2.3",CHANGELOG=[["2.3","3 декабря 2026",["Обновлённое окно МосМесто ID","Демонстрационные шестизначные коды с подтверждением на сайте","Плавная анимация успешного входа и регистрации","Яндекс ID: подготовка к подключению"]],["2.2","1 декабря 2026",["Фотогалереи: 3 изображения каждого из 21 помещения","Компактная главная страница","Единый поиск и фильтры","Дополнительные функции в отдельном меню","Шесть цветовых вариантов подсветки","Пять вариантов оригинальной иконки, включая красную на чёрном","Сохранение персонализации и обновление ресурсов PWA"]],["2.1","14 ноября 2026",["Новая иконка приложения","Главная и профиль в новом стиле, единое оформление всех экранов","Тарифы и условия аренды — как на сайте","AI-помощник в отдельном разделе","Вход и блокировка по отпечатку или Face ID"]],["2.0","8 ноября 2026",["Регистрация и вход прямо в приложении","Шторки закрываются свайпом вниз","Живой календарь занятости и оплата картой или через СБП","Промокоды, скидки постоянным клиентам и «Акции дня»","Бонусы: 5% баллами с каждой брони, списание до 30%","Перенос и отмена брони с понятными правилами возврата","Повтор прошлой брони в один клик","Чек и договор прямо в приложении","Чат поддержки по каждой брони","Отзывы с фото после аренды","«Вы смотрели» и «Избранное» на главной","Кабинет арендодателя: календарь, цены, фото и статистика","Маршрут на карте, «Я на месте», осмотр с фото, продление","Проверка обновлений и список изменений в профиле"]],["1.0","Ноябрь 2026",["Первый выпуск: поиск, карта, брони и цифровой ключ"]]];
+var APP_VERSION="2.3",CHANGELOG=[["2.3","3 декабря 2026",["Обновлённое окно МосМесто ID","Демонстрационные шестизначные коды с подтверждением на сайте","Плавная анимация успешного входа и регистрации","Яндекс ID: подготовка к подключению"]],["2.2","1 декабря 2026",["Фотогалереи: 3 изображения каждого из 21 помещения","Компактная главная страница","Единый поиск и фильтры","Дополнительные функции в отдельном меню","Шесть цветовых вариантов подсветки","Пять вариантов оригинальной иконки, включая красную на чёрном","Сохранение персонализации и обновление ресурсов PWA"]],["2.1","14 ноября 2026",["Новая иконка приложения","Главная и профиль в новом стиле, единое оформление всех экранов","Тарифы и условия аренды — как на сайте","Умный подбор в отдельном разделе","Вход и блокировка по отпечатку или Face ID"]],["2.0","8 ноября 2026",["Регистрация и вход прямо в приложении","Шторки закрываются свайпом вниз","Живой календарь занятости и оплата картой или через СБП","Промокоды, скидки постоянным клиентам и «Акции дня»","Бонусы: 5% баллами с каждой брони, списание до 30%","Перенос и отмена брони с понятными правилами возврата","Повтор прошлой брони в один клик","Чек и договор прямо в приложении","Чат поддержки по каждой брони","Отзывы с фото после аренды","«Вы смотрели» и «Избранное» на главной","Кабинет арендодателя: календарь, цены, фото и статистика","Маршрут на карте, «Я на месте», осмотр с фото, продление","Проверка обновлений и список изменений в профиле"]],["1.0","Ноябрь 2026",["Первый выпуск: поиск, карта, брони и цифровой ключ"]]];
 function shrink(f,max,cb){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var sc=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cb(cv.toDataURL("image/jpeg",.62))};im.onerror=function(){cb(null)};im.src=u}
 function memGet(k,def){return lsGet(k,def)}
 function memSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Не хватило памяти устройства");return false}}
 /* отмена и перенос */
-function refundPct(b){var h=(new Date(b.start)-Date.now())/36e5;return h>24?100:h>2?50:0}
-function rulesHtml(p){return [[100,"Больше чем за 24 часа до начала","возврат 100%"],[50,"За 2–24 часа до начала","возврат 50%"],[0,"Меньше 2 часов или бронь уже идёт","без возврата"]].map(function(r){return '<div class="rule'+(r[0]===p?" on":"")+'"><span>'+r[1]+'</span><b>'+r[2]+'</b></div>'}).join("")}
+function refundPct(b){var h=(new Date(b.start)-Date.now())/36e5;return (planKey()==="optimal"||planKey()==="premium")&&h>=24?100:0}
+function rulesHtml(p){return [[100,"Оптимальный и Премиум: не позднее чем за 24 часа до начала","возврат 100%"],[0,"В остальных случаях","без возврата"]].map(function(r){return '<div class="rule'+(r[0]===p?" on":"")+'"><span>'+r[1]+'</span><b>'+r[2]+'</b></div>'}).join("")}
 function cancelOpen(id){var b=bookById(id);if(!b||!b.start||b.cancelled)return;var p=refundPct(b),ref=Math.round((b.paid||b.total||0)*p/100);
  openSheet('<div class="grip"></div><h3>Отмена брони</h3><p class="meta" style="margin-bottom:12px">'+esc(b.title)+' · '+esc(period(b))+'</p>'+rulesHtml(p)+'<div class="tot"><span style="color:var(--muted)">Вернём</span><b>'+money(ref)+'</b></div><p class="meta" style="margin-bottom:12px">Возврат на способ оплаты за 1–3 дня (демо-режим: деньги не списывались).</p><button class="btn" style="width:100%;background:linear-gradient(135deg,#ff6b81,#e0415b)" data-cancelok="'+esc(id)+'">Отменить бронь</button><button class="btn ghost" style="width:100%;margin-top:10px" data-bk="'+esc(id)+'">Не отменять</button>')}
-function cancelDo(id){var b=bookById(id),p=refundPct(b),ref=Math.round((b.paid||b.total||0)*p/100);updBook(id,{cancelled:new Date().toISOString(),refund:ref});if(b.earned)setBonus(getBonus()-b.earned);if(b.bonusSpent)setBonus(getBonus()+Math.round(b.bonusSpent*p/100));vib([30,60,30]);buildTabs();
+function cancelDo(id){var b=bookById(id);if(!b||b.cancelled)return;var p=refundPct(b),ref=Math.round((b.paid||b.total||0)*p/100);updBook(id,{cancelled:new Date().toISOString(),refund:ref});setBonus(getBonus()-(b.earned||0)+Math.round((b.bonusSpent||0)*p/100));vib([30,60,30]);buildTabs();
  notify("Бронь отменена","«"+b.title+"»: возврат "+money(ref),id);
  openSheet('<div class="grip"></div><div class="okc" style="background:linear-gradient(135deg,#8a8fa8,#5d6179)">'+svg("check")+'</div><h3 style="text-align:center">Бронь отменена</h3><p class="meta" style="justify-content:center;text-align:center;margin:6px 0 14px">Возврат: '+money(ref)+' ('+p+'%)</p><button class="btn ghost" style="width:100%" data-tab-go="books">Мои брони</button>');if(cur==="books"||cur==="home")render(cur)}
 var RS=null;
@@ -1867,8 +1870,8 @@ function checkUpd(manual){if(DEMO||location.protocol==="file:"||!navigator.onLin
  if(manual)toast("Проверяем обновления…");
  fetch("app.html?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/var APP_VERSION="([\d.]+)"/.exec(t);if(m&&m[1]!==APP_VERSION)showUpd(m[1]);else if(manual)toast("У вас последняя версия "+APP_VERSION)}).catch(function(){if(manual)toast("Не удалось проверить обновление")})}
 function applyUpd(){try{navigator.serviceWorker.getRegistration().then(function(r){if(r)return r.update()}).finally(function(){location.reload()})}catch(e){location.reload()}}
-function bonusCard(){var b=getBonus();return '<button class="bonus rv" data-act="bonus"><span class="coin">₽</span><span><b>'+b.toLocaleString("ru-RU")+' баллов</b><small>5% с каждой брони · 1 балл = 1 ₽</small></span></button>'}
-function bonusOpen(){openSheet('<div class="grip"></div><h3>Бонусы и промокоды</h3><p class="meta" style="margin-bottom:10px">Баланс: '+getBonus().toLocaleString("ru-RU")+' баллов</p><div class="kv"><span>Начисление</span><b>5% от оплаты</b></div><div class="kv"><span>Списание</span><b>до 30% стоимости</b></div><div class="kv"><span>Постоянный клиент</span><b>−5% после первой брони</b></div><h4 style="margin:16px 0 8px">Промокоды</h4><div class="kv"><span>MOS10</span><b>−10%</b></div><div class="kv"><span>FIRST</span><b>−15% на первую бронь</b></div><div class="kv"><span>VIP</span><b>−7%</b></div><p class="meta" style="margin-top:12px">Скидки суммируются, максимум 30%. Введите промокод при бронировании.</p>')}
+function bonusCard(){var b=getBonus();return '<button class="bonus rv" data-act="bonus"><span class="coin">₽</span><span><b>'+b.toLocaleString("ru-RU")+' баллов</b><small>МосМесто Бонус · '+(bonusRate()?bonusRate()+'% от аренды':'Подключите подписку')+'</small></span></button>'}
+function bonusOpen(){openSheet('<div class="grip"></div><h3>МосМесто Бонус</h3><p class="meta">Баланс: '+getBonus().toLocaleString("ru-RU")+' баллов</p><div class="kv"><span>Начисление</span><b>'+bonusRate()+'%</b></div><div class="kv"><span>1 балл</span><b>1 ₽</b></div><div class="kv"><span>Оплата баллами</span><b>до '+bonusLimit()+'% аренды</b></div><p class="meta">Баллы начисляются на оплаченную деньгами часть аренды. Условия зависят от подписки. Программа демонстрационная.</p>')}
 function bkMore(b,l){if(b.viewAt&&!b.start)return"";var n=Date.now(),up=b.start&&new Date(b.until)>n&&!b.cancelled,end=b.start&&new Date(b.until)<=n&&!b.cancelled,a=[];
  if(b.total)a.push('<button class="btn ghost" data-rcpt="'+esc(b.id)+'">'+svg("check")+'Чек</button><button class="btn ghost" data-ctr="'+esc(b.id)+'">'+svg("book")+'Договор</button>');
  a.push('<button class="btn ghost" data-chat="'+esc(b.id)+'">'+svg("share")+'Чат</button>');
@@ -1876,11 +1879,9 @@ function bkMore(b,l){if(b.viewAt&&!b.start)return"";var n=Date.now(),up=b.start&
  if((end||b.cancelled)&&l&&b.start)a.push('<button class="btn ghost" data-rep="'+esc(b.id)+'">'+svg("dice")+'Повторить</button>');
  if(end&&!b.reviewed)a.push('<button class="btn ghost" data-rev="'+esc(b.id)+'">'+svg("heart")+'Отзыв</button>');
  return '<div class="acts" style="margin-top:10px">'+a.join("")+'</div>'}
-function dealPush(){if(!set.notif||DEMO)return;var d=iso(new Date());if(localStorage.getItem("ms_app_deal")===d)return;try{localStorage.setItem("ms_app_deal",d)}catch(e){}var x=dealList()[0];notify("Акция дня: −"+x.p+"%",x.l.title+" — забронируйте сегодня","deal")}
 document.addEventListener("click",function(e){var t=e.target,el;
  if(el=t.closest("[data-bkday]")){BK.date=el.dataset.bkday;bkDraw();return}
  if(el=t.closest("[data-bkmon]")){BK.month=new Date(BK.month.getFullYear(),BK.month.getMonth()+(+el.dataset.bkmon),1);bkDraw();return}
- if(t.closest("[data-bkpromo]")){var c=($("#bkpromo").value||"").trim().toUpperCase();if(!c){BK.promo="";BK.pmsg="";bkDraw();return}var p=PROMOS[c];if(!p)BK.pmsg="Промокод «"+c+"» не найден";else if(p.first&&doneBooks().length>0)BK.pmsg="Этот промокод действует только на первую бронь, нельзя применить";else{BK.promo=c;BK.pmsg="Промокод применён: −"+p.p+"%";vib(10)}if(!p||(p.first&&doneBooks().length>0))BK.promo="";bkDraw();return}
  if(t.closest("[data-bkbonus]")){BK.bonus=!BK.bonus;bkDraw();return}
  if(el=t.closest("[data-paym]")){BK.method=el.dataset.paym;payOpen();return}
  if(t.closest("[data-payfin]")){payFin();return}
@@ -1973,7 +1974,7 @@ document.addEventListener("click",function(e){var t=e.target,el;
  function end(){if(!on)return;on=false;var fast=dy/Math.max(1,Date.now()-t0)>.6;s.style.transition="";s.style.transform="";if(dy>110||(dy>40&&fast))closeSheet();dy=0}
  s.addEventListener("touchend",end);s.addEventListener("touchcancel",end)})();
 
-/* ---------- v7: новая главная и профиль, AI-помощник, биометрия ---------- */
+/* ---------- v7: новая главная и профиль, Умный подбор, биометрия ---------- */
 IC.ai='<path d="M12 3l1.800 4.700L18.500 9.500l-4.700 1.800L12 16l-1.800-4.700L5.500 9.500l4.700-1.800z"/><path d="M19 15l.8 2.200L22 18l-2.200.8L19 21l-.8-2.200L16 18l2.200-.8z"/><path d="M5 16l.6 1.600L7.200 18.200l-1.600.6L5 20.400l-.6-1.600L2.800 18.200l1.600-.6z"/>';
 IC.fp='<path d="M12 10a2 2 0 0 0-2 2c0 1.020-.1 2.510-.26 4"/><path d="M14 13.120c0 2.380 0 6.380-1 8.880"/><path d="M17.290 21.020c.12-.6.43-2.300.5-3.020"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.800 16c.2-2 .131-5.354 0-6"/><path d="M5 19.500C5.500 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.650 22c.21-.66.45-1.320.57-2"/><path d="M9 6.800a6 6 0 0 1 9 5.200v2"/>';
 IC.shield='<path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6z"/><path d="M9 12l2 2 4-4"/>';
@@ -1983,11 +1984,11 @@ function plural(n){return n+" "+(n%10===1&&n!==11?"вариант":n%10>1&&n%10<
 /* ----- главная ----- */
 function catsHtml(){var n={},ex={};LISTINGS.forEach(function(l){n[l.type]=(n[l.type]||0)+1;if(!ex[l.type])ex[l.type]=l});
  var fv=favs().map(item).filter(Boolean),vw=viewedGet();
- return railSec("Акции дня",dealList(),function(x){return pcardDeal(x.l,x.p)})+railSec("Избранное",fv,pcard)+railSec("Вы смотрели",vw,pcard)+
+ return railSec("Избранное",fv,pcard)+railSec("Вы смотрели",vw,pcard)+
  '<div class="sec rv"><h2>Категории</h2></div><div class="catr rv">'+Object.keys(TYPES).filter(function(k){return n[k]}).map(function(k){return '<button class="cat '+picOf(ex[k])+'" data-cat="'+k+'"><span>'+TYPES[k]+'<small>'+plural(n[k])+'</small></span></button>'}).join("")+'</div>'+
  '<div class="promo rv">'+svg("bolt")+'<div><b>Нужно сегодня?</b><p>Почасовая аренда: от 1 часа</p></div><button class="btn" data-act="urgent">Смотреть</button></div>'}
 
-/* ----- AI-помощник ----- */
+/* ----- Умный подбор ----- */
 var aiHist=[],aiBusy=false;
 function aiNorm(s){return String(s).toLowerCase().replace(/ё/g,"е")}
 var AI_TW=[["podcast",/подкаст|студи|запис|стрим/],["coworking",/коворк|рабоч\w* мест|место для работы/],["hall",/переговор|конференц|зал|встреч|презентац|тренинг/],["office",/офис/],["warehouse",/склад|хранен/],["catering",/кафе|ресторан|общепит|кофейн/],["shop",/магазин|торгов|бутик|ритейл/],["production",/производ|цех/]];
@@ -2010,8 +2011,8 @@ function aiAnswer(q){var t=aiNorm(q),crit=[],res=LISTINGS.slice(),type=null;
  var top=res.slice(0,3);
  if(!top.length)return{text:"По запросу ("+crit.join(", ")+") свободных помещений нет. Попробуйте увеличить бюджет или убрать часть условий.",items:[]};
  return{text:"Нашёл "+top.length+" "+(top.length===1?"вариант":"варианта")+": "+crit.join(", ")+"."+(when?" Бронь на «"+when[1]+"» можно оформить из карточки.":"")+" Откройте нужный, чтобы посмотреть детали и забронировать.",items:top}}
-function aiSystem(){var d=new Date();return "Ты — дружелюбный AI-помощник сервиса аренды коммерческих помещений «МосМесто» в Москве. Отвечай по-русски, понятно и по делу, обычно в 2–5 предложениях. Можешь отвечать на любые вопросы (учёба, расчёты, советы, знания), не только про аренду. Не выдумывай факты: если не уверен — скажи об этом. "+
- "Факты о сервисе: типы помещений — офисы, склады, магазины, кафе, переговорные, коворкинги, студии подкастов, производство. Скидка 20% на длительную аренду. Тарифы: Бесплатно (комиссия 10%), Базовый 149 ₽/мес, Оптимальный 299 ₽/мес, Премиум 499 ₽/мес. Оплата картой или по счёту (в учебном проекте оплата демонстрационная). Сегодня "+d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Если человек ищет помещение — попроси назвать тип, площадь или число людей, бюджет и метро."}
+function aiSystem(){var d=new Date();return "Ты — дружелюбный Умный подбор сервиса аренды коммерческих помещений «МосМесто» в Москве. Отвечай по-русски, понятно и по делу, обычно в 2–5 предложениях. Можешь отвечать на любые вопросы (учёба, расчёты, советы, знания), не только про аренду. Не выдумывай факты: если не уверен — скажи об этом. "+
+ "Факты о сервисе: типы помещений — офисы, склады, магазины, кафе, переговорные, коворкинги, студии подкастов, производство. Скидка 20% на длительную аренду. Тарифы: Базовый 499 ₽/мес, Оптимальный 899 ₽/мес, Премиум 1 499 ₽/мес. Оплата картой или по счёту (в учебном проекте оплата демонстрационная). Сегодня "+d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Если человек ищет помещение — попроси назвать тип, площадь или число людей, бюджет и метро."}
 function aiLLM(q){aiHist.push({role:"user",content:q});var msgs=[{role:"system",content:aiSystem()}].concat(aiHist.slice(-10));
  var ctl=typeof AbortController==="function"?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},30000);
  return fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs}),signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(j){clearTimeout(to);var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error("empty");aiHist.push({role:"assistant",content:t});return t},function(e){clearTimeout(to);aiHist.pop();throw e})}
@@ -2020,30 +2021,33 @@ function aiOffline(q){var t=aiNorm(q).trim(),d=new Date();
  if(/^(привет|здравствуй|добрый|хай|hello|hi)/.test(t))return "Здравствуйте! Чем могу помочь? Подберу помещение или отвечу на другой вопрос.";
  if(/спасибо|благодар/.test(t))return "Пожалуйста! Обращайтесь ещё.";
  if(/который час|сколько времени/.test(t))return "Сейчас "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+".";
- if(/тариф|подписк/.test(t))return "Тарифы: Бесплатно (комиссия 10%), Базовый 149 ₽/мес, Оптимальный 299 ₽/мес, Премиум 499 ₽/мес.";
+ if(/тариф|подписк/.test(t))return "Тарифы: Базовый 499 ₽/мес, Оптимальный 899 ₽/мес, Премиум 1 499 ₽/мес.";
  if(/скидк/.test(t))return "На длительную аренду действует скидка 20%.";
  return "Сейчас нет связи с сервисом нейросети. Проверьте интернет и попробуйте ещё раз. Подбор помещений работает и без сети: напишите тип, бюджет и метро."}
 function aiTime(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())}
 function aiAdd(cls,html){var c=$("#aichat");if(!c)return null;var d=document.createElement("div");d.className="aim "+cls;d.innerHTML=html+'<span class="ait">'+aiTime()+'</span>';c.appendChild(d);c.scrollTop=c.scrollHeight;return d}
 function aiMini(l){return '<div class="aimini"><div class="aith '+picOf(l)+'"></div><div class="aitx"><b>'+esc(l.title)+'</b><small>'+money(l.price)+' / '+(l.unit==="час"?"час":"мес")+' · м. '+esc(l.metro||"")+' · '+l.area+' м²</small></div><button class="btn sm" data-open="'+l.id+'">Открыть</button></div>'}
+var appFinder=MosSmartSearch.create(LISTINGS,money);
+var aiMode="search";
 function aiAsk(q){q=(q||"").trim();if(!q||aiBusy)return;aiAdd("user",esc(q));vib(6);
- var wait=aiAdd("bot",'<span class="aityp"><span></span><span></span><span></span></span>'),a=aiAnswer(q),n=aiNorm(q);
+ var wait=aiAdd("bot",'<span class="aityp"><span></span><span></span><span></span></span>'),a=appFinder.answer(q),n=aiNorm(q);
  var gen=/^\s*(что|как|почему|зачем|кто|где|когда|сколько|какой|какая|какие|расскажи|объясни|напиши|посчитай|переведи|придумай|помоги|подскажи|можно ли|стоит ли)/.test(n)&&!/подбер|найд|покажи|ищу/.test(n)&&!a.items.length;
  aiBusy=true;
  function show(html,items,delay){setTimeout(function(){if(wait){wait.innerHTML='<div>'+html+'</div>'+(items||[]).map(aiMini).join("")+'<span class="ait">'+aiTime()+'</span>';var c=$("#aichat");if(c)c.scrollTop=c.scrollHeight}aiBusy=false},delay)}
- if(!gen){show(esc(a.text),a.items,800+a.items.length*200);return}
- aiLLM(q).then(function(t){show(fmtAI(t),[],100)},function(){show(esc(aiOffline(q)),[],300)})}
-var AI_CHIPS=["Коворкинг на 10 человек","Офис на 10 человек у метро Чкаловская","Склад от 300 м² до 500 тыс","Студия подкастов у Маяковской","Помещение под кафе в центре","Расскажи интересный факт о Москве"];
-function rAi(){var el=$("#s-ai");if(el.dataset.built)return;el.dataset.built="1";
- el.innerHTML='<div class="aih"><div class="bot">'+svg("ai")+'</div><div><h2>AI-помощник</h2><span class="aion"><i></i>онлайн · подберу помещение и отвечу на вопросы</span></div></div>'+
- '<div class="aich">'+AI_CHIPS.map(function(c){return '<button class="chip" data-aiq="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+'</div>'+
+ if(aiMode==="support"){show(fmtAI(MosSupport.reply(q,{plan:planKey(),signedIn:!!user(),bookings:books()})),[],300);return}
+ if(!a.general){show(esc(a.text)+((a.matches||[]).map(function(m){return '<br><b>'+esc(m.listing.title)+'</b>: '+esc(m.priceText)+' — '+esc(m.reasons.join(', '))}).join('')),a.items,300);return}
+ show(esc(a.text),[],250)}
+var AI_CHIPS=["Коворкинг на 10 человек","Офис на 10 человек у метро Чкаловская","Склад от 300 м² до 500 тыс","Студия подкастов у Маяковской","Помещение под кафе в центре","Провести презентацию на 20 человек"];
+function rAi(){var el=$("#s-ai");if(el.dataset.built===aiMode)return;el.dataset.built=aiMode;var support=aiMode==="support";
+ el.innerHTML='<div class="aih">'+(support?'<button class="round bk" data-tab-go="me" aria-label="Назад">'+svg("chev")+'</button>':'')+'<div class="bot">'+svg("ai")+'</div><div><h2>'+(support?'AI-помощник':'Умный подбор')+'</h2><span class="aion">'+(support?'Персональная поддержка':'Подбор по вашей задаче')+'</span></div></div>'+
+ (support?'':'<div class="aich">'+AI_CHIPS.map(function(c){return '<button class="chip" data-aiq="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+'</div>')+
  '<div class="aichat" id="aichat" aria-live="polite"></div>'+
- '<form class="aif" id="aif"><input name="q" placeholder="Опишите, что ищете…" autocomplete="off" enterkeyhint="send" aria-label="Сообщение"><button aria-label="Отправить">'+svg("send")+'</button></form>';
- aiAdd("bot","Здравствуйте! Опишите тип помещения, число людей или площадь, бюджет и метро — я подберу варианты. Ещё могу ответить на любой другой вопрос."+'<div class="aihint">Пример: «офис на 10 человек у Чкаловской до 200 тыс»</div>')}
+ '<form class="aif" id="aif"><input name="q" placeholder="'+(support?'Напишите ваш вопрос…':'Опишите, что ищете…')+'" autocomplete="off" enterkeyhint="send" aria-label="Сообщение"><button aria-label="Отправить">'+svg("send")+'</button></form>';
+ aiAdd("bot",support?"Здравствуйте! Я помогу с аккаунтом, бронированиями, оплатой, документами и ключом. Расскажите, что произошло.":"Здравствуйте! Опишите тип помещения, число людей или площадь, бюджет и метро — я подберу варианты. Уточняйте условия следующим сообщением."+'<div class="aihint">Пример: «офис на 10 человек у Чкаловской до 200 тыс»</div>')}
 document.addEventListener("submit",function(e){if(e.target.id==="aif"){e.preventDefault();var i=e.target.elements.q;aiAsk(i.value);i.value=""}});
 document.addEventListener("click",function(e){var t=e.target,el;
  if(el=t.closest("[data-aiq]")){var q0=el.dataset.aiq;if(cur!=="ai"){go("ai");setTimeout(function(){aiAsk(q0)},380)}else aiAsk(q0);return}
- if(t.closest("[data-aigo]")){go("ai");return}});
+ if(t.closest("[data-ai-support]")){aiMode="support";go("ai");return}if(t.closest("[data-aigo]")){aiMode="search";go("ai");return}});
 
 /* ----- биометрия (WebAuthn: отпечаток / Face ID устройства) ----- */
 var demoBio=false;function bq(x){var r=$("#lock")||$("#sheet");return r.querySelector(x)}
@@ -2099,7 +2103,7 @@ function rHome(){
  $("#s-home").innerHTML='<div class="top"><div class="brand"><i></i>МосМесто</div><button class="round" data-act="notif" aria-label="Уведомления">'+svg("bell")+'</button><button class="round av" data-tab-go="me" aria-label="Профиль">'+(ini?esc(ini):svg("me"))+'</button></div>'+ib+
  '<div class="hello rv">'+g+(u&&u.name?", "+esc(String(u.name).split(" ")[0]):"")+'</div><h1 class="title rv">Куда <em>заедем</em> сегодня?</h1>'+
  '<form class="search rv" id="sf">'+svg("search")+'<input id="sq" type="search" placeholder="Метро, тип или название" autocomplete="off" enterkeyhint="search" value="'+esc(q)+'"><button type="button" class="mic" id="mic" aria-label="Голосовой поиск">'+svg("mic")+'</button></form>'+
- '<button class="aibn rv" data-aigo><span class="bot">'+svg("ai")+'</span><span><b>Спросите AI-помощника</b><small>Опишите, что нужно, и он подберёт помещение</small></span><span class="go">'+svg("chev")+'</span></button>'+
+ '<button class="aibn rv" data-aigo><span class="bot">'+svg("ai")+'</span><span><b>Умный подбор пространства</b><small>Опишите, что нужно, и он подберёт помещение</small></span><span class="go">'+svg("chev")+'</span></button>'+
  '<div class="tiles rv"><button class="tile t1" data-act="nearme"><b>'+svg("near")+'</b>Рядом</button><button class="tile t2" data-act="urgent"><b>'+svg("bolt")+'</b>Срочно</button><button class="tile t3" data-act="surprise"><b>'+svg("dice")+'</b>Сюрприз</button><button class="tile t4" data-tab-go="books"><b>'+svg("book")+'</b>Брони</button></div>'+hero+catsHtml();
 }
 
@@ -2167,12 +2171,12 @@ a("store",h+'<path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></sv
 a("wh",h+'<path d="M3 21V9l9-5 9 5v12M7 21v-7h10v7M7 17.500h10"/></svg>');
 a("dots",h+'<circle cx="5" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="19" cy="12" r="1.200"/></svg>');
 a("tag",h+'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.500" cy="8.500" r="1.200"/></svg>')})();
-var PL={free:{name:"Бесплатно",price:0,tag:"Для разовых задач",pts:["Доступ ко всей карте и фильтрам","Строго 1 активное бронирование за раз","Стандартная сервисная комиссия — 10%"],more:["Подходит, если помещение нужно время от времени: переговорная на вечер или склад на месяц. Когда бронь закончится или вы её отмените, можно оформить следующую. AI-помощник и все фильтры доступны без ограничений."]},
- basic:{name:"Базовый",price:149,tag:"Для тех, кто бронирует чаще",pts:["До 2 активных бронирований одновременно","Сниженная сервисная комиссия — 5% на все заказы"],more:["Всё из бесплатного тарифа: карта, фильтры, AI-помощник","Экономия начинается с первой брони: на заказе за 3 000 ₽ комиссия меньше на 150 ₽ — это почти вся цена подписки"]},
- optimal:{name:"Оптимальный",price:299,badge:"Выгодно",tag:"Выбор малого бизнеса и фрилансеров",pts:["Максимум 3 активных бронирования одновременно","0% комиссии сервиса — чистая цена от владельцев площадок","Скидка 10% на долгосрочную аренду складов"],more:["3 брони по 5 000 ₽ в месяц на бесплатном тарифе — это 1 500 ₽ комиссии. С «Оптимальным» чистая экономия — 1 201 ₽ в месяц","Склады от 6 месяцев дешевле на 30%: 20% за срок и ещё 10% по тарифу","Цифровой смарт-ключ с QR-кодом в личном кабинете"]},
- premium:{name:"Премиум",price:499,tag:"Для компаний и event-агентств",pts:["Полный безлимит одновременных заказов","0% комиссии и бесплатная отмена за 24 часа"],more:["Автоматическая генерация договоров аренды для юридических лиц","Всё из «Оптимального», включая скидку 10% на склады","Договор с реквизитами вашей компании формируется в личном кабинете сразу после оплаты","Отмена не позже чем за сутки до начала возвращает всю сумму; консьерж-чат с личным менеджером"]}};
+var PL={free:{name:"Без подписки",price:0},
+ basic:{name:"Базовый",price:499,tag:"Удобный старт для регулярной аренды",pts:["До 2 активных бронирований","Сервисная комиссия — 5%","Начисление 2% баллами","Оплата баллами до 10% стоимости аренды"],more:["Для самостоятельных специалистов и небольших команд."]},
+ optimal:{name:"Оптимальный",price:899,badge:"Выгодно",tag:"Максимум выгоды для регулярной работы",pts:["До 4 активных бронирований","Сервисная комиссия — 2%","Начисление 4% баллами","Оплата баллами до 15% стоимости аренды","Бесплатная отмена за 24 часа до начала аренды"],more:["При расходах на аренду 20 000 ₽ в месяц экономия относительно Базового составляет 200 ₽ без учёта баллов."]},
+ premium:{name:"Премиум",price:1499,tag:"Полная свобода для компаний",pts:["Неограниченное количество активных бронирований","Сервисная комиссия — 1%","Начисление 5% баллами","Оплата баллами до 20% стоимости аренды","Бесплатная отмена за 24 часа до начала аренды","Оформление договоров для юридических лиц"],more:["Для компаний: минимум комиссии и максимум возможностей программы бонусов."]}};
 var demoPlan="premium";
-function plan(){var p=DEMO?(demoPlan==="free"?null:{key:demoPlan,name:PL[demoPlan].name,price:PL[demoPlan].price}):lsGet(nk("plan"),null);return p&&p.name?p:null}
+function plan(){var p=DEMO?(demoPlan==="free"?null:{key:demoPlan,name:PL[demoPlan].name,price:PL[demoPlan].price}):lsGet(nk("plan"),null);return p&&p.name&&(!p.until||new Date(p.until)>new Date())?p:null}
 function planKey(){var p=plan();if(!p)return "free";if(p.key&&PL[p.key])return p.key;for(var k in PL)if(PL[k].name===p.name)return k;return "free"}
 var CROWN='<svg viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcecff"/><stop offset=".5" stop-color="#7bb8ff"/><stop offset="1" stop-color="#2f7cd0"/></linearGradient></defs><path d="M12 80L7 30l31 23 22-35 22 35 31-23-5 50z" fill="url(#cg)"/><rect x="12" y="80" width="96" height="12" rx="6" fill="url(#cg)"/><circle cx="7" cy="28" r="6" fill="#e7f2ff"/><circle cx="60" cy="14" r="7" fill="#e7f2ff"/><circle cx="113" cy="28" r="6" fill="#e7f2ff"/><path d="M60 52l9 12-9 12-9-12z" fill="#fff" opacity=".85"/></svg>';
 function subTop(t){return '<div class="top"><button class="round bk" data-tab-go="me" aria-label="Назад">'+svg("chev")+'</button><div class="brand">'+t+'</div></div>'}
@@ -2190,13 +2194,13 @@ function rHome(){
  '<div class="compact-actions"><button data-act="nearme">'+svg("near")+'Рядом</button><button data-home-filter>'+svg("search")+'Все помещения</button><button data-home-more>'+svg("dots")+'Ещё</button></div>'+
  '<div class="sec compact-section"><h2>Рекомендуем вам</h2><button data-home-filter>Все</button></div><div class="rail compact-rail">'+rec.map(pcard).join("")+'</div>'}
 function homeFilters(){openSheet('<div class="grip"></div><h3>Подбор помещения</h3><form id="home-filter-form" class="compact-filter-form"><label>Тип помещения<select class="fld" name="type"><option value="">Любой тип</option>'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'">'+esc(TYPES[k])+'</option>'}).join("")+'</select></label><label>Бюджет до, ₽<input class="fld" name="price" type="number" min="0" placeholder="Не ограничен"></label><label>Площадь, м²<div class="compact-range"><input class="fld" name="min" type="number" min="0" aria-label="Площадь от" placeholder="От"><input class="fld" name="max" type="number" min="0" aria-label="Площадь до" placeholder="До"></div></label><button type="submit" class="btn" style="width:100%">Показать помещения</button></form>')}
-function homeMore(){var fav=favs().map(item).filter(Boolean),viewed=viewedGet();openSheet('<div class="grip"></div><h3>Дополнительно</h3><div class="list compact-more"><button class="li" data-favs><span class="ic">'+svg("heart")+'</span><span>Избранное<small>'+fav.length+' помещений</small></span></button><button class="li" data-home-viewed><span class="ic">'+svg("eye")+'</span><span>Вы смотрели<small>'+viewed.length+' помещений</small></span></button><button class="li" data-home-deals><span class="ic">'+svg("tag")+'</span><span>Акции дня</span></button><button class="li" data-act="urgent"><span class="ic">'+svg("bolt")+'</span><span>Срочная аренда</span></button><button class="li" data-act="bonus"><span class="ic">'+svg("diamond")+'</span><span>Бонусы</span></button>'+(!isStandalone()&&deferred?'<button class="li" data-install><span class="ic">'+svg("dl")+'</span><span>Установить приложение</span></button>':'')+'</div>')}
-document.addEventListener("click",function(e){if(e.target.closest("[data-home-filter]"))homeFilters();else if(e.target.closest("[data-home-more]"))homeMore();else if(e.target.closest("[data-home-viewed]")){var a=viewedGet();openSheet('<div class="grip"></div><h3>Вы смотрели</h3>'+(a.length?a.map(function(l){return rrow(l)}).join(""):'<p class="meta">Пока нет просмотренных помещений.</p>'))}else if(e.target.closest("[data-home-deals]"))openSheet('<div class="grip"></div><h3>Акции дня</h3>'+dealList().map(function(x){return rrow(x.l)}).join(""))});
+function homeMore(){var fav=favs().map(item).filter(Boolean),viewed=viewedGet();openSheet('<div class="grip"></div><h3>Дополнительно</h3><div class="list compact-more"><button class="li" data-favs><span class="ic">'+svg("heart")+'</span><span>Избранное<small>'+fav.length+' помещений</small></span></button><button class="li" data-home-viewed><span class="ic">'+svg("eye")+'</span><span>Вы смотрели<small>'+viewed.length+' помещений</small></span></button><button class="li" data-act="urgent"><span class="ic">'+svg("bolt")+'</span><span>Срочная аренда</span></button><button class="li" data-act="bonus"><span class="ic">'+svg("diamond")+'</span><span>Бонусы</span></button>'+(!isStandalone()&&deferred?'<button class="li" data-install><span class="ic">'+svg("dl")+'</span><span>Установить приложение</span></button>':'')+'</div>')}
+document.addEventListener("click",function(e){if(e.target.closest("[data-home-filter]"))homeFilters();else if(e.target.closest("[data-home-more]"))homeMore();else if(e.target.closest("[data-home-viewed]")){var a=viewedGet();openSheet('<div class="grip"></div><h3>Вы смотрели</h3>'+(a.length?a.map(function(l){return rrow(l)}).join(""):'<p class="meta">Пока нет просмотренных помещений.</p>'))}});
 document.addEventListener("submit",function(e){if(e.target.id!=="home-filter-form")return;e.preventDefault();var f=e.target.elements,t=f.type.value,p=+f.price.value,mi=+f.min.value,ma=+f.max.value;var a=LISTINGS.filter(function(l){return(!t||l.type===t)&&(!p||l.price<=p)&&(!mi||l.area>=mi)&&(!ma||l.area<=ma)});openSheet('<div class="grip"></div><h3>Найдено: '+a.length+'</h3>'+(a.length?a.map(function(l){return rrow(l)}).join(""):'<p class="meta">Попробуйте изменить параметры поиска.</p>')+'<button class="btn ghost" style="width:100%;margin-top:12px" data-home-filter>Изменить фильтры</button>')});
 function homeRest(){var n={},ex={};LISTINGS.forEach(function(l){n[l.type]=(n[l.type]||0)+1;if(!ex[l.type])ex[l.type]=l});
  var fv=favs().map(item).filter(Boolean),vw=viewedGet();
  return '<div class="sec rv"><h2>Категории</h2></div><div class="catr rv">'+Object.keys(TYPES).filter(function(k){return n[k]}).map(function(k){return '<button class="cat '+picOf(ex[k])+'" data-cat="'+k+'"><span>'+TYPES[k]+'<small>'+plural(n[k])+'</small></span><i class="ar">'+svg("chev")+'</i></button>'}).join("")+'</div>'+
- railSec("Акции дня",dealList(),function(x){return pcardDeal(x.l,x.p)})+railSec("Избранное",fv,pcard)+railSec("Вы смотрели",vw,pcard)}
+ railSec("Избранное",fv,pcard)+railSec("Вы смотрели",vw,pcard)}
 
 /* ---- профиль ---- */
 function rProf(){
@@ -2206,7 +2210,8 @@ function rProf(){
  '<div class="ucard rv"><div class="uav">'+esc(ini)+'</div><div class="uin"><h2>'+esc(nm)+'</h2><p>'+(u&&u.email?esc(u.email):"Вы не вошли в аккаунт")+'</p><span class="uplan">'+svg("diamond")+esc(p.name)+'</span></div></div>'+
  (!u?'<button class="btn rv" style="width:100%;margin:12px 0" data-auth="reg">'+svg("me")+'Зарегистрироваться или войти</button>':'')+
  '<div class="st3 rv"><button data-tab-go="books">'+svg("cal")+'<b>'+all.length+'</b><small>Бронирования</small></button><button data-favs>'+svg("heart")+'<b>'+favs().length+'</b><small>Избранное</small></button><button data-act="bonus">'+svg("eye")+'<b>'+viewedGet().length+'</b><small>Просмотров</small></button></div>'+
- '<div class="sub rv"><div class="subt"><h3>'+(pk==="free"?"Подключите подписку":"Ваш профиль "+esc(p.name))+'</h3><p>'+(pk==="free"?"Комиссия 0% и больше одновременных броней":"Больше возможностей и специальных предложений")+'</p><button class="btn sm" data-tab-go="plans">'+(pk==="free"?"Выбрать тариф":"Подробнее")+svg("chev")+'</button></div><div class="crown">'+CROWN+'</div></div>'+
+ '<div class="sub rv"><div class="subt"><h3>'+(pk==="free"?"Подключите подписку":"Ваш профиль "+esc(p.name))+'</h3><p>'+(pk==="free"?"Сниженная комиссия и больше одновременных броней":"Больше возможностей и специальных предложений")+'</p><button class="btn sm" data-tab-go="plans">'+(pk==="free"?"Выбрать тариф":"Подробнее")+svg("chev")+'</button></div><div class="crown">'+CROWN+'</div></div>'+
+ bonusCard()+
  '<div class="sh rv"><h2>Мои бронирования</h2><button data-tab-go="books">Все'+svg("chev")+'</button></div>';
  if(bk){var l=item(bk.itemId),s=statusOf(bk);h+='<button class="pbk rv" data-bk="'+esc(bk.id)+'"><div class="th '+(l?picOf(l):"")+'"></div><div class="tx"><span class="st '+s.c+'">'+s.t+'</span><h4>'+esc(bk.title||bk.kind)+'</h4><small>'+esc((bk.kind||"")+(l&&l.area?" · "+l.area+" м²":""))+'</small><em>'+svg("cal")+esc(period(bk))+'</em></div></button>'}
  else h+='<div class="empty rv sm"><p>'+(u?"Пока нет бронирований":"Войдите, чтобы видеть свои брони")+'</p><button class="btn sm" data-tab-go="near">Найти помещение</button></div>';
@@ -2214,9 +2219,10 @@ function rProf(){
  lrow("heart","Избранное",favs().length?favs().length+" "+(favs().length===1?"помещение":"помещений"):"",go_,'data-favs')+
  lrow("bell","Уведомления","Напоминания о бронях",'<span class="sw'+(set.notif?" on":"")+'"></span>','data-set="notif"')+
  lrow("gear","Настройки","Биометрия, тема, напоминания",go_,'data-tab-go="set"')+
- lrow("tag","Тарифы и подписки","Бесплатно, от 149 ₽ в месяц",go_,'data-tab-go="plans"')+
+ lrow("tag","Тарифы и подписки","От 499 ₽ в месяц",go_,'data-tab-go="plans"')+
  lrow("doc","Условия аренды","Сроки, оплата, депозит",go_,'data-tab-go="terms"')+
  lrow("home","Кабинет арендодателя","Календарь, цены, статистика",go_,'data-own')+
+ lrow("ai","AI-помощник","Персональная поддержка",go_,'data-ai-support')+
  lrow("help","Помощь и поддержка","",go_,'data-help')+
  lrow("info","О приложении","",go_,'data-about')+'</div>'+
  (u&&!DEMO?'<button class="btn ghost rv" style="width:100%;margin-bottom:10px" data-demo-site-confirm>Демо: подтвердить вход через сайт</button><button class="outb rv" data-signout>'+svg("logout")+'Выйти из аккаунта</button>':'');
@@ -2228,18 +2234,18 @@ function planCard(k){var p=PL[k],c=planKey(),act=c===k;
  return '<article class="tcard rv t-'+k+(act?" cur":"")+'">'+(p.badge?'<span class="tbadge">'+p.badge+'</span>':'')+'<div class="th2"><h3>'+p.name+'</h3><div class="tpr"><b>'+(p.price?p.price+" ₽":"0 ₽")+'</b> / мес</div></div><p class="ttag">'+p.tag+'</p>'+
  '<ul>'+p.pts.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul><div class="tmore" id="tm-'+k+'"><ul>'+p.more.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul></div>'+
  '<button class="tmb" data-more="tm-'+k+'">Показать полностью</button>'+
- (k==="free"?(act?'<div class="tnow">Ваш тариф</div>':'<button class="btn ghost" data-pl="off">Перейти на бесплатный</button>'):(act?'<div class="tnow">Ваш тариф'+(plan()&&plan().until?" · до "+fmtD(new Date(plan().until)):"")+'</div><button class="btn ghost" data-pl="off">Отключить подписку</button>':'<button class="btn" data-pl="'+k+'">Подключить</button>'))+'</article>'}
-function rPlans(){$("#s-plans").innerHTML=subTop("Тарифы")+'<p class="lead2 rv">Подписка снижает комиссию сервиса и открывает больше одновременных броней. Отключить можно в любой момент.</p>'+planCard("free")+planCard("basic")+planCard("optimal")+planCard("premium")}
+ (act?'<div class="tnow">Ваш тариф'+(plan()&&plan().until?" · до "+fmtD(new Date(plan().until)):"")+'</div><button class="btn ghost" data-pl="off">Отключить подписку</button>':'<button class="btn" data-pl="'+k+'">Подключить</button>')+'</article>'}
+function rPlans(){$("#s-plans").innerHTML=subTop("Тарифы")+'<p class="lead2 rv">Подписка снижает комиссию сервиса и открывает больше одновременных броней. Отключить можно в любой момент.</p>'+planCard("basic")+planCard("optimal")+planCard("premium")+bonusCard()}
 function planSheet(k){var u=user();if(!u){authOpen("reg");toast("Сначала войдите или зарегистрируйтесь");return}var p=PL[k];
  openSheet('<div class="grip"></div><h3>Подключить «'+p.name+'»</h3><p class="meta" style="margin-bottom:10px">'+p.price+' ₽ в месяц · '+p.tag+'</p><ul class="sheetul">'+p.pts.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul><div class="aihint">Оплата в приложении демонстрационная: реальных списаний нет, данные карты не требуются. Подписку можно отключить в любой момент.</div><div class="acts" style="margin-top:14px"><button class="btn ghost" data-act2="close">Отмена</button><button class="btn" data-pl="pay-'+k+'">Подключить за '+p.price+' ₽</button></div>')}
 function planPay(k){var p=PL[k],d=new Date();d.setMonth(d.getMonth()+1);
  if(DEMO)demoPlan=k;else lsW(nk("plan"),{key:k,name:p.name,price:p.price,until:d.toISOString(),paid:new Date().toISOString()});
  closeSheet();render(cur);toast("Тариф «"+p.name+"» подключён");vib([12,30,12])}
-function planOff(){if(DEMO)demoPlan="free";else try{localStorage.removeItem(nk("plan"))}catch(e){}closeSheet();render(cur);toast("Подписка отключена — вы на бесплатном тарифе")}
+function planOff(){if(DEMO)demoPlan="free";else try{localStorage.removeItem(nk("plan"))}catch(e){}closeSheet();render(cur);toast("Подписка отключена")}
 
 /* ---- условия аренды (как на сайте) ---- */
 function rTerms(){var st=[["1","Выбор помещения","Определение подходящего помещения в соответствии с вашими потребностями.","near","Перейти к поиску"],["2","Обсуждение условий","Согласование сроков аренды, стоимости и условий оплаты.","ai","Спросить помощника"],["3","Заключение договора","Подписание договора аренды и уточнение всех деталей.","near","Выбрать предложение"]],
- tm=[["Почасовая аренда","Офисы, залы для встреч и студии подкастов — от 1 часа, бронирование день в день."],["Помесячная аренда","Офисы, склады и торговые помещения — от 1 месяца. При аренде от 6 месяцев — скидка 20% на все типы помещений."],["Способы оплаты","Банковская карта на сайте, счёт для юридических лиц, оплата по договору."],["Депозит","Для долгосрочной аренды — гарантийный платёж в размере одного месяца, возвращается при выезде."]];
+ tm=[["Почасовая аренда","Офисы, переговорные и конференц-залы и студии подкастов — от 1 часа, бронирование день в день."],["Помесячная аренда","Офисы, склады и торговые помещения — от 1 месяца. При аренде от 6 месяцев — скидка 20% на все типы помещений."],["Способы оплаты","Банковская карта на сайте, счёт для юридических лиц, оплата по договору."],["Депозит","Для долгосрочной аренды — гарантийный платёж в размере одного месяца, возвращается при выезде."]];
  $("#s-terms").innerHTML=subTop("Условия аренды")+'<p class="lead2 rv">Предлагаем гибкие условия аренды: разные сроки, почасовая стоимость и удобные способы оплаты.</p>'+
  st.map(function(x){return '<div class="tstep rv"><span class="nb">'+x[0]+'</span><div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><button class="btn sm" data-tab-go="'+x[3]+'">'+x[4]+'</button></div></div>'}).join("")+
  '<div class="gl rv">Сроки и оплата</div>'+tm.map(function(x){return '<div class="tinfo rv"><h3>'+x[0]+'</h3><p>'+x[1]+'</p></div>'}).join("")+
@@ -2247,8 +2253,8 @@ function rTerms(){var st=[["1","Выбор помещения","Определе
 
 /* ---- шторки: избранное, помощь, о приложении ---- */
 function favSheet(){var L=favs().map(item).filter(Boolean);openSheet('<div class="grip"></div><h3>Избранное</h3>'+(L.length?L.map(function(l){return rrow(l)}).join(""):'<div class="empty sm"><p>Пока пусто. Нажмите сердечко на карточке помещения.</p></div>'))}
-function helpSheet(){openSheet('<div class="grip"></div><h3>Помощь и поддержка</h3><div class="list"><a class="li" href="mailto:rubinslava123@gmail.com" style="text-decoration:none;color:inherit"><span class="ic">'+svg("web")+'</span><span>Написать на почту<small>rubinslava123@gmail.com</small></span></a><a class="li" href="tel:+79997655467" style="text-decoration:none;color:inherit"><span class="ic">'+svg("near")+'</span><span>Позвонить<small>8 999 765-54-67</small></span></a><button class="li" data-aigo><span class="ic">'+svg("ai")+'</span><span>Спросить AI-помощника<small>Ответит на вопросы о сервисе</small></span></button><button class="li" data-tab-go="terms"><span class="ic">'+svg("doc")+'</span><span>Условия аренды</span></button></div>')}
-function aboutSheet(){openSheet('<div class="grip"></div><div class="abt"><i class="logo"></i><h3>МосМесто</h3><p class="meta">Единый сервис аренды помещений в Москве: офисы, склады, залы для встреч, студии и торговые площади.</p><p class="meta">Учебный проект. Данные вводятся и хранятся только на вашем устройстве, оплата демонстрационная.</p>'+(DEMO?'':'<p class="meta"><b style="color:var(--text)">Версия '+APP_VERSION+'</b></p><div class="acts"><button class="btn ghost" data-whatsnew>Что нового</button><button class="btn ghost" data-upd>Проверить обновление</button></div>')+'<a class="btn" style="margin-top:10px;display:block;text-align:center;text-decoration:none" href="index.html">Открыть сайт</a></div>')}
+function helpSheet(){openSheet('<div class="grip"></div><h3>Помощь и поддержка</h3><div class="list"><a class="li" href="mailto:mosmesto@mail.ru" style="text-decoration:none;color:inherit"><span class="ic">'+svg("web")+'</span><span>Написать на почту<small>mosmesto@mail.ru</small></span></a><a class="li" href="tel:+79998094567" style="text-decoration:none;color:inherit"><span class="ic">'+svg("near")+'</span><span>Позвонить<small>8 999 809-45-67</small></span></a><button class="li" data-ai-support><span class="ic">'+svg("ai")+'</span><span>AI-помощник<small>Персональная поддержка</small></span></button><button class="li" data-tab-go="terms"><span class="ic">'+svg("doc")+'</span><span>Условия аренды</span></button></div>')}
+function aboutSheet(){openSheet('<div class="grip"></div><div class="abt"><i class="logo"></i><h3>МосМесто</h3><p class="meta">Единый сервис аренды помещений в Москве: офисы, склады, переговорные и конференц-залы, студии и торговые площади.</p><p class="meta">Учебный проект. Данные вводятся и хранятся только на вашем устройстве, оплата демонстрационная.</p>'+(DEMO?'':'<p class="meta"><b style="color:var(--text)">Версия '+APP_VERSION+'</b></p><div class="acts"><button class="btn ghost" data-whatsnew>Что нового</button><button class="btn ghost" data-upd>Проверить обновление</button></div>')+'<a class="btn" style="margin-top:10px;display:block;text-align:center;text-decoration:none" href="index.html">Открыть сайт</a></div>')}
 document.addEventListener("click",function(e){var t=e.target,el;
  if(el=t.closest("[data-favs]")){favSheet();return}
  if(el=t.closest("[data-help]")){helpSheet();return}
@@ -2303,7 +2309,7 @@ THUMBS=window.__THUMBS||{};
 applyTheme();buildTabs();(function(){var sp=$("#splash");if(!sp)return;if(DEMO||AUTO||sessionStorage.getItem("ms_splash")){sp.remove();return}try{sessionStorage.setItem("ms_splash","1")}catch(e){}setTimeout(function(){sp.classList.add("off");setTimeout(function(){sp.remove()},600)},1300)})();var start=(location.hash||"").replace("#","");if(!/^(home|near|ai|books|key|me)$/.test(start))start="home";
 if(AUTO)startTour();else go(start,true);
 lockShow();
-setTimeout(remind,1200);setTimeout(function(){checkUpd(false);dealPush()},4000);setInterval(function(){remind();var c=$("#cd"),nb=nextBook();if(c&&nb&&cur==="home"){var s=new Date(nb.start);c.textContent=cdText(nb)}},30000);
+setTimeout(remind,1200);setTimeout(function(){checkUpd(false)},4000);setInterval(function(){remind();var c=$("#cd"),nb=nextBook();if(c&&nb&&cur==="home"){var s=new Date(nb.start);c.textContent=cdText(nb)}},30000);
 swInit();
 })();
 </script>

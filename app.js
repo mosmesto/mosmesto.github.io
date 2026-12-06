@@ -8,7 +8,7 @@
   var TYPES = {
     office: "Офис",
     coworking: "Рабочее место",
-    hall: "Зал для встреч",
+    hall: "Переговорные и конференц-залы",
     warehouse: "Склад",
     shop: "Торговое помещение",
     catering: "Общепит",
@@ -31,8 +31,8 @@
     { id: "office-savelovskaya", lat: 55.793, lng: 37.5862, pic: "pic-o-green", type: "office", title: "Офис в БЦ класса B", price: 120000, unit: "мес", area: 70, people: 12, metro: "Савёловская", district: "САО", metroMin: 6, highwayKm: 0.8, power: 15, ceiling: 3, water: 1, vent: true, heat: true, x: 48, y: 36 },
     { id: "office-chkalovskaya", lat: 55.757, lng: 37.6615, pic: "pic-o-small", type: "office", title: "Офис на 10–15 человек у Курского вокзала", price: 190000, unit: "мес", area: 75, people: 15, metro: "Чкаловская", district: "ЦАО", metroMin: 2, highwayKm: 0.6, power: 20, ceiling: 3.1, water: 1, vent: true, heat: true, x: 58, y: 49 },
     { id: "coworking", lat: 55.7768, lng: 37.5845, type: "coworking", title: "Рабочее место в коворкинге", price: 18000, unit: "мес", area: 6, people: 1, metro: "Белорусская", district: "ЦАО", metroMin: 5, highwayKm: 0.3, power: 1, ceiling: 3.2, water: 0, vent: true, heat: true, x: 44, y: 41 },
-    { id: "hall-12", lat: 55.7548, lng: 37.6572, pic: "pic-h-small", type: "hall", title: "Переговорная на 12 человек", price: 2500, unit: "час", area: 30, people: 12, metro: "Чкаловская", district: "ЦАО", metroMin: 3, highwayKm: 0.6, power: 5, ceiling: 3, water: 0, vent: true, heat: true, x: 59, y: 50 },
-    { id: "hall-40", lat: 55.7305, lng: 37.6385, pic: "pic-h-big", type: "hall", title: "Конференц-зал на 40 человек", price: 6000, unit: "час", area: 90, people: 40, metro: "Павелецкая", district: "ЦАО", metroMin: 4, highwayKm: 0.4, power: 10, ceiling: 4, water: 1, vent: true, heat: true, x: 54, y: 56 },
+    { id: "hall-12", lat: 55.7548, lng: 37.6572, pic: "pic-h-small", type: "hall", title: "Переговорная для деловых встреч (до 12 человек)", price: 2500, unit: "час", area: 30, people: 12, metro: "Чкаловская", district: "ЦАО", metroMin: 3, highwayKm: 0.6, power: 5, ceiling: 3, water: 0, vent: true, heat: true, x: 59, y: 50 },
+    { id: "hall-40", lat: 55.7305, lng: 37.6385, pic: "pic-h-big", type: "hall", title: "Конференц-зал для деловых мероприятий (до 40 человек)", price: 6000, unit: "час", area: 90, people: 40, metro: "Павелецкая", district: "ЦАО", metroMin: 4, highwayKm: 0.4, power: 10, ceiling: 4, water: 1, vent: true, heat: true, x: 54, y: 56 },
     { id: "warehouse-a", lat: 55.634, lng: 37.66, pic: "pic-w-a", type: "warehouse", title: "Склад класса A, 1200 м²", price: 900000, unit: "мес", area: 1200, people: 0, metro: "Кантемировская", district: "ЮАО", metroMin: 15, highwayKm: 1, power: 150, ceiling: 12, water: 2, vent: true, heat: true, x: 53, y: 75 },
     { id: "warehouse-b", lat: 55.7565, lng: 37.755, pic: "pic-w-b", type: "warehouse", title: "Склад класса B, 400 м²", price: 260000, unit: "мес", area: 400, people: 0, metro: "Шоссе Энтузиастов", district: "ВАО", metroMin: 10, highwayKm: 0.5, power: 60, ceiling: 8, water: 1, vent: true, heat: false, x: 70, y: 49 },
     { id: "warehouse-c", lat: 55.8885, lng: 37.664, pic: "pic-w-c", type: "warehouse", title: "Склад класса C, 250 м²", price: 110000, unit: "мес", area: 250, people: 0, metro: "Медведково", district: "СВАО", metroMin: 12, highwayKm: 0.7, power: 30, ceiling: 6, water: 0, vent: false, heat: false, x: 60, y: 18 },
@@ -47,8 +47,8 @@
 
   var PLANS = {
     basic: { name: "Базовый", price: 499, period: "1 месяц", months: 1 },
-    optimal: { name: "Оптимальный", price: 2490, period: "6 месяцев", months: 6 },
-    premium: { name: "Премиум", price: 4990, period: "12 месяцев", months: 12 }
+    optimal: { name: "Оптимальный", price: 899, period: "1 месяц", months: 1 },
+    premium: { name: "Премиум", price: 1499, period: "1 месяц", months: 1 }
   };
 
   // ---------- утилиты ----------
@@ -229,7 +229,7 @@
     // бронирование зала
     hall: function (form) {
       var slot = $(".slot.picked", form);
-      var b = { kind: "Зал для встреч", title: form.hall.options[form.hall.selectedIndex].text, date: form.date.value, time: slot ? slot.textContent : "время уточнит менеджер", name: form.name.value.trim(), phone: "+7 " + form.phone.value.trim(), email: form.email.value.trim() };
+      var b = { kind: "Переговорные и конференц-залы", title: form.hall.options[form.hall.selectedIndex].text, date: form.date.value, time: slot ? slot.textContent : "время уточнит менеджер", name: form.name.value.trim(), phone: "+7 " + form.phone.value.trim(), email: form.email.value.trim() };
       addBooking(b);
       showSuccess(form, "<h3>Заявка принята</h3><p>" + esc(b.title) + "<br>" + new Date(b.date).toLocaleDateString("ru-RU") + ", " + esc(b.time) + "</p><p class='small'>Менеджер свяжется с вами по номеру " + esc(b.phone) + " для подтверждения.</p>");
     },
@@ -579,6 +579,7 @@
   ];
   var DISTRICTS = ["ЦАО", "САО", "СВАО", "ВАО", "ЮВАО", "ЮАО", "ЮЗАО", "ЗАО", "СЗАО"];
   function assistantAnswer(q) {
+    if(window.MosSmartSearch){if(!window.msLegacyFinder)window.msLegacyFinder=window.MosSmartSearch.create(LISTINGS,money);return window.msLegacyFinder.answer(q);}
     var t = norm(q), crit = [], res = LISTINGS.slice();
     var type = null;
     for (var i = 0; i < TYPE_WORDS.length; i++) if (TYPE_WORDS[i][1].test(t)) { type = TYPE_WORDS[i][0]; break; }
