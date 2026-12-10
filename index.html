@@ -4,18 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-/* Prioritize only the image needed for the initial route, before templates parse. */
-(function(){
-  var page=(location.hash.match(/^#\/([^/?]+)/)||[])[1]||"index";
-  var urls={"article-shop":"site-article-shop.webp","article-market":"site-article-market.webp","article-engineering":"site-article-eng.webp"};
-  var url=page==="index"?(matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)").matches?"hero-desktop.webp":"hero-mobile.webp"):urls[page];
-  if(url){var link=document.createElement("link");link.rel="preload";link.as="image";link.href=url;link.setAttribute("fetchpriority","high");document.head.appendChild(link);}
+/* Start the current section's main images before rendering its template. */
+(function () {
+  var offers = ["offer-office-trubnaya.webp", "offer-cover-discount.webp",
+    "offer-cover-podcast.webp", "offer-cover-coworking.webp"];
+  var routeImages = {
+    offers: offers,
+    office: [offers[0]],
+    discount: [offers[1]],
+    "offer-podcast": [offers[2]],
+    "offer-coworking": [offers[3]],
+    halls: ["site-photo-8f22fdd292e6.webp"],
+    "article-shop": ["site-article-shop.webp"],
+    "article-market": ["site-article-market.webp"],
+    "article-engineering": ["site-article-eng.webp"]
+  };
+  var requested = new Set();
+
+  function preloadRouteImages() {
+    var page = (location.hash.match(/^#\/([^/?]+)/) || [])[1] || "index";
+    var urls = routeImages[page];
+    if (page === "index") {
+      urls = [matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)").matches
+        ? "hero-desktop.webp" : "hero-mobile.webp"];
+    }
+    if (page === "business") {
+      urls = [matchMedia("(max-width:680px)").matches
+        ? "business-photos/hero-mobile.webp" : "business-photos/hero.webp"];
+    }
+    if (!Array.isArray(urls)) return;
+    urls.forEach(function (url, index) {
+      if (requested.has(url)) return;
+      var link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.href = url;
+      if (index < 2) link.setAttribute("fetchpriority", "high");
+      document.head.appendChild(link);
+      requested.add(url);
+    });
+  }
+
+  preloadRouteImages();
+  window.addEventListener("hashchange", preloadRouteImages);
 })();
 </script>
 <script src="smart-search-v27.js"></script>
 <script src="support-engine-v31.js"></script>
 <link rel="stylesheet" href="map-markers.css">
 <script src="map-markers.js"></script>
+<script src="business-catalog.js"></script>
+<script src="catalog-motion.js"></script>
 <style>
 .ms-smart-panel{width:100%;max-width:900px;margin:0 auto 24px;padding:14px 18px 16px;border:1px solid rgba(135,145,170,.28);border-radius:20px;background:rgba(255,255,255,.60);box-shadow:0 6px 24px rgba(30,40,70,.07);backdrop-filter:blur(14px);text-align:left;box-sizing:border-box}
 [data-theme="dark"] .ms-smart-panel{background:rgba(40,47,65,.66)}
@@ -1049,8 +1088,6 @@ p { margin: 0 0 1em; }
   .map-box { min-height: 70vh; }
   .map-legend { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
 }
-.map-note { position: absolute; left: 60px; right: 16px; top: 120px; z-index: 550; background: #fff8d6; color: #111; font-size: calc(13px * var(--ms-font-scale, 1)); padding: 10px 14px; border-radius: 8px; }
-@media (max-width: 900px) { .map-note { top: 70px; } }
 
 /* калькуляторы: ипотека и трейд-ин */
 .calc { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; margin-top: 32px; align-items: start; }
@@ -1183,7 +1220,6 @@ body { background: var(--bg); color: var(--fg); transition: background .25s, col
 [data-theme="dark"] .legend-item:hover { background: #2c2d33; }
 [data-theme="dark"] .map-popup { background: var(--surface); color: var(--fg); }
 [data-theme="dark"] .map-popup .close { color: #eee; }
-[data-theme="dark"] .map-note { background: #3a3218; color: #f5e7b5; }
 [data-theme="dark"] .assistant { background: #17181b; }
 
 /* переключатель темы */
@@ -2326,8 +2362,13 @@ body[data-page="item"] .to-top { bottom: 92px; }
 .ms-stat span { font-size: calc(14px * var(--ms-font-scale, 1)); opacity: .72; }
 .offer-card, .ms-stat { transition: transform .15s ease-out, box-shadow .3s; }
 .ms-stat:hover, .offer-card:hover { box-shadow: 0 16px 36px rgba(108,92,255,.22); }
-.rv-pre { opacity: 0 !important; transform: translateY(24px) !important; }
-.rv-go { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1) !important; }
+.rv-go { animation: ms-card-reveal .58s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ms-card-reveal {
+  from { opacity: .28; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+:root[data-ms-motion="off"] .rv-go { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rv-go { animation: none; } }
 .ms-empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 26px 16px; grid-column: 1 / -1; }
 .ms-empty svg { width: 112px; height: 90px; margin-bottom: 4px; animation: msFloat 4s ease-in-out infinite; }
 .ms-empty h3 { margin: 0; font-size: calc(18px * var(--ms-font-scale, 1)); }
@@ -2578,13 +2619,24 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   window.addEventListener('load',msWorkerForApp);window.addEventListener('hashchange',msWorkerForApp);
 }
 </script>
+<style>
+.ms-business-grid,.ms-business-hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.ms-business-hero{align-items:center;margin-bottom:32px}
+.ms-business-hero .pic{height:clamp(210px,32vw,360px);border-radius:24px}
+.ms-business-card{padding:clamp(16px,3vw,26px);min-width:0;overflow-wrap:anywhere}
+.ms-business-card form{display:grid;gap:12px}
+.ms-business-card label{display:block}
+#auth-modal [hidden]{display:none!important}
+#auth-modal .ms-auth-choice{margin-bottom:0}
+@media(max-width:680px){.ms-business-grid,.ms-business-hero{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="business-section.css">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="#/about" aria-label="МосМесто — о нас"><span class="logo-mark" aria-hidden="true"></span><span class="logo-name">МосМесто</span></a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
-    <nav class="main-nav"><a href="#/index">Главная</a><a href="#/offers">Спецпредложения</a><a href="#/map">Карта</a><a href="#/articles">Статьи</a><a href="#/terms">Условия аренды</a><a href="#/landlords">Арендодателям</a><a href="#/subscriptions">Подписки</a><a href="#/app">Приложение</a><a href="#/about">О нас</a></nav>
+    <nav class="main-nav"><a href="#/index">Главная</a><a href="#/offers">Спецпредложения</a><a href="#/map">Карта</a><a href="#/articles">Статьи</a><a href="#/business">Для бизнеса</a><a href="#/terms">Условия аренды</a><a href="#/landlords">Арендодателям</a><a href="#/subscriptions">Подписки</a><a href="#/app">Приложение</a><a href="#/about">О нас</a></nav>
     <div class="header-contacts">
       <div><a class="phone" href="tel:89998094567">8 999 809-45-67</a><br><a href="mailto:mosmesto@mail.ru">mosmesto@mail.ru</a></div>
       <a class="fav-link hidden" href="#/favorites" aria-label="Избранное" title="Избранное"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg><span class="fav-count">0</span></a>
@@ -2597,7 +2649,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
 <footer class="site-footer">
   <div class="wrap">
     <div class="cols">
-      <div><h4>Аренда</h4><a href="#/office">Офис в центре</a><a href="#/discount">−20% на длительную аренду</a><a href="#/halls">Переговорные и конференц-залы</a><a href="#/warehouses">Складские помещения</a><a href="#/index/search?type=podcast">Студии подкастов</a><a href="#/index/search">Подбор помещения</a></div>
+      <div><h4>Аренда</h4><a href="#/office">Офис у Трубной</a><a href="#/discount">−20% на длительную аренду</a><a href="#/halls">Переговорные и конференц-залы</a><a href="#/warehouses">Складские помещения</a><a href="#/index/search?type=podcast">Студии подкастов</a><a href="#/index/search">Подбор помещения</a></div>
       <div><h4>Полезное</h4><a href="#/landlords">Арендодателям</a><a href="#/articles">Статьи</a><a href="#/terms">Условия аренды</a><a href="#/map">Карта</a><a href="#/subscriptions">Подписки</a><a href="#/app">Приложение</a></div>
       <div><h4>Аккаунт</h4><a href="#/account" data-auth="register">Регистрация</a><a href="#/account">Личный кабинет</a><a href="#/favorites">Избранное</a><a href="#/about">О нас</a><a href="#/privacy">Политика конфиденциальности</a></div>
       <div class="contacts-col"><h4>Контакты</h4><a class="ct" href="#support" data-ms-support><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7"><path d="M4 5h16v12H9l-5 4zM8 10h8M8 13h5"/></svg><span>Поддержка</span></a><a class="ct" href="https://max.ru/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><linearGradient id="maxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2CB5FF"/><stop offset="1" stop-color="#7B3FF2"/></linearGradient></defs><rect width="24" height="24" rx="7" fill="url(#maxg)"/><path fill="#fff" d="M12 5.2c-3.7 0-6.6 2.8-6.6 6.4 0 1.3.4 2.5 1.1 3.5-.1.9-.5 1.9-1 2.6 1.3.1 2.4-.3 3.2-.9.9.4 2 .6 3.3.6 3.7 0 6.6-2.8 6.6-6.4S15.700 5.200 12 5.200z"/><path fill="url(#maxg)" d="M8.900 14V9.600h1.100l2 2.700 2-2.700h1.100V14h-1.200v-2.600l-1.900 2.500-1.900-2.500V14z"/></svg><span>8 999 809-45-67</span></a><a href="tel:89998094567">8 999 809-45-67</a><a href="mailto:mosmesto@mail.ru">mosmesto@mail.ru</a></div>
@@ -2618,6 +2670,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   <a href="#/offers" data-n="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-8-8 8-8h8z"/><circle cx="14.5" cy="9.5" r="1.2"/></svg> Спецпредложения</a>
   <a href="#/landlords" data-n="landlords"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M10 20v-5h4v5"/></svg> Арендодателям</a>
   <a href="#/articles" data-n="articles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h8"/></svg> Статьи</a>
+  <a href="#/business" data-n="business"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 13h18m-10 0v2h2v-2"/></svg> Для бизнеса</a>
   <a href="#/terms" data-n="terms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg> Условия аренды</a>
   <a href="#/subscriptions" data-n="subscriptions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg> Подписки</a>
   <a href="#/app" data-n="app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg> Приложение</a>
@@ -2656,6 +2709,87 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   </div>
 </section>
 </template>
+<template data-page="business" data-title="Для бизнеса — МосМесто">
+  <div class="ms-b2b">
+    <section class="ms-b2b-hero" aria-labelledby="ms-b2b-title">
+      <div class="ms-b2b-hero-photo">
+        <picture><source media="(max-width:680px)" srcset="business-photos/hero-mobile.webp"><img class="ms-section-photo" src="business-photos/hero.webp" alt="" loading="eager" fetchpriority="high" decoding="async" width="1440" height="960"></picture>
+      </div>
+      <div class="wrap ms-b2b-intro">
+        <p class="ms-b2b-eyebrow">МосМесто для бизнеса</p>
+        <h1 id="ms-b2b-title">Аренда помещений для компаний в Москве</h1>
+        <div class="ms-b2b-actions">
+          <a class="btn black" href="#venues">Подобрать помещение</a>
+          <a class="btn outline ms-b2b-secondary" href="#/business-account" data-auth="company-login">Кабинет компании</a>
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      <section class="ms-b2b-section" id="venues" aria-labelledby="ms-b2b-venues">
+        <div class="ms-b2b-heading">
+          <h2 id="ms-b2b-venues">Площадки для бизнеса</h2>
+          <span id="business-result-count" class="ms-b2b-count" aria-live="polite"></span>
+        </div>
+        <form class="filters ms-b2b-filters" id="business-filters" aria-label="Фильтры площадок для бизнеса">
+          <div class="field"><label for="business-type">Тип помещения</label><select class="input" id="business-type" name="category"><option value="">Любой</option></select></div>
+          <div class="field"><label for="business-metro">Станция метро</label><select class="input" id="business-metro" name="metro"><option value="">Любая</option></select></div>
+          <div class="field"><label for="business-people">Вместимость от, чел.</label><input class="input" id="business-people" name="people" type="number" min="1" inputmode="numeric" placeholder="Например, 12"></div>
+          <div class="field ms-b2b-budget"><label for="business-budget">Стоимость до, ₽</label><div class="ms-b2b-budget-inputs">
+            <input class="input" id="business-budget" name="budget" type="number" min="1" inputmode="numeric" placeholder="Любая">
+            <select class="input" name="rate" aria-label="Единица расчёта стоимости"><option value="hour">За час</option><option value="month">За месяц</option></select>
+          </div></div>
+          <div class="ms-b2b-filter-actions"><button class="btn outline no-glow" type="reset">Сбросить</button><button class="btn black" type="submit">Показать</button></div>
+        </form>
+        <div class="ms-b2b-venues" id="business-results"></div>
+        <div class="ms-b2b-empty" id="business-empty" hidden><h3>Подходящих площадок нет</h3><p>Попробуйте изменить вместимость, стоимость или станцию метро.</p></div>
+      </section>
+
+
+    </div>
+  </div>
+</template>
+<template data-page="business-account" data-title="Кабинет компании — МосМесто">
+  <section class="section light ms-company"><div class="wrap">
+    <div class="ms-company-heading"><div><h1>Кабинет компании</h1><p class="muted hidden" id="company-profile-label"></p></div><button class="btn outline hidden" type="button" id="company-logout">Выйти</button></div>
+    <article class="glass-card ms-business-card hidden" id="company-guest"><p>Для входа понадобится рабочая почта.</p><div class="btn-row"><a class="btn black" href="#/business-account" data-auth="company-login">Войти в кабинет компании</a><a class="btn outline" href="#/business-account" data-auth="company-register">Зарегистрировать компанию</a></div></article>
+    <div class="hidden" id="company-body">
+      <dl class="ms-company-metrics" aria-label="Сводка заказов">
+        <div class="glass-card"><dt>Активные брони</dt><dd id="company-active-count">0</dd></div>
+        <div class="glass-card"><dt>Выставленные счета</dt><dd id="company-invoice-count">0</dd></div>
+        <div class="glass-card"><dt>Оплачено в демоверсии</dt><dd id="company-paid-amount">0 ₽</dd></div>
+      </dl>
+      <div class="ms-company-actions"><a class="btn black" href="#/business/venues">Подобрать площадку</a><button type="button" class="btn outline" data-ms-support>Поддержка</button></div>
+      <div class="ms-business-grid">
+        <article class="glass-card ms-business-card"><h2>Реквизиты организации</h2><dl class="ms-company-data" id="company-details"></dl><details><summary>Изменить реквизиты</summary>
+          <form id="company-edit">
+            <label>Наименование организации<input class="input" name="companyName" required maxlength="160" autocomplete="organization"></label>
+            <label>ИНН<input class="input" name="inn" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10"></label>
+            <label>КПП<input class="input" name="kpp" inputmode="numeric" pattern="[0-9]{9}" maxlength="9"></label>
+            <label>ОГРН<input class="input" name="ogrn" inputmode="numeric" pattern="[0-9]{13}" maxlength="13"></label>
+            <label>Юридический адрес<input class="input" name="address" maxlength="200" autocomplete="street-address"></label>
+            <button type="submit" class="btn black">Сохранить реквизиты</button>
+          </form>
+        </details></article>
+        <article class="glass-card ms-business-card"><h2>Представитель</h2><div id="company-contact"></div><details><summary id="company-contact-action">Добавить представителя</summary>
+          <form id="company-contact-edit">
+            <label>Имя и фамилия<input class="input" name="name" maxlength="100" autocomplete="name" required></label>
+            <label>Должность<input class="input" name="position" maxlength="100" autocomplete="organization-title"></label>
+            <label>Контактная почта<input class="input" name="email" type="email" maxlength="160" autocomplete="email"></label>
+            <label>Телефон<input class="input" name="phone" type="tel" inputmode="tel" maxlength="24" autocomplete="tel"></label>
+            <button type="submit" class="btn black">Сохранить данные</button>
+          </form>
+        </details></article>
+        <article class="glass-card ms-business-card" id="company-orders">
+          <div class="ms-company-card-head"><h2>Заказы компании</h2><select class="input" id="company-order-filter" aria-label="Статус заказов">
+            <option value="all">Все заказы</option><option value="active">Активные</option><option value="invoice">Выставлен счёт</option><option value="done">Завершённые</option><option value="request">Заявки</option><option value="cancelled">Отменённые</option>
+          </select></div>
+          <div id="company-bookings" aria-live="polite"></div>
+        </article>
+        <article class="glass-card ms-business-card" id="company-paperwork"><h2>Счета, договоры и акты</h2><p class="small muted">Скачать документы в PDF</p><div id="company-docs"></div></article>
+      </div>
+    </div>
+  </div></section>
+</template>
 <template data-page="account" data-title="Личный кабинет — МосМесто">
 <section class="dash glass-bg">
   <div class="wrap">
@@ -2665,7 +2799,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       <a class="btn neon-btn" href="#/account" data-auth="login">Войти или зарегистрироваться</a>
     </div>
     <div id="account" class="hidden">
-      <div class="ms-account-head"><div><h1>Личный кабинет</h1><p class="small muted">Ваш аккаунт МосМесто ID</p></div><button type="button" class="ms-settings-icon account-gear" data-ms-settings aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.4 2 .9 2.3-1.1 2 3.5-1.8 1.8v2.8l1.8 1.8-2 3.5-2.3-1.1-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.6l-2-3.5 1.8-1.8v-2.8L3 8.7l2-3.5 2.3 1.1 2-.9z"/></svg></button></div>
+      <div class="ms-account-head"><div><h1>Личный кабинет</h1></div><button type="button" class="ms-settings-icon account-gear" data-ms-settings aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.4 2 .9 2.3-1.1 2 3.5-1.8 1.8v2.8l1.8 1.8-2 3.5-2.3-1.1-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.6l-2-3.5 1.8-1.8v-2.8L3 8.7l2-3.5 2.3 1.1 2-.9z"/></svg></button></div>
       <div class="smart-widget glass-card" id="smart-widget" aria-live="polite"></div>
       <div class="ms-account-top">
         <div class="glass-card profile" id="profile"></div>
@@ -2727,7 +2861,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   <div class="ms-support-tabs" role="group" aria-label="Раздел поддержки"><button class="chip active" type="button" data-support-tab="chat" aria-pressed="true">Поддержка</button><button class="chip" type="button" data-support-tab="faq" aria-pressed="false">FAQ · Вопросы</button></div>
   <div id="ms-support-faq" class="ms-support-faq hidden"><h3>Частые вопросы</h3>
     <details><summary>Как выбрать помещение?</summary><p>Отметьте тип, бюджет, площадь и метро в фильтрах или напишите запрос умному подбору.</p></details>
-    <details><summary>Как забронировать и оплатить?</summary><p>Выберите помещение, укажите часы или месяцы и оплатите онлайн. При аренде от 6 месяцев действует скидка 20%.</p></details>
+    <details><summary>Как забронировать и оплатить?</summary><p>Выберите помещение, укажите часы или месяцы и оплатите онлайн. При помесячной аренде от 6 месяцев действует скидка 20%.</p></details>
     <details><summary>Как получить доступ к помещению?</summary><p>После бронирования договор, акт и цифровой ключ от двери появятся в личном кабинете. Откройте раздел «Цифровой ключ» для доступа.</p></details>
     <button type="button" class="btn outline full" data-support-tab="chat">Задать другой вопрос</button>
   </div>
@@ -2900,32 +3034,6 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   </div>
 </section>
 </template>
-<template data-page="discount" data-title="Скидка на долгосрочную аренду — МосМесто">
-<section class="hero bg-moscow">
-  <div class="wrap">
-    <h1>−20% на аренду от 6 месяцев</h1>
-    <p>Скидка действует на все типы помещений: офисы, склады, торговые площади, общепит, производство и рабочие места.</p>
-    <div class="btn-row"><a class="btn no-glow" href="#/index/search">Подобрать помещение</a><a class="btn outline" href="#examples">Примеры цен</a></div>
-  </div>
-</section>
-<section class="section light" id="examples">
-  <div class="wrap narrow">
-    <h2 class="center">Сколько вы сэкономите</h2>
-    <p class="center muted">Цена за месяц при бронировании на 6 месяцев и дольше.</p>
-    <div class="disc-table"><div class="disc-row"><div><b>Офис у Чистых прудов</b><span class="small muted">помесячная аренда</span></div><div class="disc-old">150 000 ₽</div><div class="disc-new">120 000 ₽<span class="small">/мес</span></div><a class="btn black" href="#/booking?item=office-chistye&amp;term=6">Забронировать на 6 мес</a></div><div class="disc-row"><div><b>Склад класса B  400 м²</b><span class="small muted">помесячная аренда</span></div><div class="disc-old">260 000 ₽</div><div class="disc-new">208 000 ₽<span class="small">/мес</span></div><a class="btn black" href="#/booking?item=warehouse-b&amp;term=6">Забронировать на 6 мес</a></div><div class="disc-row"><div><b>Рабочее место в коворкинге</b><span class="small muted">помесячная аренда</span></div><div class="disc-old">18 000 ₽</div><div class="disc-new">14 400 ₽<span class="small">/мес</span></div><a class="btn black" href="#/booking?item=coworking&amp;term=6">Забронировать на 6 мес</a></div></div>
-  </div>
-</section>
-<section class="section">
-  <div class="wrap narrow">
-    <h2 class="center">Условия</h2>
-    <div class="numbered">
-      <div class="item"><span class="num">1</span><div><h3>Срок от 6 месяцев</h3><p class="muted small">Выберите в окне бронирования 6 или 12 месяцев — скидка 20% применится к каждому месяцу автоматически.</p></div></div>
-      <div class="item"><span class="num">2</span><div><h3>Любой тип помещения</h3><p class="muted small">Офисы, склады, магазины, кафе, производство и рабочие места в коворкинге.</p></div></div>
-      <div class="item"><span class="num">3</span><div><h3>Единые условия</h3><p class="muted small">Скидка за длительный срок действует на все типы помещений.</p></div></div>
-    </div>
-  </div>
-</section>
-</template>
 <template data-page="favorites" data-title="Избранное — МосМесто">
 <section class="section light" style="min-height:60vh">
   <div class="wrap">
@@ -3064,7 +3172,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       <h1>Приложение <em>МосМесто</em> — аренда у вас в кармане</h1>
       
       <div class="ap-cta">
-        <a class="ap-dl ap-apk" href="mosmesto-2.2.apk" download="mosmesto-2.2.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Скачать APK для Android</span></a><button type="button" class="ap-ghost ap-pwa" data-ap-install><span data-ap-label>Установить веб-приложение</span></button>
+        <button type="button" class="ap-dl ap-pwa" data-ap-install><span data-ap-label>Установить веб-приложение</span></button>
         
       </div>
       
@@ -3095,7 +3203,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   <div class="wrap">
     <div class="ap-sec-h"><h2>Как установить</h2><p>Это современное веб-приложение (PWA): оно ставится как обычное — с иконкой на экране.</p></div>
     <div class="ap-tabs" role="tablist"><button type="button" class="ap-tab on" data-ap-tab="android">Android</button><button type="button" class="ap-tab" data-ap-tab="ios">iPhone</button><button type="button" class="ap-tab" data-ap-tab="pc">Компьютер</button></div>
-    <div class="ap-panel on" data-ap-panel="android"><ol><li>Откройте сайт в Chrome и нажмите «Скачать APK для Android» выше</li><li>Откройте скачанный APK-файл и подтвердите установку</li><li>Иконка МосМесто появится на главном экране</li></ol></div>
+    <div class="ap-panel on" data-ap-panel="android"><ol><li>Откройте «МосМесто» в Chrome и нажмите «Установить веб-приложение» выше</li><li>Если окно установки не открылось, откройте меню Chrome ⋮, выберите «Добавить на главный экран», затем «Установить»</li><li>Иконка МосМесто появится на главном экране</li></ol></div>
     <div class="ap-panel" data-ap-panel="ios"><ol><li>Откройте сайт в Safari</li><li>Нажмите «Поделиться» (квадрат со стрелкой) внизу экрана</li><li>Выберите «На экран “Домой”» и нажмите «Добавить»</li></ol></div>
     <div class="ap-panel" data-ap-panel="pc"><ol><li>Откройте сайт в Chrome или Edge</li><li>Нажмите «Установить на компьютер» или значок установки в адресной строке</li><li>Приложение откроется в отдельном окне</li></ol></div>
     <div class="ap-qrbox desk"><div class="q" data-ap-qr="link"></div><p><b>Установить на телефон</b><br>Наведите камеру телефона на QR-код — откроется приложение, а дальше по шагам выше.<small data-ap-url></small></p></div>
@@ -3106,7 +3214,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
     <div class="ap-appicon"></div>
     <h2>Забронируйте помещение — и приезжайте без лишних вопросов</h2>
     <p class="lead">Установите МосМесто: карта, маршрут и осмотр с фото всегда под рукой.</p>
-    <div class="ap-cta"><a class="ap-dl ap-apk" href="mosmesto-2.2.apk" download="mosmesto-2.2.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Скачать APK для Android</span></a><button type="button" class="ap-ghost ap-pwa" data-ap-install><span data-ap-label>Установить веб-приложение</span></button></div>
+    <div class="ap-cta"><button type="button" class="ap-dl ap-pwa" data-ap-install><span data-ap-label>Установить веб-приложение</span></button></div>
   </div>
 </section>
 </template>
@@ -3160,53 +3268,126 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   <div class="map-box" id="map-box">
     <div id="leaflet-map" role="application" aria-label="Карта Москвы с демонстрационными помещениями"></div>
     <div class="map-popup hidden" id="map-popup"></div>
-    <div class="map-note hidden" id="map-note">Не удалось загрузить часть карты. Проверьте подключение к интернету.</div>
+    <div class="map-note hidden" id="map-note" role="status">Подложка OpenStreetMap временно недоступна. Метки помещений доступны.</div>
   </div>
 </section>
 </template>
 <template data-page="offers" data-title="Специальные предложения — МосМесто">
-<section class="section light">
-  <div class="wrap">
-    <h1 class="center" style="font-size:calc(clamp(28px,4vw,42px) * var(--ms-font-scale, 1))">Специальные предложения</h1>
-    <div class="grid c2" style="margin-top:40px">
-      <div class="offer-card"><div class="pic pic-office"></div><div class="body"><h3>Аренда офиса в центре</h3><p>Офисы с панорамным видом в деловых районах Москвы.</p><a class="btn black" href="#/office">Подробнее</a></div></div>
-      <div class="offer-card"><div class="pic pic-coworking"></div><div class="body"><h3>Скидка на долгосрочную аренду</h3><p>−20% на все типы помещений при аренде от 6 месяцев.</p><a class="btn black" href="#/discount">Подробнее</a></div></div>
-      <div class="offer-card"><div class="pic pic-hall"></div><div class="body"><h3>Аренда переговорных и конференц-залов</h3><p>Переговорные и конференц-залы на 12–40 человек.</p><a class="btn black" href="#/halls">Подробнее</a></div></div>
-      <div class="offer-card"><div class="pic pic-warehouse"></div><div class="body"><h3>Складские помещения</h3><p>Склады разных классов для хранения товаров и оборудования.</p><a class="btn black" href="#/warehouses">Подробнее</a></div></div>
-    </div>
+<section class="wrap ms-offers-page">
+  <h1>Специальные предложения</h1>
+  <div class="ms-offers-grid">
+    <article class="ms-offer-card ms-offer-feature">
+      <div class="ms-offer-cover ms-cover-office" aria-hidden="true"></div>
+      <div class="ms-offer-copy">
+        <h2><a href="#/office">Офис в центре Москвы</a></h2>
+        <p>Офис у Рождественского бульвара. 98 м², десять рабочих мест и отдельная переговорная.</p>
+        <span class="ms-offer-meta">м. Трубная · 189 000 ₽ в месяц</span>
+      </div>
+    </article>
+    <article class="ms-offer-card ms-offer-feature">
+      <div class="ms-offer-cover ms-cover-discount" aria-hidden="true"></div>
+      <div class="ms-offer-copy">
+        <h2><a href="#/discount">Долгосрочная аренда со скидкой</a></h2>
+        <p>Скидка 20% на помещения с помесячной арендой при бронировании от шести месяцев.</p>
+        <span class="ms-offer-meta">Условия и примеры расчёта</span>
+      </div>
+    </article>
+    <article class="ms-offer-card">
+      <div class="ms-offer-cover ms-cover-podcast" aria-hidden="true"></div>
+      <div class="ms-offer-copy">
+        <h2><a href="#/offer-podcast">Студии для записи подкастов</a></h2>
+        <p>Три студии для интервью, съёмки выпуска и прямого эфира.</p>
+        <span class="ms-offer-meta">От 2 500 ₽ в час</span>
+      </div>
+    </article>
+    <article class="ms-offer-card">
+      <div class="ms-offer-cover ms-cover-coworking" aria-hidden="true"></div>
+      <div class="ms-offer-copy">
+        <h2><a href="#/offer-coworking">Коворкинг у Белорусской</a></h2>
+        <p>Место в коворкинге в пяти минутах от метро. Удобно, если работаешь один и нужен стол на месяц.</p>
+        <span class="ms-offer-meta">18 000 ₽ в месяц</span>
+      </div>
+    </article>
   </div>
 </section>
 </template>
-<template data-page="office" data-title="Оффер месяца: офис в центре — МосМесто">
-<section class="hero center bg-city">
-  <div class="wrap">
-    <h1>Оффер месяца</h1>
-    <p>Офис в Москва-Сити с панорамным видом</p>
-    <div class="btn-row"><a class="btn" href="#/booking?item=office-center">Забронировать офис</a></div>
+<template data-page="office" data-title="Офис в центре Москвы — МосМесто">
+<article class="wrap ms-offer-story">
+  <a class="ms-offer-back" href="#/offers" aria-label="Назад к спецпредложениям" title="Назад"><span aria-hidden="true">←</span></a>
+  <header class="ms-story-heading">
+    <h1>Офис в центре Москвы</h1>
+    <p>У Рождественского бульвара, в пяти минутах от метро. В офисе 98 м², десять рабочих мест и отдельная переговорная.</p>
+  </header>
+  <div class="ms-story-photo ms-offer-cover ms-cover-office" role="img" aria-label="Светлый офис с высокими окнами и застеклённой переговорной"></div>
+  <dl class="ms-story-facts">
+    <div><dt>Площадь</dt><dd>98 м²</dd></div>
+    <div><dt>Рабочие места</dt><dd>10</dd></div>
+    <div><dt>Аренда</dt><dd>189 000 ₽ / мес.</dd></div>
+  </dl>
+  <div class="ms-story-text">
+    <h2>Планировка и оснащение</h2>
+    <p>Столы стоят у высоких окон. Переговорная отделена стеклянной перегородкой: в ней можно провести созвон или принять гостей, пока команда работает в основном зале. Есть небольшая кухня.</p>
+    <h2>Условия аренды</h2>
+    <p>Срок можно выбрать в форме бронирования. При аренде от шести месяцев стоимость снижается до 151 200 ₽ в месяц. Сервисный сбор рассчитывается отдельно.</p>
+    <p class="ms-offer-meta">Помещение и условия приведены для демонстрации.</p>
+    <a class="btn black" href="#/booking?item=offer-office-trubnaya">Забронировать офис</a>
   </div>
-</section>
-<section class="section">
-  <div class="wrap narrow">
-    <p style="font-style:italic;font-size:calc(17px * var(--ms-font-scale, 1))">В каталоге МосМесто представлены офисы в деловых районах Москвы: от компактных помещений до просторных офисов с панорамным видом. В карточках указаны площадь, вместимость, стоимость аренды и расстояние до метро. Если нужен офис под конкретные требования, поможем подобрать подходящий вариант.</p>
+</article>
+</template>
+<template data-page="discount" data-title="Долгосрочная аренда со скидкой — МосМесто">
+<article class="wrap ms-offer-story ms-discount-story">
+  <a class="ms-offer-back" href="#/offers" aria-label="Назад к спецпредложениям" title="Назад"><span aria-hidden="true">←</span></a>
+  <div class="ms-discount-intro">
+    <header class="ms-story-heading">
+      <h1>Долгосрочная аренда со скидкой</h1>
+      <p>Выберите помещение с помесячной арендой и забронируйте его на шесть месяцев или дольше. Аренда будет на 20% дешевле каждый месяц.</p>
+      <a class="btn black" href="#/index/search">Выбрать помещение</a>
+    </header>
+    <div class="ms-story-photo ms-offer-cover ms-cover-discount" aria-hidden="true"></div>
   </div>
-</section>
-<section class="section dark">
-  <div class="wrap narrow">
-    <h2 class="center">Аренда коммерческой недвижимости</h2>
-    <div class="numbered">
-      <div class="item"><span class="num">1</span><div><h3>Офисные пространства</h3><p class="muted small">Подбор представительских офисов в бизнес-центрах класса А с развитой инфраструктурой.</p><a class="btn" href="#/index/search?type=office">Смотреть офисы</a></div></div>
-      <div class="item"><span class="num">2</span><div><h3>Торговые площади</h3><p class="muted small">Помещения с высоким пешеходным трафиком для размещения флагманских магазинов и бутиков.</p><a class="btn" href="#/index/search?type=shop">Смотреть торговые площади</a></div></div>
-      <div class="item"><span class="num">3</span><div><h3>Индивидуальный подбор</h3><p class="muted small">Экспертное сопровождение сделок и поиск объектов под специфические требования бизнеса.</p><a class="btn" href="#/index/search">Подобрать помещение</a></div></div>
-    </div>
+  <div class="ms-story-text">
+    <h2>Цены со скидкой</h2>
+    <p>Стоимость за месяц без сервисного сбора. Скидка применится автоматически, когда вы выберете срок бронирования.</p>
+    <ul class="ms-story-list ms-discount-examples">
+      <li><div><h3>Офис у Чистых прудов</h3><p><s>150 000 ₽</s> <strong>120 000 ₽</strong></p></div><a href="#/booking?item=office-chistye&amp;term=6">Выбрать на 6 месяцев</a></li>
+      <li><div><h3>Склад класса B, 400 м²</h3><p><s>260 000 ₽</s> <strong>208 000 ₽</strong></p></div><a href="#/booking?item=warehouse-b&amp;term=6">Выбрать на 6 месяцев</a></li>
+      <li><div><h3>Рабочее место у Белорусской</h3><p><s>18 000 ₽</s> <strong>14 400 ₽</strong></p></div><a href="#/booking?item=coworking&amp;term=6">Выбрать на 6 месяцев</a></li>
+    </ul>
   </div>
-</section>
-<section class="section light">
-  <div class="wrap center">
-    <h2>Офис в Москва-Сити</h2>
-    <p class="lead">120 м², до 20 рабочих мест, 3 минуты от м. Выставочная. 350 000 ₽ в месяц.</p>
-    <div class="btn-row"><a class="btn black" href="#/booking?item=office-center">Забронировать</a><a class="btn outline" href="#/map">Показать на карте</a></div>
+</article>
+</template>
+<template data-page="offer-podcast" data-title="Студии для записи подкастов — МосМесто">
+<article class="wrap ms-offer-story">
+  <a class="ms-offer-back" href="#/offers" aria-label="Назад к спецпредложениям" title="Назад"><span aria-hidden="true">←</span></a>
+  <header class="ms-story-heading">
+    <h1>Студии для записи подкастов</h1>
+    <p>Для разговора вдвоём хватит небольшой аудиостудии. Если нужен видеовыпуск или прямой эфир, выбирайте площадку с камерами и студийным светом.</p>
+  </header>
+  <div class="ms-story-photo ms-offer-cover ms-cover-podcast" aria-hidden="true"></div>
+  <div class="ms-story-text">
+    <h2>Студии и цены</h2>
+    <ul class="ms-story-list">
+      <li><div><h3>Маяковская · 2 500 ₽ / час</h3><p>Два микрофона и звукорежиссёр на записи. Подходит для интервью вдвоём.</p></div><a href="#/item?id=podcast-mayak">О студии</a></li>
+      <li><div><h3>Бауманская · 3 500 ₽ / час</h3><p>Четыре микрофона, три камеры и студийный свет для видеовыпуска.</p></div><a href="#/item?id=podcast-bauman">О студии</a></li>
+      <li><div><h3>Динамо · 4 500 ₽ / час</h3><p>Шесть микрофонов и четыре камеры. Можно провести прямой эфир.</p></div><a href="#/item?id=podcast-dinamo">О студии</a></li>
+    </ul>
   </div>
-</section>
+</article>
+</template>
+<template data-page="offer-coworking" data-title="Коворкинг у Белорусской — МосМесто">
+<article class="wrap ms-offer-story">
+  <a class="ms-offer-back" href="#/offers" aria-label="Назад к спецпредложениям" title="Назад"><span aria-hidden="true">←</span></a>
+  <header class="ms-story-heading">
+    <h1>Коворкинг у Белорусской</h1>
+    <p>Стол в коворкинге в пяти минутах от метро. Подойдёт для удалённой работы или на первое время, пока выбираете отдельный офис.</p>
+  </header>
+  <div class="ms-story-photo ms-offer-cover ms-cover-coworking" aria-hidden="true"></div>
+  <div class="ms-story-text">
+    <h2>Стоимость аренды</h2>
+    <p>18 000 ₽ в месяц за одно рабочее место. При аренде от шести месяцев действует скидка 20% — аренда обойдётся в 14 400 ₽ в месяц без сервисного сбора.</p>
+    <a class="btn black" href="#/item?id=coworking">Посмотреть рабочее место</a>
+  </div>
+</article>
 </template>
 <template data-page="pay" data-title="Оплата подписки — МосМесто">
 <section class="section dark">
@@ -3278,7 +3459,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
 <section class="section ms-terms">
 <div class="wrap"><div class="ms-page-intro center"><span class="ms-eyebrow">МосМесто · Аренда</span><h1>Условия аренды</h1><p class="lead">От первого поиска до получения ключей — понятный процесс, гибкие сроки и прозрачная оплата.</p></div>
 <div class="ms-term-grid ms-term-steps"><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span><span class="ms-term-label">Шаг 01</span><h3>Выберите помещение</h3><p>Найдите подходящий вариант по площади, расположению, бюджету и назначению.</p><a class="btn black" href="#/index/search">Подобрать помещение</a></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h5"/></svg></span><span class="ms-term-label">Шаг 02</span><h3>Уточните условия</h3><p>Согласуйте даты, стоимость и дополнительные услуги. При необходимости обратитесь к помощнику.</p><a class="btn black" href="#/map">Спросить помощника</a></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg></span><span class="ms-term-label">Шаг 03</span><h3>Оформите договор</h3><p>Проверьте детали аренды, условия оплаты и документы перед подтверждением бронирования.</p><a class="btn black" href="#/account">Личный кабинет</a></article></div>
-<div class="ms-term-heading"><span class="ms-eyebrow">Условия и тарифы</span><h2>Сроки и оплата</h2><p class="muted">Выберите формат аренды, который подходит вашей задаче.</p></div><div class="ms-term-grid ms-term-details"><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="ms-term-label">От 1 часа</span><h3>Почасовая аренда</h3><p>Офисы, переговорные и студии подкастов. Подходит для встреч, записей и краткосрочной работы.</p></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3M14 15h2"/></svg></span><span class="ms-term-label">От 1 месяца</span><h3>Помесячная аренда</h3><p>Офисы, склады и торговые помещения. При аренде от 6 месяцев — скидка 20% согласно условиям предложения.</p></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><span class="ms-term-label">Удобная оплата</span><h3>Способы оплаты</h3><p>Банковская карта, счёт для юридических лиц или оплата по договору.</p></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7zM8 12l3 3 5-6"/></svg></span><span class="ms-term-label">Прозрачные условия</span><h3>Гарантийный депозит</h3><p>При долгосрочной аренде — платёж в размере одного месяца. Возврат определяется условиями договора.</p></article></div><div class="ms-term-banner"><div><h3>Остались вопросы?</h3><p>Поможем разобраться с условиями и подобрать подходящий вариант.</p></div><button class="btn black" type="button" data-ms-support>Связаться с поддержкой</button></div></div></section>
+<div class="ms-term-heading"><span class="ms-eyebrow">Условия и тарифы</span><h2>Сроки и оплата</h2><p class="muted">Выберите формат аренды, который подходит вашей задаче.</p></div><div class="ms-term-grid ms-term-details"><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="ms-term-label">От 1 часа</span><h3>Почасовая аренда</h3><p>Офисы, переговорные и студии подкастов. Подходит для встреч, записей и краткосрочной работы.</p></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3M14 15h2"/></svg></span><span class="ms-term-label">От 1 месяца</span><h3>Помесячная аренда</h3><p>Офисы, склады и торговые помещения. При помесячной аренде от 6 месяцев действует скидка 20%.</p></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><span class="ms-term-label">Удобная оплата</span><h3>Способы оплаты</h3><p>Банковская карта, счёт для юридических лиц или оплата по договору.</p></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7zM8 12l3 3 5-6"/></svg></span><span class="ms-term-label">Прозрачные условия</span><h3>Гарантийный депозит</h3><p>При долгосрочной аренде — платёж в размере одного месяца. Возврат определяется условиями договора.</p></article></div><div class="ms-term-banner"><div><h3>Остались вопросы?</h3><p>Поможем разобраться с условиями и подобрать подходящий вариант.</p></div><button class="btn black" type="button" data-ms-support>Связаться с поддержкой</button></div></div></section>
 </template>
 <template data-page="warehouses" data-title="Аренда складских помещений — МосМесто">
 <section class="hero bg-warehouse">
@@ -5720,7 +5901,7 @@ var qrcode = function() {
   }
   function go(url, replace) {
     if (!SPA) { if (replace) location.replace(url); else location.href = url; return; }
-    var h = toHash(url) || "#/index";
+    var h = url.indexOf("#/") === 0 ? url : toHash(url) || "#/index";
     if (h === location.hash) render();
     else if (replace) location.replace(h);
     else location.hash = h;
@@ -5775,7 +5956,7 @@ var qrcode = function() {
   var PER_USER = { bookings: 1, favorites: 1, plan: 1, contact: 1, mylist: 1, bonus: 1 };
   function nsKey(k) {
     if (!PER_USER[k]) return k;
-    try { var u = JSON.parse(localStorage.getItem("ms_user")); if (u && u.email) return k + "@" + String(u.email).toLowerCase(); } catch (e) {}
+    try { var u = JSON.parse(localStorage.getItem("ms_user")); if (u && u.email) return k + "@" + (isCompany(u) ? "company@" : "") + String(u.email).toLowerCase(); } catch (e) {}
     return k;
   }
   var store = {
@@ -5784,11 +5965,13 @@ var qrcode = function() {
     del: function (k) { try { localStorage.removeItem("ms_" + nsKey(k)); } catch (e) {} }
   };
   function user() { return store.get("user", null); }
+  function isCompany(u) { return !!u && u.kind === "company"; }
+  function sameProfile(a,b) { return a.email === b.email && isCompany(a) === isCompany(b); }
   // однократный перенос старых общих данных первому вошедшему аккаунту
   (function () {
     try {
       var u = user();
-      if (!u || !u.email || localStorage.getItem("ms_ns_migrated")) return;
+      if (!u || !u.email || isCompany(u) || localStorage.getItem("ms_ns_migrated")) return;
       Object.keys(PER_USER).forEach(function (k) {
         var old = localStorage.getItem("ms_" + k);
         if (old !== null && localStorage.getItem("ms_" + nsKey(k)) === null) { localStorage.setItem("ms_" + nsKey(k), old); localStorage.removeItem("ms_" + k); }
@@ -5798,7 +5981,7 @@ var qrcode = function() {
   })();
   function accounts() {
     var list = store.get("accounts", []), u = user();
-    if (u && !list.some(function (a) { return a.email === u.email; })) { list.push(u); store.set("accounts", list); }
+    if (u && !list.some(function (a) { return sameProfile(a, u); })) { list.push(u); store.set("accounts", list); }
     return list;
   }
   function activePlan() {
@@ -5817,7 +6000,7 @@ var qrcode = function() {
 
   // брони и заявки; «активная» бронь — оплаченная и ещё не закончившаяся
   function bookings() { return store.get("bookings", []); }
-  function isBooking(b) { return !!b.until && !b.cancelled; }
+  function isBooking(b) { return !!b.until && !b.cancelled && !b.invoicePending; }
   function activeBookings() {
     var now = Date.now();
     return bookings().filter(function (b) { return isBooking(b) && new Date(b.until).getTime() > now; });
@@ -5855,7 +6038,7 @@ var qrcode = function() {
     favCache = ids.slice();
     setTimeout(function () { store.set("favorites", ids); }, 0);
   }
-  window.addEventListener("storage", function (e) { if (e.key === "ms_favorites") { favCache = null; syncFav(); } });
+  window.addEventListener("storage", function (e) { if (e.key === "ms_user" || e.key === "ms_" + nsKey("favorites")) { favCache = null; syncFav(); } });
   function isFav(id) { return favs().indexOf(id) > -1; }
   function favLabel(on) { return on ? "Убрать из избранного" : "Добавить в избранное"; }
   function reduceMotion() { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
@@ -5988,19 +6171,20 @@ var qrcode = function() {
   function fillFromAccount(root) {
     var u = user();
     if (!u) return;
-    var digits = String(u.phone || "").replace(/\D/g, "").slice(-10);
+    var contact = isCompany(u) ? companyRepresentative(u) : u;
+    var digits = String(contact.phone || "").replace(/\D/g, "").slice(-10);
     var phone = digits.length === 10 ? "(" + digits.slice(0, 3) + ") " + digits.slice(3, 6) + "-" + digits.slice(6, 8) + "-" + digits.slice(8) : "";
     $$("form[data-form=contacts], form[data-form=lead], form[data-form=hall], form[data-form=view]", root).forEach(function (form) {
       if ($(".acc-card", form)) return;
       var nameEl = form.querySelector("[name=name]"), phoneEl = form.querySelector("[name=phone]"), emailEl = form.querySelector("[name=email]");
-      if (nameEl && !nameEl.value) nameEl.value = u.name || "";
+      if (nameEl && !nameEl.value) nameEl.value = contact.name || "";
       if (phoneEl && !phoneEl.value) phoneEl.value = phone;
-      if (emailEl && !emailEl.value) emailEl.value = u.email || "";
+      if (emailEl && !emailEl.value) emailEl.value = contact.email || u.email || "";
       var els = [nameEl, phoneEl, emailEl].filter(Boolean);
       if (!els.length || els.some(function (el) { return !el.value; })) return;
       var fields = els.map(function (el) { return el.closest(".field"); }).filter(Boolean);
       if (!fields.length) return;
-      var parts = String(u.name || "").trim().split(/\s+/);
+      var parts = String(contact.name || "").trim().split(/\s+/);
       var ini = (parts[0] ? parts[0].charAt(0) : "") + (parts[1] ? parts[1].charAt(0) : "");
       var sub = [phoneEl ? "+7 " + phoneEl.value : "", emailEl ? emailEl.value : ""].filter(Boolean).join(" · ");
       var card = document.createElement("div");
@@ -6008,7 +6192,7 @@ var qrcode = function() {
       card.setAttribute("role", "group");
       card.setAttribute("aria-label", "Данные из вашего аккаунта");
       card.innerHTML = "<div class='acc-ava'>" + esc((ini || "?").toUpperCase()) + "</div>" +
-        "<div class='acc-info'><span class='acc-tag'>" + CHECK_SVG + "Из вашего аккаунта</span><b>" + esc(u.name || "") + "</b><span class='sub'>" + esc(sub) + "</span></div>" +
+        "<div class='acc-info'><span class='acc-tag'>" + CHECK_SVG + "Из вашего аккаунта</span><b>" + esc(contact.name || "") + "</b><span class='sub'>" + esc(sub) + "</span></div>" +
         "<button class='acc-edit' type='button'>Изменить</button>";
       fields[0].parentNode.insertBefore(card, fields[0]);
       fields.forEach(function (fld) { fld.classList.add("hidden"); });
@@ -6167,12 +6351,14 @@ var qrcode = function() {
     return f;
   }
   function itemSimilar(l) {
-    return LISTINGS.filter(function (x) { return x.id !== l.id && x.type === l.type; })
+    var catalog = l.business ? MosBusinessCatalog.rooms : LISTINGS;
+    return catalog.filter(function (x) { return x.id !== l.id && (l.business ? x.category === l.category : x.type === l.type); })
       .sort(function (a, b) { return Math.abs(a.price - l.price) - Math.abs(b.price - l.price); })
       .slice(0, 3);
   }
   function itemMarkup(l, inModal) {
     var pic = l.pic || TYPE_PICS[l.type];
+    var category = l.business ? MosBusinessCatalog.categories[l.category] : TYPES[l.type];
     var specs = [["Площадь", l.area + " м²"]];
     if (l.people) specs.push(["Вместимость", "до " + l.people + " чел."]);
     if (l.ceiling) specs.push(["Потолки", String(l.ceiling).replace(".", ",") + " м"]);
@@ -6185,7 +6371,7 @@ var qrcode = function() {
     var open = inModal ? " data-open-item='" : null;
     var html =
       "<div class='ip-grid'>" +
-        "<div class='listing ip-hero'><div class='pic " + pic + "'><span class='tag'>" + TYPES[l.type] + "</span>" + favButton(l.id) + "</div></div>" +
+        "<div class='listing ip-hero'><div class='pic " + pic + "'><span class='tag'>" + category + "</span>" + (l.business ? "" : favButton(l.id)) + "</div></div>" +
         "<div class='ip-head'><h1>" + esc(l.title) + "</h1>" +
         "<p class='ip-sub'><span>" + IP_ICONS.pin + "м. " + esc(l.metro) + ", " + l.metroMin + " мин пешком</span><span>" + IP_ICONS.metro + esc(l.district) + "</span></p></div>" +
         "<aside class='ip-side'><div class='ip-card'>" +
@@ -6202,7 +6388,7 @@ var qrcode = function() {
             "<div class='ip-way-row'><div class='ip-way-ico'>" + IP_ICONS.metro + "</div><div><b>м. " + esc(l.metro) + "</b><span>" + esc(l.district) + " административный округ</span></div></div>" +
             "<div class='ip-way-row'><div class='ip-way-ico'>" + IP_ICONS.walk + "</div><div><b>" + l.metroMin + " мин пешком</b><span>от станции метро</span></div></div>" +
             (l.highwayKm != null ? "<div class='ip-way-row'><div class='ip-way-ico'>" + IP_ICONS.road + "</div><div><b>" + String(l.highwayKm).replace(".", ",") + " км до шоссе</b><span>удобно для въезда транспорта</span></div></div>" : "") +
-            "<a class='btn outline' href='#/map'" + (inModal ? " data-close-item" : "") + ">Показать на карте</a></div></div>" +
+            (l.business ? "" : "<a class='btn outline' href='#/map'" + (inModal ? " data-close-item" : "") + ">Показать на карте</a>") + "</div></div>" +
         "</div>" +
       "</div>" +
       (sim.length ? "<h2 class='ip-h ip-sim-title'>Похожие помещения</h2><div class='ip-similar'>" + sim.map(function (x) {
@@ -6226,6 +6412,7 @@ var qrcode = function() {
   };
   var GAL_ICO = { prev: "<svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg>", next: "<svg viewBox='0 0 24 24'><path d='M9 5l7 7-7 7'/></svg>" };
   function galleryPics(l, own) {
+    if (l.business) return [own];
     var pool = GAL_POOL[l.type] || [], out = [own], st = Math.max(pool.indexOf(own), 0);
     for (var i = 1; i <= pool.length && out.length < 4; i++) { var c = pool[(st + i) % pool.length]; if (out.indexOf(c) < 0) out.push(c); }
     return out;
@@ -6369,7 +6556,7 @@ var qrcode = function() {
   function checkSync() {
     if (location.hash.indexOf("#/sync=") !== 0) return;
     var d; try { d = JSON.parse(unb64u(location.hash.slice(7))); } catch (x) { toast("Ссылка повреждена"); location.hash = "#/"; return; }
-    if (!d || !d.user) { toast("В ссылке нет аккаунта"); location.hash = "#/"; return; }
+    if (!d || !d.user || isCompany(d.user)) { toast("В ссылке нет личного аккаунта"); location.hash = "#/"; return; }
     var cur = user(), warn = cur && cur.email !== d.user.email ? "<p class='sync-warn'>На этом устройстве сейчас другой аккаунт — он будет заменён.</p>" : "";
     syncModal("<div class='id-logo'>МосМесто <b>ID</b></div><p class='id-sub'>Войти на этом устройстве?</p>" +
       "<p><b>" + esc(d.user.name || d.user.email || "Аккаунт") + "</b><br><span class='sync-note'>" + esc(d.user.email || d.user.phone || "") + "<br>Броней: " + (d.bookings || []).length + ", избранного: " + (d.favorites || []).length + "</span></p>" + warn +
@@ -6377,7 +6564,7 @@ var qrcode = function() {
   }
   document.addEventListener("click", function (e) {
     if (!e.target.closest || !e.target.closest("[data-sync-open]")) return;
-    if (!user()) { toast("Сначала войдите в аккаунт"); return; }
+    if (!user() || isCompany(user())) { toast("Доступно в личном профиле"); return; }
     syncModal("<div class='id-logo'>МосМесто <b>ID</b></div><p class='id-sub'>Вход на другом устройстве</p>" +
       "<p class='sync-note'>Откройте эту ссылку на телефоне или другом компьютере — аккаунт, брони и избранное перенесутся. Ссылка даёт доступ к аккаунту, не отправляйте её посторонним.</p>" +
       "<textarea class='input sync-link' id='sync-link' rows='4' readonly></textarea>" +
@@ -6395,10 +6582,10 @@ var qrcode = function() {
     sber: "Подтвердите платёж в приложении СберБанк Онлайн — карту вводить не нужно.",
     tpay: "Подтвердите платёж в приложении Т-Банка — карту вводить не нужно.",
     ymoney: "Оплата кошельком ЮMoney или привязанной к нему картой.",
-    invoice: "Выставим счёт и договор для юридического лица. Укажите ИНН — реквизиты подставятся автоматически, оплата по счёту в течение 3 рабочих дней."
+    invoice: "Сформируем демонстрационный счёт с реквизитами из кабинета компании."
   };
   function pmInit() { if (!validators.inn) validators.inn = function (v) { var d = v.replace(/\D/g, ""); return d.length === 10 || d.length === 12 || "ИНН — 10 или 12 цифр"; }; }
-  function cardsKey() { var u = user(); return u ? "cards_" + u.email : null; }
+  function cardsKey() { var u = user(); return u ? "cards_" + (isCompany(u) ? "company@" : "") + u.email : null; }
   function savedCards() { var k = cardsKey(); return k ? store.get(k, []) : []; }
   function setCards(l) { var k = cardsKey(); if (k) store.set(k, l); }
   function cardBrand(n) {
@@ -6540,21 +6727,35 @@ var qrcode = function() {
       io.observe(b);
     } else run();
   }
-  var msRv = null;
-  function msRevealScan() {
-    if (MS_REDUCE || !("IntersectionObserver" in window)) return;
-    if (!msRv) msRv = new IntersectionObserver(function (en) {
-      en.forEach(function (x) {
-        if (!x.isIntersecting) return;
-        var el = x.target; msRv.unobserve(el); el.classList.add("rv-go");
-        requestAnimationFrame(function () { el.classList.remove("rv-pre"); setTimeout(function () { el.classList.remove("rv-go"); }, 800); });
+  var msRv = null, msRevealPending = new Set();
+  function msRevealScan(scope) {
+    if (MS_REDUCE || !("IntersectionObserver" in window) || document.documentElement.dataset.msMotion === "off") return;
+    if (!msRv) msRv = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var card = entry.target;
+        msRv.unobserve(card);
+        msRevealPending.delete(card);
+        if (document.documentElement.dataset.msMotion === "off") return;
+        card.classList.add("rv-go");
+        setTimeout(function () { card.classList.remove("rv-go"); }, 700);
       });
     }, { threshold: .08 });
-    document.querySelectorAll("main .card, main .step, main .item, main .offer-card, main .art-card, main .tariff, main .ms-stat, main .glass-card").forEach(function (el) {
-      if (el.dataset.rv) return; el.dataset.rv = "1";
-      var r = el.getBoundingClientRect();
-      if (r.top < innerHeight * 0.92) return;
-      el.classList.add("rv-pre"); msRv.observe(el);
+    msRevealPending.forEach(function (card) {
+      if (card.isConnected) return;
+      msRv.unobserve(card);
+      msRevealPending.delete(card);
+    });
+    scope = scope || $("main");
+    if (!scope) return;
+    $$(".card, .step, .item, .offer-card, .art-card, .tariff, .ms-stat, .glass-card", scope).forEach(function (card) {
+      if (card.dataset.rv) return;
+      var rect = card.getBoundingClientRect();
+      if (!rect.height) return;
+      card.dataset.rv = "1";
+      if (rect.top < innerHeight * .92) return;
+      msRevealPending.add(card);
+      msRv.observe(card);
     });
   }
   function msNavScan() {
@@ -6594,7 +6795,7 @@ var qrcode = function() {
     var bCard = pmBox(form, card), bExp = pmBox(form, exp), bCvc = pmBox(form, cvc);
     var cards = savedCards(), logged = !!user();
     var wrap = document.createElement("div"); wrap.className = "pm span2";
-    wrap.innerHTML = "<div class='pm-tabs' role='tablist' aria-label='Способ оплаты'>" + PM_LIST.map(function (m, i) {
+    wrap.innerHTML = "<div class='pm-tabs' role='tablist' aria-label='Способ оплаты'>" + PM_LIST.filter(function(m){return m.id !== "invoice" || isCompany(user()) && form.dataset.form === "bookpay";}).map(function (m, i) {
       return "<button type='button' class='pm-tab" + (i ? "" : " on") + "' data-pm='" + m.id + "' role='tab'><i style='--c:" + m.c + "'>" + m.ab + "</i>" + m.name + "</button>";
     }).join("") + "</div><div class='pm-saved" + (cards.length ? "" : " hidden") + "'>" + (cards.length ? pmSavedHtml(cards) : "") + "</div><div class='pm-alt hidden'></div>";
     bCard.parentNode.insertBefore(wrap, bCard);
@@ -6606,7 +6807,7 @@ var qrcode = function() {
     var btn = form.querySelector("button[type=submit]"), btnTxt = btn.firstChild && btn.firstChild.nodeType === 3 ? btn.firstChild : null, btnOrig = btnTxt ? btnTxt.nodeValue : "";
     var alt = wrap.querySelector(".pm-alt"), saved = wrap.querySelector(".pm-saved");
     // Keep the invoice input mounted: switching payment methods must not reset its value or focus.
-    alt.innerHTML = "<div class='pm-alt-text'></div><div class='field pm-inn hidden'><label class='pm-inn-label'>ИНН организации<input class='input' name='inn' type='text' inputmode='numeric' maxlength='12' placeholder='10 или 12 цифр' data-v='inn' autocomplete='off' disabled></label><div class='error-text' aria-live='polite'></div></div>";
+    alt.innerHTML = "<div class='pm-alt-text'></div><div class='field pm-inn hidden'><label class='pm-inn-label'>ИНН организации<input class='input' name='inn' type='text' inputmode='numeric' maxlength='12' placeholder='10 цифр' data-v='companyInn' autocomplete='off' readonly disabled></label><div class='error-text' aria-live='polite'></div></div>";
     var altText = alt.querySelector(".pm-alt-text"), innField = alt.querySelector(".pm-inn"), inn = innField.querySelector("input"), innError = innField.querySelector(".error-text");
     inn.addEventListener("input", function () {
       inn.value = inn.value.replace(/\D/g, "").slice(0, 12);
@@ -6626,6 +6827,7 @@ var qrcode = function() {
       altText.textContent = m === "card" ? "" : (PM_TEXT[m] || "");
       innField.classList.toggle("hidden", m !== "invoice");
       inn.disabled = m !== "invoice";
+      inn.value = isCompany(user()) ? user().inn : "";
       if (btnTxt) btnTxt.nodeValue = m === "card" ? btnOrig : (m === "invoice" ? "Выставить счёт " : "Оплатить через " + PM_LIST.filter(function (x) { return x.id === m; })[0].name + " ");
     }
     wrap.addEventListener("click", function (e) {
@@ -6647,7 +6849,7 @@ var qrcode = function() {
     });
     h += "<form class='pm-add hidden' novalidate><div class='field'><input class='input' name='n' placeholder='Номер карты' inputmode='numeric' autocomplete='off'><div class='error-text'></div></div><div class='field'><input class='input' name='e' placeholder='Срок действия (ММ/ГГ)' inputmode='numeric' autocomplete='off'><div class='error-text'></div></div><button class='btn black full' type='submit'>Сохранить карту</button></form>";
     h += "<button type='button' class='btn full black' data-pm-add style='margin-top:12px'>Добавить карту</button>";
-    h += "<div class='pm-methods'>" + PM_LIST.slice(1).map(function (m) { return "<span>" + m.name + "</span>"; }).join("") + "</div>";
+
     box.innerHTML = h;
     var f = box.querySelector(".pm-add"), n = f.n, ex = f.e;
     n.addEventListener("input", function () { n.value = n.value.replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 "); n.classList.remove("invalid"); });
@@ -6690,7 +6892,6 @@ var qrcode = function() {
       document.querySelectorAll("[data-ap-panel]").forEach(function (b) { b.classList.toggle("on", b.dataset.apPanel === n); });
     }
     tab(ios ? "ios" : android ? "android" : "pc");
-    if(!android){document.querySelectorAll(".ap-pwa").forEach(function(b){b.classList.remove("ap-ghost");b.classList.add("ap-dl");});document.querySelectorAll(".ap-apk").forEach(function(a){a.classList.remove("ap-dl");a.classList.add("ap-ghost");});}
     document.querySelectorAll("[data-ap-tab]").forEach(function (b) { b.addEventListener("click", function () { tab(b.dataset.apTab); }); });
     document.querySelectorAll("[data-ap-fl]").forEach(function (b) { b.addEventListener("click", function () {
       var v = b.dataset.apFl, box = document.querySelector(".ap-feats");
@@ -6702,7 +6903,7 @@ var qrcode = function() {
     if (apMore) apMore.addEventListener("click", function () { var box = document.querySelector(".ap-feats"); if (box) box.classList.add("open"); });
     function paint() {
       var st = document.querySelector("[data-ap-status]");
-      document.querySelectorAll("[data-ap-label]").forEach(function (l) { l.textContent = standalone() ? "Веб-приложение установлено" : ios ? "Установить на iPhone" : android ? "Установить веб-версию" : "Установить на компьютер"; });
+      document.querySelectorAll("[data-ap-label]").forEach(function (l) { l.textContent = standalone() ? "Веб-приложение установлено" : ios ? "Установить на iPhone" : android ? "Установить веб-приложение" : "Установить на компьютер"; });
       document.querySelectorAll("[data-ap-install]").forEach(function (b) { b.disabled = standalone(); });
       if (st && standalone()) st.textContent = "Вы уже пользуетесь приложением — спасибо!";
     }
@@ -6714,7 +6915,7 @@ var qrcode = function() {
         if (ev) { ev.prompt(); ev.userChoice.then(function (r) { window.__msInstall = null; if (r && r.outcome === "accepted") toast("Устанавливаем приложение…"); }); return; }
         var t = ios ? "ios" : android ? "android" : "pc"; tab(t);
         var steps = document.querySelector(".ap-steps"); if (steps) steps.scrollIntoView({ behavior: "smooth", block: "start" });
-        toast(ios ? "На iPhone: Поделиться → «На экран Домой»" : "Откройте меню браузера → «Установить приложение»");
+        toast(ios ? "На iPhone: Поделиться → «На экран Домой»" : android ? "В Chrome: меню ⋮ → «Добавить на главный экран» → «Установить»" : "Откройте меню браузера → «Установить приложение»");
       });
     });
     function qr(el, text) { try { el.innerHTML = MSQR.svg(text, { margin: 0, fg: "#14112e", bg: "#ffffff" }); } catch (e) { el.textContent = ""; } }
@@ -6769,7 +6970,7 @@ var qrcode = function() {
     box.innerHTML = "<button class='ip-back' type='button' id='ip-back'>" + IP_ICONS.back + "К списку</button>" + itemMarkup(l, false);
     $("#ip-back").addEventListener("click", function () {
       if (history.length > 1 && (window.__ipNav || 0) > 0) history.back();
-      else location.hash = "#/index/search";
+      else location.hash = l.business ? "#/business/venues" : "#/index/search";
     });
   }
   window.__ipNav = 0;
@@ -6877,20 +7078,26 @@ var qrcode = function() {
     var page = SPA ? route.page : (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
     $$(".main-nav a").forEach(function (a) {
       var href = a.getAttribute("href"), target = SPA && href.indexOf("#/") === 0 ? href.slice(2).split(/[/?]/)[0] : href.replace(/\.html.*$/, "");
-      a.classList.toggle("active", target === page);
+      var active = target === page || target === "business" && page === "business-account";
+      a.classList.toggle("active", active);
+      if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     var u = user(), acc = $(".account-link");
     if (acc) {
-      var parts = u ? u.name.split(" ") : [];
-      acc.textContent = u ? parts[1] || parts[0] || "Кабинет" : "Войти";
+      var parts = u ? String(u.name || "").split(" ") : [];
+      acc.textContent = isCompany(u) ? "Кабинет компании" : u ? parts[1] || parts[0] || "Кабинет" : "Войти";
+      acc.href = isCompany(u) ? "#/business-account" : "#/account";
       acc.classList.toggle("logged", !!u);
     }
     $$(".site-footer [data-auth=register]").forEach(function (a) { a.classList.toggle("hidden", !!u); });
+    var mobileAccount = $("#ms-bottom-nav [data-n=account]");
+    if (mobileAccount) mobileAccount.href = isCompany(u) ? "#/business-account" : "#/account";
     syncFav();
   }
 
   // ---------- валидация ----------
   var validators = {
+    companyInn: function (v) { return /^[0-9]{10}$/.test(v) || "Введите 10 цифр ИНН организации"; },
     required: function (v) { return v.trim().length > 0 || "Заполните поле"; },
     name: function (v) { return v.trim().length >= 2 || "Введите имя"; },
     fio: function (v) { return v.trim().split(/\s+/).length >= 2 || "Введите фамилию и имя"; },
@@ -6928,7 +7135,7 @@ var qrcode = function() {
   function validateForm(form) {
     var ok = true, first = null;
     $$("[data-v]", form).forEach(function (el) {
-      if (el.closest(".hidden")) return;
+      if (el.disabled || el.closest(".hidden")) return;
       var res = validators[el.dataset.v](el.value, el);
       var err = el.parentElement.querySelector(".error-text") || el.closest(".field") && el.closest(".field").querySelector(".error-text");
       if (res !== true) {
@@ -7000,6 +7207,7 @@ var qrcode = function() {
   function addBooking(b) {
     var list = bookings();
     b.created = new Date().toISOString();
+    if (isCompany(user()) && !b.company) b.company = companyRequisites(user(), b);
     b.id = b.id || "b" + Date.now().toString(36);
     b.docNo = b.docNo || 1400 + list.length + 1;
     list.unshift(b);
@@ -7033,13 +7241,29 @@ var qrcode = function() {
 
     // регистрация в окне МосМесто ID
     register: function(form){
-      var email=form.email.value.trim().toLowerCase(), existing=accounts().find(function(a){return a.email===email;});
+      var email=form.email.value.trim().toLowerCase(), existing=accounts().find(function(a){return a.email===email && !isCompany(a);});
       var u=existing||{name:form.fio.value.trim(),email:email,phone:"+7 "+form.phone.value.trim(),since:new Date().toISOString()};
       msSiteCode(u,!existing);
     },
     login: function(form){
-      var q=form.login.value.trim().toLowerCase(),found=accounts().find(function(a){return a.email===q});
+      var q=form.login.value.trim().toLowerCase(),found=accounts().find(function(a){return a.email===q && !isCompany(a)});
       if(!found){form.querySelector(".error-text").textContent="Локальный аккаунт не найден. Зарегистрируйтесь на этом устройстве.";return;}
+      msSiteCode(found,false);
+    },
+
+    companyRegister: function(form) {
+      var f=form.elements, email=f.email.value.trim().toLowerCase();
+      if(accounts().some(function(a){return isCompany(a) && a.email===email;})){
+        form.querySelector("[data-company-error]").textContent="Компания с этой почтой уже зарегистрирована. Откройте вход для юрлиц.";
+        return;
+      }
+      msSiteCode({kind:"company",email:email,name:"",
+        companyName:f.companyName.value.trim(),inn:f.inn.value,since:new Date().toISOString()},true);
+    },
+    companyLogin: function(form) {
+      var email=form.elements.login.value.trim().toLowerCase();
+      var found=accounts().find(function(a){return isCompany(a) && a.email===email;});
+      if(!found){form.querySelector(".error-text").textContent="Аккаунт компании не найден в этом браузере.";return;}
       msSiteCode(found,false);
     },
 
@@ -7069,13 +7293,19 @@ var qrcode = function() {
     bookpay: function (form) {
       if (limitReached()) { showLimit($("#booking-form")); toast(limitMessage()); return; }
       var item = currentItem(), sel = bookingSelection(), q = quote(item, sel.mode, sel.qty), c = store.get("contact", {});
+      var company = isCompany(user()) ? user() : null, invoice = !!company && form.dataset.pm === "invoice";
       clearCard(form);
       var b = addBooking({ kind: TYPES[item.type], type: item.type, itemId: item.id, title: item.title, metro: item.metro, mode: sel.mode,
         hours: sel.mode === "hours" ? sel.qty : 0, months: sel.mode === "months" ? sel.qty : 0, start: sel.start.toISOString(), until: sel.until.toISOString(),
-        rent: q.rent, discounts: q.discounts, feePct: q.feePct, fee: q.fee, paid: q.payNow, total: q.total, bonusSpent:q.bonusSpent, earned:q.earned, plan: planKey(), name: c.name, phone: c.phone, email: c.email });
-      changeBonus(q.earned-q.bonusSpent);
+        rent: q.rent, discounts: q.discounts, feePct: q.feePct, fee: q.fee, paid: invoice ? 0 : q.payNow, total: q.total, bonusSpent:invoice ? 0 : q.bonusSpent, earned:invoice ? 0 : q.earned, plan: planKey(), name: c.name, phone: c.phone, email: c.email, company: company && companyRequisites(company, c), invoicePending: invoice, amountDue: invoice ? q.payNow : 0 });
+      if (!invoice) changeBonus(q.earned-q.bonusSpent);
       $("#booking-form").classList.add("hidden");
-      showSuccess(form, "<h3>Оплата прошла успешно</h3><p>«" + esc(item.title) + "» забронировано: " + esc(periodText(b)) + ".<br>Оплачено: <b>" + money(q.payNow) + "</b></p><p class='small'>Договор №" + b.docNo + " и акт уже в личном кабинете, там же цифровой ключ.</p><a class='btn black' href='account.html'>Открыть личный кабинет</a>");
+      if (company) {
+        showSuccess(form, invoice ? "<h3>Демонстрационный счёт сформирован</h3><p>Счёт сохранён в кабинете компании.</p><a class='btn black' href='#/business-account'>Открыть кабинет</a>" :
+          "<h3>Бронирование компании оформлено</h3><p>Договор и акт доступны в кабинете компании.</p><a class='btn black' href='#/business-account'>Открыть кабинет</a>");
+        return;
+      }
+      showSuccess(form, "<h3>Оплата прошла успешно</h3><p>«" + esc(item.title) + "» забронировано: " + esc(periodText(b)) + ".<br>Оплачено: <b>" + money(q.payNow) + "</b></p><p class='small'>Договор №" + b.docNo + " и акт уже в личном кабинете, там же цифровой ключ.</p><a class='btn black' href='#/account'>Открыть личный кабинет</a>");
     },
 
     // оплата подписки (демо)
@@ -7083,7 +7313,7 @@ var qrcode = function() {
       var key = paidPlanKey(), p = PLANS[key];
       clearCard(form);
       store.set("plan", { key: key, name: p.name, price: p.price, until: addMonths(1), paid: new Date().toISOString() });
-      showSuccess(form, "<h3>Тариф «" + p.name + "» подключён</h3><p>Оплачено " + money(p.price) + " за месяц. Действует до " + fmtDate(addMonths(1)) + ", дальше — автопродление, отключить можно в кабинете.</p><a class='btn black' href='account.html'>Личный кабинет</a>");
+      showSuccess(form, "<h3>Тариф «" + p.name + "» подключён</h3><p>Оплачено " + money(p.price) + " за месяц. Действует до " + fmtDate(addMonths(1)) + ", дальше — автопродление, отключить можно в кабинете.</p><a class='btn black' href='#/account'>Личный кабинет</a>");
       initHeader();
     }
   };
@@ -7102,12 +7332,14 @@ function msIdSuccess(isNew){
 
   function signIn(u, message) {
     store.set("user", u);
+    favCache = null;
     closeAuth();
     initHeader();
     msIdSuccess(message === "Демо-аккаунт создан");
-    var next = authNext;
+    var next = isCompany(u) ? "#/business-account" : authNext;
     authNext = null;
-    if (next) go(next);
+    if (next && location.hash === next && SPA) render();
+    else if (next) go(next);
     else if (SPA) render();
     else setTimeout(function () { location.reload(); }, 1850);
   }
@@ -7118,7 +7350,7 @@ function msIdSuccess(isNew){
   function msSiteCode(u,isNew){
     var m=$("#auth-modal"),p=m.querySelector(".modal-panel");
     clearTimeout(msSiteCodeTimer);
-    var pending={u:u,isNew:isNew,code:null,until:0};msSitePending=pending;
+    var pending={u:u,isNew:isNew,pane:m.dataset.pane,code:null,until:0};msSitePending=pending;
     var prev=p.querySelector(".ms-id-code");if(prev)prev.remove();
     p.querySelectorAll(".auth-tabs,.auth-form,.auth-alt,.ms-id-note").forEach(function(e){e.hidden=true});
     var el=document.createElement("section");el.className="ms-id-code";
@@ -7138,16 +7370,16 @@ function msIdSuccess(isNew){
         pin.disabled=submit.disabled=resend.disabled=false;
       },1100);
     }
-    prepare();el.querySelector("form").addEventListener("submit",function(e){e.preventDefault();var q=msSitePending,err=el.querySelector(".error-text");if(q!==pending||!q.code)return;if(Date.now()>q.until){err.textContent="Код истёк. Запросите новый.";return}if(el.querySelector("#ms-id-pin").value.trim()!==q.code){err.textContent="Неверный код";return}msSitePending=null;if(q.isNew){var list=accounts();if(!list.some(function(a){return a.email===q.u.email}))list.push(q.u);store.set("accounts",list)}signIn(q.u,q.isNew?"Демо-аккаунт создан":"Вы вошли в демо-аккаунт")});
+    prepare();el.querySelector("form").addEventListener("submit",function(e){e.preventDefault();var q=msSitePending,err=el.querySelector(".error-text");if(q!==pending||!q.code)return;if(Date.now()>q.until){err.textContent="Код истёк. Запросите новый.";return}if(el.querySelector("#ms-id-pin").value.trim()!==q.code){err.textContent="Неверный код";return}msSitePending=null;if(q.isNew){var list=accounts();if(!list.some(function(a){return sameProfile(a,q.u)}))list.push(q.u);store.set("accounts",list)}signIn(q.u,q.isNew?"Демо-аккаунт создан":"Вы вошли в демо-аккаунт")});
     resend.onclick=prepare;
-    el.querySelector("[data-code-back]").onclick=function(){msSiteReset();switchTab(isNew?"register":"login")};
+    el.querySelector("[data-code-back]").onclick=function(){msSiteReset();switchTab(pending.pane)};
 
   }
   function msSiteReset(){clearTimeout(msSiteCodeTimer);msSitePending=null;var m=$("#auth-modal");if(!m)return;var el=m.querySelector(".ms-id-code");if(el)el.remove();m.querySelectorAll(".auth-tabs,.auth-form,.auth-alt,.ms-id-note").forEach(function(e){e.hidden=false})}
   function msAppApproval(){
     var box=$("#account"),u=user();if(!box)return;var card=box.querySelector(".ms-app-approval"),q;
     try{q=JSON.parse(localStorage.getItem("ms_demo_app_request")||"null")}catch(e){}
-    if(!u||!q||q.email!==u.email||Date.now()>q.until){if(card)card.remove();return}
+    if(!u||isCompany(u)||!q||q.email!==u.email||Date.now()>q.until){if(card)card.remove();return}
     if(!card){card=document.createElement("section");card.className="glass-card ms-app-approval";box.prepend(card)}
     card.innerHTML="<h3>Запрос входа в приложение</h3><p>Учебная демонстрация · только этот браузерный профиль</p><div class='ms-id-ticket'><small>Одноразовый демо-код</small><b></b></div>";
     card.querySelector("b").textContent=q.code;
@@ -7156,6 +7388,7 @@ function msIdSuccess(isNew){
   window.addEventListener("focus",msAppApproval);
   function authHtml() {
     var phone = "<div class='field'><div class='phone-wrap'><span class='cc'>+7</span><input class='input' name='phone' type='tel' inputmode='tel' placeholder='(000) 000-00-00' data-v='phone' data-mask='phone' autocomplete='tel-national'></div><div class='error-text'></div></div>";
+    var registrationChoice = "<div class='auth-tabs ms-auth-choice' role='group' aria-label='Тип аккаунта'><button type='button' data-auth-pane='register'>Физлицо</button><button type='button' data-auth-pane='company-register'>Юрлицо</button></div>";
     return "<div class='modal-backdrop' data-close></div>" +
       "<div class='modal-panel' role='dialog' aria-modal='true' aria-labelledby='auth-title'>" +
       "<button class='modal-close' type='button' data-close aria-label='Закрыть'>×</button>" +
@@ -7164,13 +7397,16 @@ function msIdSuccess(isNew){
       "<div class='auth-tabs' role='tablist'><button type='button' role='tab' data-tab='login'>Вход</button><button type='button' role='tab' data-tab='register'>Регистрация</button></div>" +
       "<form class='auth-form' data-form='login' data-pane='login'>" +
         "<div class='field'><input class='input' name='login' type='email' placeholder='Электронная почта' data-v='email' autocomplete='email'><div class='error-text'></div></div>" +
-        "<button class='btn full neon-btn' type='submit'>Получить код</button></form>" +
-      "<form class='auth-form' data-form='register' data-pane='register'>" +
+        "<button class='btn full neon-btn' type='submit'>Получить код</button><button class='btn outline full' type='button' data-auth-pane='company-login'>Войти как юрлицо</button></form>" +
+      "<form class='auth-form' data-form='register' data-pane='register'>" + registrationChoice +
         "<div class='field'><input class='input' name='fio' type='text' placeholder='Фамилия и имя' data-v='fio' autocomplete='name'><div class='error-text'></div></div>" +
         "<div class='field'><input class='input' name='email' type='email' placeholder='Электронная почта' data-v='email' autocomplete='email'><div class='error-text'></div></div>" +
         phone +
-        "<label class='switch-row'><input class='switch' type='checkbox' name='agree' data-v='consent' checked><span>Согласен с <a href='privacy.html' data-close>политикой конфиденциальности</a></span></label>" +
+        "<label class='switch-row'><input class='switch' type='checkbox' name='agree' data-v='consent' checked><span>Согласен с <a href='#/privacy' data-close>политикой конфиденциальности</a></span></label>" +
         "<button class='btn full neon-btn' type='submit'>Получить код</button></form>" +
+      "<form class=\"auth-form hidden\" data-form=\"companyLogin\" data-pane=\"company-login\"><strong>Вход для юрлиц</strong><div class=\"field\"><label>Рабочая почта<input class=\"input\" name=\"login\" type=\"email\" data-v=\"email\" autocomplete=email></label><div class=\"error-text\"></div></div><button class=\"btn full neon-btn\">Получить код</button><button type=\"button\" class=\"link-btn\" data-auth-pane=\"login\">Войти как физлицо</button><button type=\"button\" class=\"link-btn\" data-auth-pane=\"company-register\">Зарегистрировать компанию</button></form><form class=\"auth-form hidden\" data-form=\"companyRegister\" data-pane=\"company-register\">" +
+      registrationChoice + "<div class=\"field\"><label>Название организации<input class=\"input\" name=\"companyName\" type=\"text\" data-v=\"required\" autocomplete=organization maxlength=160></label><div class=\"error-text\"></div></div><div class=\"field\"><label>ИНН организации<input class=\"input\" name=\"inn\" type=\"text\" data-v=\"companyInn\" inputmode=numeric maxlength=10></label><div class=\"error-text\"></div></div><div class=\"field\"><label>Рабочая почта<input class=\"input\" name=\"email\" type=\"email\" data-v=\"email\" autocomplete=email></label><div class=\"error-text\"></div></div>" +
+      "<label class=\"switch-row\"><input class=\"switch\" type=\"checkbox\" name=\"agree\" data-v=\"consent\" checked><span>Согласен с <a href=\"#/privacy\" data-close>политикой конфиденциальности</a></span></label><button class=\"btn full neon-btn\">Получить код</button><p class=\"error-text\" data-company-error aria-live=\"polite\"></p></form>" +
       "<div class='auth-alt'><span class='auth-or'>Другой способ входа</span>" +
         "<button type='button' class='alt-btn ms-yandex-pending' disabled aria-label='Яндекс ID — в разработке'>" + LOGO_YA + "<span class='ms-yandex-title'>Яндекс ID</span><small class='ms-yandex-badge'>В разработке</small></button></div>" +
       "</div>";
@@ -7188,20 +7424,25 @@ function msIdSuccess(isNew){
       initMasks(m);
       m.addEventListener("click", function (e) {
         if (e.target.closest("[data-close]")) { closeAuth(); return; }
-        var t = e.target.closest("[data-tab]");
-        if (t) switchTab(t.dataset.tab);
+        var t = e.target.closest("[data-tab], [data-auth-pane]");
+        if (t) switchTab(t.dataset.authPane || t.dataset.tab);
         var alt = e.target.closest("[data-alt]");
         if (alt) toast("Вход через " + alt.dataset.alt + " заработает после подключения сервиса. Пока войдите по почте или телефону.");
       });
     }
-    switchTab(tab === "register" ? "register" : "login");
+    switchTab(["register","company-login","company-register"].includes(tab) ? tab : "login");
     m.classList.add("open");
     document.body.classList.add("modal-lock");
     setTimeout(function () { var f = $(".auth-form:not(.hidden) .input", m); if (f) f.focus(); }, 320);
   }
   function switchTab(tab) {
     var m = $("#auth-modal");
-    $$("[data-tab]", m).forEach(function (b) { b.classList.toggle("active", b.dataset.tab === tab); b.setAttribute("aria-selected", b.dataset.tab === tab); });
+    m.dataset.pane = tab;
+    var group = tab.endsWith("register") ? "register" : "login";
+    $$("[data-tab]", m).forEach(function (b) { b.classList.toggle("active", b.dataset.tab === group); b.setAttribute("aria-selected", b.dataset.tab === group); });
+    $$("[data-auth-pane]", m).forEach(function (b) { if(b.closest(".ms-auth-choice")){b.classList.toggle("active",b.dataset.authPane===tab);b.setAttribute("aria-pressed",b.dataset.authPane===tab);} });
+    $(".auth-alt", m).classList.toggle("hidden", tab.indexOf("company-")===0);
+    $(".id-sub",m).textContent=tab.indexOf("company-")===0?"Доступ представителя организации":"Один локальный аккаунт для сайта и приложения";
     $$("[data-pane]", m).forEach(function (f) { f.classList.toggle("hidden", f.dataset.pane !== tab); });
   }
   function closeAuth() {
@@ -7213,7 +7454,9 @@ function msIdSuccess(isNew){
   function initAuth() {
     document.addEventListener("click", function (e) {
       var a = e.target.closest("[data-auth]");
-      if (!a || (user() && a.dataset.auth !== "register")) return;
+      if (!a) return;
+      if (a.dataset.auth.indexOf("company-") === 0) { if (isCompany(user())) return; }
+      else if (user() && a.dataset.auth !== "register" && !a.closest("#account-guest")) return;
       e.preventDefault();
       e.stopPropagation();
       openAuth(a.dataset.auth || "login", a.dataset.next);
@@ -7227,11 +7470,15 @@ function msIdSuccess(isNew){
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!validateForm(form)) return;
+        var authMode = form.closest("#auth-modal");
+        var activeSession = user();
         var btn = form.querySelector("button[type=submit]");
         if (btn) { btn.disabled = true; btn.dataset.text = btn.textContent; btn.textContent = "Отправка…"; }
         setTimeout(function () {
           if (btn) { btn.disabled = false; btn.textContent = btn.dataset.text; }
           if (form.closest("#auth-modal") && (!form.closest("#auth-modal").classList.contains("open") || form.hidden || form.classList.contains("hidden"))) return;
+          var currentSession = user();
+          if (!authMode && (Boolean(activeSession) !== Boolean(currentSession) || activeSession && !sameProfile(activeSession,currentSession))) return;
           handlers[form.dataset.form](form);
         }, 600);
       });
@@ -7247,19 +7494,20 @@ function msIdSuccess(isNew){
     if (!btn) return;
     var form = btn.closest("form"), box = $("#slots");
     var dateEl = form.date;
-    var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
-    dateEl.min = today.toISOString().slice(0, 10);
+    dateEl.min = today();
     function render() {
       var res = validators.date(dateEl.value);
       if (res !== true) { dateEl.classList.add("invalid"); box.innerHTML = "<p class='small'>" + res + "</p>"; return; }
+      dateEl.classList.remove("invalid");
+      var isToday = dateEl.value === today(), currentHour = new Date().getHours();
       var seed = 0, key = dateEl.value + form.hall.value;
       for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) % 9973;
       var html = "";
       for (var h = 9; h <= 20; h++) {
-        var busy = ((seed + h * 7) % 5) === 0 || ((seed + h) % 7) === 0 || (dateEl.value === today() && h <= new Date().getHours());
+        var busy = ((seed + h * 7) % 5) === 0 || ((seed + h) % 7) === 0 || (isToday && h <= currentHour);
         html += "<button type='button' class='slot" + (busy ? " busy" : "") + "'" + (busy ? " disabled" : "") + ">" + h + ":00–" + (h + 1) + ":00</button>";
       }
-      box.innerHTML = "<p class='small' style='margin:10px 0 0'>Свободные часы на " + new Date(dateEl.value).toLocaleDateString("ru-RU") + ":</p><div class='slots'>" + html + "</div>";
+      box.innerHTML = "<p class='small' style='margin:10px 0 0'>Свободные часы на " + new Date(dateEl.value + "T12:00:00").toLocaleDateString("ru-RU") + ":</p><div class='slots'>" + html + "</div>";
     }
     btn.addEventListener("click", render);
     dateEl.addEventListener("change", function () { if (box.innerHTML) render(); });
@@ -7273,9 +7521,15 @@ function msIdSuccess(isNew){
   }
 
   // ---------- страница бронирования ----------
+  var offerOffice = {
+    id: "offer-office-trubnaya", type: "office", pic: "pic-offer-office", title: "Офис у Рождественского бульвара",
+    price: 189000, unit: "мес", area: 98, people: 10, metro: "Трубная", district: "ЦАО", metroMin: 5,
+    equip: "Десять рабочих мест, отдельная переговорная, кухня"
+  };
   function findItem(id) {
-    for (var i = 0; i < LISTINGS.length; i++) if (LISTINGS[i].id === id) return LISTINGS[i];
-    return null;
+    if (id === offerOffice.id) return offerOffice;
+    return LISTINGS.find(function (item) { return item.id === id; }) ||
+      MosBusinessCatalog.rooms.find(function (item) { return item.id === id; }) || null;
   }
   function currentItem() { return findItem(param("item")) || LISTINGS[0]; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -7288,7 +7542,7 @@ function msIdSuccess(isNew){
     return b.time ? new Date(b.date).toLocaleDateString("ru-RU") + ", " + b.time : "";
   }
 
-  // цена брони: скидка 20% от 6 месяцев на все типы, сбор по тарифу
+  // цена брони: скидка 20% при помесячной аренде от 6 месяцев, сбор по тарифу
   function quote(item, mode, qty) {
     var p = plan(), unitPrice = mode === "hours" ? hourPrice(item) : item.price;
     var base = unitPrice * qty, discounts = [];
@@ -7323,7 +7577,7 @@ function msIdSuccess(isNew){
       form.insertBefore(box, form.querySelector("button[type=submit]"));
     }
     box.innerHTML = "<b>" + esc(limitMessage()) + "</b><br>Активные брони: " + activeBookings().length + ". Освободить место можно в личном кабинете." +
-      "<div><a class='btn black' href='subscriptions.html'>Сменить тариф</a> <a class='btn outline' href='account.html'>Мои брони</a></div>";
+      "<div><a class='btn black' href='#/subscriptions'>Сменить тариф</a> <a class='btn outline' href='#/account'>Мои брони</a></div>";
     box.classList.remove("hidden");
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -7382,7 +7636,7 @@ function msIdSuccess(isNew){
         note.className = "discount-note";
         note.innerHTML = "";
       }
-      $("#plan-line").innerHTML = (planKey()==="free"?"<b>Без подписки</b>":"Ваш тариф: <b>" + esc(p.name) + "</b>") + " — сбор " + Math.round(p.fee * 100) + "%, одновременно " + planLimitText(planKey()) + ". Активных сейчас: " + activeBookings().length + ". <a href='subscriptions.html'>Тарифы</a>";
+      $("#plan-line").innerHTML = (planKey()==="free"?"<b>Без подписки</b>":"Ваш тариф: <b>" + esc(p.name) + "</b>") + " — сбор " + Math.round(p.fee * 100) + "%, одновременно " + planLimitText(planKey()) + ". Активных сейчас: " + activeBookings().length + ". <a href='#/subscriptions'>Тарифы</a>";
     }
     if (modes.length > 1) {
       $("#mode-switch").classList.remove("hidden");
@@ -7498,12 +7752,12 @@ function msIdSuccess(isNew){
     var it = findItem(b.itemId) || {}, u = user() || {}, no = "№" + b.docNo, where = (it.title || b.title) + (it.area && !/м²/.test(it.title || b.title) ? ", " + it.area + " м²" : "") + ", м. " + (b.metro || it.metro || "") + (it.district ? ", " + it.district : "");
     var money2 = function (v) { return v != null ? money(v) : "—"; };
     if (kind === "act") return drawDoc("Акт приёма-передачи", "к договору аренды " + no + " · г. Москва", [
-      ["1. Помещение", where],
+      ["1. Помещение", where, b.company ? companyParty(b.company) : ""],
       ["2. Срок пользования", periodText(b)],
       ["3. Состояние", "Помещение передано в чистом виде после профессиональной уборки. Инженерные сети, электричество, вентиляция и связь исправны.", "Арендатору выдан цифровой смарт-ключ для бесконтактного доступа на весь срок аренды."],
       ["4. Претензии", "Стороны претензий друг к другу не имеют."]
     ]);
-    var tenant = kind === "legal" ? "Арендатор: ООО «__________», ИНН __________, ОГРН __________, в лице " + (u.name || b.name || "представителя") + ", действующего на основании устава." : "Арендатор: " + (u.name || b.name || "—") + ", тел. " + (u.phone || b.phone || "—") + ", e-mail " + (u.email || b.email || "—") + ".";
+    var tenant = kind === "legal" ? "Арендатор: " + companyParty(b.company || companyRequisites(u)) + "." : "Арендатор: " + (u.name || b.name || "—") + ", тел. " + (u.phone || b.phone || "—") + ", e-mail " + (u.email || b.email || "—") + ".";
     return drawDoc(kind === "legal" ? "Договор аренды (юридическое лицо)" : "Договор аренды", no + " · г. Москва · " + new Date(b.created).toLocaleDateString("ru-RU"), [
       ["1. Стороны", "Арендодатель: собственник помещения, действующий через сервис МосМесто.", tenant],
       ["2. Предмет договора", "Арендодатель передаёт во временное пользование помещение: " + where + "."],
@@ -7524,11 +7778,118 @@ function msIdSuccess(isNew){
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
 
+  function companyRepresentative(u) {
+    return u.representative || {name:u.name || "",position:"",email:u.name ? u.email : "",phone:u.phone || ""};
+  }
+  function companyRequisites(u, contact) {
+    var rep=companyRepresentative(u), fallback=contact || {};
+    return {companyName:u.companyName,inn:u.inn,kpp:u.kpp,ogrn:u.ogrn,address:u.address,
+      name:rep.name || fallback.name,position:rep.position,email:rep.email || fallback.email || u.email,phone:rep.phone || fallback.phone};
+  }
+  function companyParty(c) {
+    var person = [c.name, c.position].filter(Boolean).join(", ");
+    return [c.companyName, "ИНН " + c.inn, c.kpp && "КПП " + c.kpp, c.ogrn && "ОГРН " + c.ogrn, c.address, person && "Представитель: " + person].filter(Boolean).join(" · ");
+  }
+  function companyOrderState(b, now) {
+    if (b.cancelled) return "cancelled";
+    if (b.invoicePending) return "invoice";
+    if (!b.until || b.viewAt) return "request";
+    return new Date(b.until).getTime() > now ? "active" : "done";
+  }
+  function initCompanyAccount() {
+    var guest=$("#company-guest"),u=user();
+    if(!guest)return;
+    var signedIn=isCompany(u);
+    guest.classList.toggle("hidden",signedIn);
+    ["#company-body","#company-profile-label","#company-logout"].forEach(function (id) { $(id).classList.toggle("hidden",!signedIn); });
+    if(!signedIn)return;
+
+    var record=companyRequisites(u);
+    var representative=companyRepresentative(u);
+    var orgLabels={companyName:"Наименование",inn:"ИНН",kpp:"КПП",ogrn:"ОГРН",address:"Юридический адрес"};
+    var contactLabels={name:"Имя и фамилия",position:"Должность",email:"Контактная почта",phone:"Телефон"};
+    function definitionList(data, labels, keepEmpty) {
+      return Object.keys(labels).filter(function(k){return keepEmpty || data[k];}).map(function(k){
+        return "<dt>"+labels[k]+"</dt><dd>"+esc(data[k] || "Не указано")+"</dd>";
+      }).join("");
+    }
+    $("#company-profile-label").textContent=u.companyName;
+    $("#company-details").innerHTML=definitionList(record,orgLabels,true)+"<dt>Почта для входа</dt><dd>"+esc(u.email)+"</dd>";
+    $("#company-contact").innerHTML=representative.name ? "<dl class='ms-company-data'>"+definitionList(representative,contactLabels,false)+"</dl>" :
+      "<p class='small muted'>Добавьте контакт для оформления заказов и документов.</p>";
+    $("#company-contact-action").textContent=representative.name ? "Изменить данные представителя" : "Добавить представителя";
+    $("#company-logout").onclick=function(){store.del("user");favCache=null;go("#/business");};
+
+    function bindEditor(form, values, names, save) {
+      names.forEach(function(k){form.elements[k].value=values[k]||"";});
+      form.onsubmit=function(e){
+        e.preventDefault();
+        var current=user();
+        if(!isCompany(current)||!sameProfile(current,u))return;
+        var next={};
+        names.forEach(function(k){next[k]=form.elements[k].value.trim();});
+        if(!next[names[0]]){form.elements[names[0]].focus();return;}
+        var updated=Object.assign({}, current, save(next));
+        store.set("accounts",accounts().map(function(a){return sameProfile(a,u)?updated:a;}));
+        store.set("user",updated);
+        form.closest("details").open=false;
+        initCompanyAccount();
+        toast("Данные сохранены");
+      };
+    }
+    bindEditor($("#company-edit"), record, Object.keys(orgLabels), function(next){return next;});
+    bindEditor($("#company-contact-edit"), representative, Object.keys(contactLabels), function(next){return {representative:next};});
+
+    var rows=bookings(), now=Date.now();
+    var statuses={active:"Активно",invoice:"Выставлен счёт",done:"Завершено",request:"Заявка",cancelled:"Отменено"};
+    var orders=rows.map(function(b){return {booking:b,state:companyOrderState(b,now)};});
+    var paid=rows.reduce(function(sum,b){return sum+(isBooking(b) ? Number(b.paid)||0 : 0);},0);
+    $("#company-active-count").textContent=orders.filter(function(o){return o.state==="active";}).length;
+    $("#company-invoice-count").textContent=orders.filter(function(o){return o.state==="invoice";}).length;
+    $("#company-paid-amount").textContent=money(paid);
+
+    var filter=$("#company-order-filter");
+    function renderOrders(){
+      var shown=orders.filter(function(o){return filter.value==="all" || o.state===filter.value;});
+      $("#company-bookings").innerHTML=shown.length ? shown.map(function(o){
+        var b=o.booking, item=findItem(b.itemId), period=b.start || b.date ? periodText(b) : "";
+        var amount=o.state==="invoice" ? b.amountDue : b.paid;
+        var meta=[b.docNo && "№ "+b.docNo, period, amount > 0 && money(Number(amount))].filter(Boolean).map(esc).join(" · ");
+        return "<div class='ms-company-list-row'><strong>"+esc(b.title || b.kind || "Помещение")+"</strong><span class='ms-company-state'>"+statuses[o.state]+"</span>"+
+          (meta ? "<p class='small muted'>"+meta+"</p>" : "")+
+          (item ? "<a class='link-btn' href='#/booking?item="+encodeURIComponent(item.id)+"'>Забронировать снова</a>" : "")+"</div>";
+      }).join("") : "<p class='small muted'>"+(orders.length ? "Заказов с таким статусом пока нет." : "Здесь появятся бронирования и счета компании.")+"</p>";
+    }
+    filter.onchange=renderOrders;
+    renderOrders();
+
+    var docs=[];
+    orders.forEach(function(o){
+      var b=o.booking;
+      if(o.state==="invoice")docs.push({b:b,kind:"invoice",label:"Счёт"});
+      else if(isBooking(b) && o.state!=="request")docs.push({b:b,kind:"legal",label:"Договор"},{b:b,kind:"act",label:"Акт"});
+    });
+    var box=$("#company-docs");
+    box.innerHTML=docs.length ? docs.map(function(d,i){
+      return "<div class='ms-company-list-row'><strong>"+d.label+" № "+esc(d.b.docNo)+"</strong><p class='small muted'>"+esc(d.b.title)+"</p><button class='link-btn' type='button' data-company-doc='"+i+"'>Скачать PDF</button></div>";
+    }).join("") : "<p class='small muted'>Доступные документы появятся после оформления заказа.</p>";
+    box.onclick=function(e){
+      var button=e.target.closest("[data-company-doc]");
+      if(!button)return;
+      var d=docs[+button.dataset.companyDoc], b=d.b;
+      var pdf=d.kind==="invoice"?drawDoc("Демонстрационный счёт","№"+b.docNo+" · МосМесто",[
+        ["Плательщик",companyParty(b.company||record)],["Оказание услуг",b.title,periodText(b)],
+        ["Сумма к оплате",money(b.amountDue)],["Демонстрация","Этот счёт не предназначен для оплаты."]
+      ]):docFor(b,d.kind);
+      download(pdfFromCanvas(pdf),d.kind==="invoice"?"Демо_счёт_"+b.docNo+".pdf":fileName(b,d.kind));
+    };
+  }
+
   function initAccount() {
     var box = $("#account");
     if (!box) return;
     var u = user();
-    if (!u) { $("#account-guest").classList.remove("hidden"); return; }
+    if (!u || isCompany(u)) { $("#account-guest").classList.remove("hidden"); return; }
     box.classList.remove("hidden");
     msAppApproval();
     var pk = planKey(), p = PLANS[pk], ap = activePlan(), now = Date.now();
@@ -7555,7 +7916,7 @@ function msIdSuccess(isNew){
       });
     } else if (upcoming) {
       it = findItem(upcoming.itemId);
-      w.innerHTML = "<span class='sw-dot yellow'></span><p>До начала аренды: " + esc(bookingWhere(upcoming)) + " — осталось " + leftText(new Date(upcoming.start) - now) + ".</p>" + (it ? "<a class='btn neon-btn' target='_blank' rel='noopener' href='https://yandex.ru/maps/?rtext=~" + it.lat + "," + it.lng + "&rtt=mt'>Маршрут</a>" : "");
+      w.innerHTML = "<span class='sw-dot yellow'></span><p>До начала аренды: " + esc(bookingWhere(upcoming)) + " — осталось " + leftText(new Date(upcoming.start) - now) + ".</p>" + (it && Number.isFinite(it.lat) && Number.isFinite(it.lng) ? "<a class='btn neon-btn' target='_blank' rel='noopener' href='https://yandex.ru/maps/?rtext=~" + it.lat + "," + it.lng + "&rtt=mt'>Маршрут</a>" : "");
     } else {
       w.innerHTML = "<span class='sw-dot gray'></span><p>Активных бронирований нет — подберите помещение за 5 минут.</p><a class='btn neon-btn' href='index.html#search'>Подобрать</a>";
     }
@@ -7565,8 +7926,8 @@ function msIdSuccess(isNew){
     $("#profile").innerHTML = "<div class='ava'>" + esc(initials) + "</div><h3>" + esc(u.name) + "</h3><p class='small muted'>" + esc(u.email) + "<br>" + esc(u.phone) + "<br>С нами с " + fmtDate(u.since) + "</p>" +
       "<div class='plan-pill pill-" + pk + "'>" + (ap ? "Тариф «" + esc(p.name) + "» до " + shortDate(ap.until) : "Без подписки") + "</div>" +
       "<p class='small muted'>Комиссия " + Math.round(p.fee * 100) + "% · " + planLimitText(pk) + " одновременно</p>" +
-      "<div class='profile-actions'><a class='btn black' href='subscriptions.html'>Сменить тариф</a>" + (ap ? "<button type='button' class='link-btn' id='plan-off'>Отключить подписку</button>" : "") + "<button type='button' class='link-btn' id='logout'>Выйти</button></div>";
-    $("#logout").addEventListener("click", function () { store.del("user"); toast("Вы вышли из аккаунта"); go("index.html"); });
+      "<div class='profile-actions'><a class='btn black' href='#/subscriptions'>Сменить тариф</a>" + (ap ? "<button type='button' class='link-btn' id='plan-off'>Отключить подписку</button>" : "") + "<button type='button' class='link-btn' id='logout'>Выйти</button></div>";
+    $("#logout").addEventListener("click", function () { store.del("user"); favCache=null; toast("Вы вышли из аккаунта"); go("index.html"); });
     if (ap) $("#plan-off").addEventListener("click", function () {
       if (this.dataset.sure) { store.del("plan"); toast("Подписка отключена"); initAccount(); return; }
       this.dataset.sure = "1"; this.textContent = "Точно отключить? Нажмите ещё раз";
@@ -7603,7 +7964,7 @@ function msIdSuccess(isNew){
       }
     }
     var cap = $("#capsules");
-    cap.innerHTML = caps + (limit !== Infinity && active.length >= limit ? "<div class='limit-alert'>Все слоты заняты. " + esc(limitMessage()) + " <a href='subscriptions.html'>Тарифы</a></div>" : "");
+    cap.innerHTML = caps + (limit !== Infinity && active.length >= limit ? "<div class='limit-alert'>Все слоты заняты. " + esc(limitMessage()) + " <a href='#/subscriptions'>Тарифы</a></div>" : "");
     cap.onclick = function (e) {
       var x = e.target.closest("[data-cancel]");
       if (!x) return;
@@ -7644,14 +8005,13 @@ function msIdSuccess(isNew){
     var docs = [];
     all.filter(isBooking).forEach(function (b) {
       docs.push({ b: b, kind: "contract" }, { b: b, kind: "act" });
-      if (PLANS[pk].legalDocs) docs.push({ b: b, kind: "legal" });
+
     });
     $("#docs-count").textContent = docs.length ? docs.length + " " + (docs.length < 5 ? "документа" : "документов") : "пока пусто";
     $("#ms-doc-summary").textContent = docs.length ? "Документов: " + docs.length : "Пока нет документов";
     $("#docs-items").innerHTML = (docs.length ? docs.map(function (d, i) {
       return "<div class='doc-row'><span class='doc-ic'><svg class='ms-line-icon' viewBox='0 0 24 24' aria-hidden='true' focusable='false'><path d='M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8'/></svg></span><span class='doc-name'>" + esc(fileName(d.b, d.kind)) + "</span><button type='button' class='mini-btn' data-doc='" + i + "'>Скачать</button></div>";
-    }).join("") : "<p class='small muted'>Договор и акт появятся сразу после первого бронирования.</p>") +
-      (PLANS[pk].legalDocs ? "" : "<div class='doc-row locked'><span class='doc-ic'><svg class='ms-line-icon' viewBox='0 0 24 24' aria-hidden='true' focusable='false'><rect x='5' y='10' width='14' height='11' rx='2'/><path d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/></svg></span><span class='doc-name'>Договоры для юридических лиц — на тарифе «Премиум»</span><a class='mini-btn ghost' href='subscriptions.html'>Подробнее</a></div>");
+    }).join("") : "<p class='small muted'>Договор и акт появятся сразу после первого бронирования.</p>");
     $("#docs-items").onclick = function (e) {
       var d = e.target.closest("[data-doc]");
       if (!d) return;
@@ -7727,7 +8087,7 @@ function msIdSuccess(isNew){
       var t = say("bot", "");
       t.innerHTML = "<span class='typing'><span></span><span></span><span></span></span>";
       setTimeout(function () {
-        var ans=MosSupport.reply(q,{plan:planKey(),signedIn:!!user(),bookings:bookings()});
+        var ans=MosSupport.reply(q,{plan:planKey(),signedIn:!!user(),company:isCompany(user()),bookings:bookings()});
         t.innerHTML=fmtAI(ans)+"<span class='msg-time'>"+pad(new Date().getHours())+":"+pad(new Date().getMinutes())+"</span>";chat.scrollTop=chat.scrollHeight;
       }, pk === "premium" || pk === "optimal" ? 700 : 1300);
     };
@@ -7855,6 +8215,7 @@ function msIdSuccess(isNew){
       toggleBtn.setAttribute("aria-expanded", String(!c));
       $(".t", toggleBtn).textContent = c ? "Показать список" : "Скрыть список";
       updateCount();
+      if (!c) MosCatalogMotion.scan($("#results"));
     }
     toggleBtn.addEventListener("click", function () { setCollapsed(!collapsed); });
     sortEl.addEventListener("change", function () { run(false); });
@@ -7868,7 +8229,9 @@ function msIdSuccess(isNew){
       var mixed = res.some(function (l) { return l.unit === "час"; }) && res.some(function (l) { return l.unit !== "час"; });
       $("#sort-note").classList.toggle("hidden", !((sortEl.value === "priceAsc" || sortEl.value === "priceDesc") && mixed));
       res = sorted(res);
-      $("#results").innerHTML = res.length ? res.map(listingCard).join("") : msEmpty('search', 'Ничего не найдено', 'Попробуйте смягчить условия или сбросить фильтры.');
+      var results = $("#results");
+      results.innerHTML = res.length ? res.map(listingCard).join("") : msEmpty('search', 'Ничего не найдено', 'Попробуйте смягчить условия или сбросить фильтры.');
+      requestAnimationFrame(function () { if (results.isConnected) MosCatalogMotion.scan(results); });
       if (scroll) $("#results-count").scrollIntoView({ behavior: "smooth", block: "start" });
     }
     form.addEventListener("submit", function (e) { e.preventDefault(); if (collapsed) setCollapsed(false); run(true); });
@@ -7900,12 +8263,15 @@ function msIdSuccess(isNew){
     activeSiteMap=map;
     map.attributionControl.setPrefix("<a href='https://leafletjs.com' target='_blank' rel='noopener'>Leaflet</a>");
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19, updateWhenIdle:true, updateWhenZooming:false, keepBuffer:1,
+      maxZoom: 19, updateWhenIdle:true, updateWhenZooming:false, keepBuffer:1, referrerPolicy:"origin",
       attribution: "&copy; <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>участники OpenStreetMap</a>"
-    }).on("tileerror", function () {
-      // подложка не загрузилась (нет интернета или хостинг запрещает внешние картинки) — точки всё равно работают
+    }).on("tileerror", function (event) {
+      event.tile.hidden = true;
       var n = $("#map-note");
       if (n) n.classList.remove("hidden");
+    }).on("tileload", function () {
+      var n = $("#map-note");
+      if (n) n.classList.add("hidden");
     }).addTo(map);
     var pinLayer=MosMapPins.create(map,LISTINGS,{onSelect:function(l){show(l.id);},tooltip:true,price:function(l){return money(l.price)+" / "+l.unit;}});activeSitePins=pinLayer;
     function visibleItems(){return LISTINGS.filter(function(l){return !hidden[l.type];});}
@@ -8038,7 +8404,7 @@ function msIdSuccess(isNew){
     var d = new Date();
     return "Ты — дружелюбный Умный подбор сервиса аренды коммерческих помещений «МосМесто» в Москве. Отвечай по-русски, понятно и по делу, обычно в 2–6 предложениях; можно списки. " +
       "Ты можешь отвечать на любые вопросы (учёба, расчёты, советы, знания, творчество), не только про аренду. Не выдумывай факты: если не уверен — так и скажи. " +
-      "Факты о сервисе: типы помещений — офисы, склады, магазины, кафе, переговорные, коворкинги, студии подкастов, производство. Скидка 20% при аренде от 6 месяцев. " +
+      "Факты о сервисе: типы помещений — офисы, склады, магазины, кафе, переговорные, коворкинги, студии подкастов, производство. Скидка 20% при помесячной аренде от 6 месяцев. " +
       "Тарифы: Базовый 499 ₽/мес (5%, 2 брони), Оптимальный 899 ₽/мес (2%, 4 брони), Премиум 1 499 ₽/мес (1%, безлимит, договоры для юрлиц). " +
       "Оплата — банковской картой или по счёту для организаций (в учебном проекте оплата демонстрационная). Телефон 8 999 809-45-67. Сегодня " + d.toLocaleDateString("ru-RU") + ", время " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + ". " +
       "Телефон МосМесто только 8 999 809-45-67, email mosmesto@mail.ru, г. Москва. Не придумывай адреса, номера, занятость или характеристики. Общая база занятости отсутствует; локальные даты проверяются отдельным механизмом. При отсутствии данных предложи уточнить доступность. Каталог: " + LISTINGS.map(msSmartAssistant.detail).join(" | ");
@@ -8073,7 +8439,7 @@ function msIdSuccess(isNew){
       } catch (e) {}
     }
     if (/тариф|подписк/.test(t)) return "Тарифы: Базовый 499 ₽/мес (5%), Оптимальный 899 ₽/мес (2%), Премиум 1 499 ₽/мес (безлимит и договоры для юрлиц). Подробнее — в разделе «Подписки».";
-    if (/скидк/.test(t)) return "При аренде от 6 месяцев действует скидка 20% на любой тип помещения.  ";
+    if (/скидк/.test(t)) return "Скидка 20% действует на помещения с помесячной арендой при бронировании от 6 месяцев.";
     if (/оплат|карт|счёт|счет/.test(t)) return "Оплатить можно банковской картой или по счёту для организации. Карту можно сохранить в личном кабинете, чтобы не вводить каждый раз.";
     if (/контакт|телефон|позвонить|связаться/.test(t)) return "Телефон: 8 999 809-45-67, почта: mosmesto@mail.ru. Поддержка доступна через плавающее меню связи.";
     return "Сейчас не получается связаться с сервисом нейросети — похоже, нет подключения к интернету или сервис временно недоступен. Попробуйте отправить вопрос ещё раз чуть позже. А помещения я по-прежнему подберу: напишите тип, площадь, бюджет и метро.";
@@ -8159,6 +8525,8 @@ function msIdSuccess(isNew){
     initPlanPage();
     initPlans();
     initAccount();
+    initCompanyAccount();
+    MosBusinessCatalog.init(MosCatalogMotion.scan);
     initSearch();
     initSmartSearch();
     initFavorites();
@@ -8173,14 +8541,14 @@ function msIdSuccess(isNew){
   // Keep the initialized home screen and its decoded photos across hash navigation.
   var homeCache=null,renderedHome=false;
   function recoverPhotos(scope){
-    scope.querySelectorAll('.ms-hero-picture img,.ms-list-photo,.ms-smart-card img').forEach(function(im){if(im.complete&&im.naturalWidth)im.classList.add('ms-photo-ready');else if(im.complete&&!im.naturalWidth&&im.currentSrc)retryPhoto(im);});
+    scope.querySelectorAll('.ms-hero-picture img,.ms-section-photo,.ms-list-photo,.ms-smart-card img').forEach(function(im){if(im.complete&&im.naturalWidth)im.classList.add('ms-photo-ready');else if(im.complete&&!im.naturalWidth&&im.currentSrc)retryPhoto(im);});
   }
   function retryPhoto(im){
     if(im.dataset.msRetried)return;var url=im.currentSrc||im.src;if(!url)return;
     im.dataset.msRetried='1';im.classList.remove('ms-photo-ready');
     try{var u=new URL(url,document.baseURI);u.searchParams.set('ms-photo-retry','1');var p=im.closest('picture'),picked=false;if(p){p.querySelectorAll('source').forEach(function(s){if(s.srcset&&url.indexOf(s.getAttribute('srcset'))!==-1){s.srcset=u.href;picked=true;}});}if(!picked)im.src=u.href;}catch(e){}
   }
-  function photoEvent(e){var im=e.target;if(!(im instanceof HTMLImageElement)||!im.matches('.ms-hero-picture img,.ms-list-photo,.ms-smart-card img'))return;if(e.type==='load'&&im.naturalWidth)im.classList.add('ms-photo-ready');else if(e.type==='error'){im.classList.remove('ms-photo-ready');if(im.isConnected)retryPhoto(im);}}
+  function photoEvent(e){var im=e.target;if(!(im instanceof HTMLImageElement)||!im.matches('.ms-hero-picture img,.ms-section-photo,.ms-list-photo,.ms-smart-card img'))return;if(e.type==='load'&&im.naturalWidth)im.classList.add('ms-photo-ready');else if(e.type==='error'){im.classList.remove('ms-photo-ready');if(im.isConnected)retryPhoto(im);}}
   document.addEventListener('load',photoEvent,true);document.addEventListener('error',photoEvent,true);
   // показать страницу из шаблона (однофайловая версия)
   function render() {
@@ -8202,10 +8570,12 @@ function msIdSuccess(isNew){
     document.body.setAttribute("data-page", route.page);
     var nav = $(".main-nav");
     if (nav) nav.classList.remove("open");
-    if(restored){initHeader();msScan();}else initPage();
+    var burger = $(".burger");
+    if (burger) burger.setAttribute("aria-expanded", "false");
+    if(restored){initHeader();msScan();requestAnimationFrame(function(){MosCatalogMotion.scan($("#results"));});}else initPage();
     recoverPhotos(main);
     var t = route.anchor && document.getElementById(route.anchor);
-    if (t) t.scrollIntoView(); else window.scrollTo(0, 0);
+    if (t) t.scrollIntoView({ behavior: "instant" }); else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -8284,7 +8654,7 @@ function msIdSuccess(isNew){
   function set(o) { sheet.classList.toggle("on", o); dim.classList.toggle("on", o); more.classList.toggle("open", o); more.setAttribute("aria-expanded", o ? "true" : "false"); }
   function sync() {
     var pg = (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0]) || "index", cur = false;
-    sheet.querySelectorAll("a").forEach(function (a) { var h = a.dataset.n === pg; cur = cur || h; if (h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    sheet.querySelectorAll("a").forEach(function (a) { var h = a.dataset.n === pg || a.dataset.n === "business" && pg === "business-account"; cur = cur || h; if (h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     more.classList.toggle("cur", cur);
     row.classList.toggle("on", document.documentElement.getAttribute("data-theme") === "dark");
   }
@@ -8421,7 +8791,7 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine){.first-screen.bg-moscow{--hero-img:url("site-photo-8c674d0419c9.webp");}}
 
 </style>
-<style>.ap-apk{text-decoration:none}.ap-cta .ap-pwa{font:inherit;font-weight:650;cursor:pointer;background:transparent}.ap-cta .ap-pwa.ap-dl{background:linear-gradient(135deg,#7c6cff,#3f8cff);order:-1}.ap-cta .ap-apk.ap-ghost svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}.ap-cta .ap-pwa:disabled{opacity:.6;cursor:default}.ms-tour iframe{pointer-events:none}.ms-tour-top{justify-content:center}.ms-tour-caption{padding-bottom:4px}</style><style id="ms-performance">
+<style>.ap-cta .ap-pwa{font:inherit;font-weight:650;cursor:pointer;background:transparent}.ap-cta .ap-pwa.ap-dl{background:linear-gradient(135deg,#7c6cff,#3f8cff);order:-1}.ap-cta .ap-pwa:disabled{opacity:.6;cursor:default}.ms-tour iframe{pointer-events:none}.ms-tour-top{justify-content:center}.ms-tour-caption{padding-bottom:4px}</style><style id="ms-performance">
 @media(min-width:1024px) and (hover:hover) and (pointer:fine){
  .first-screen > .wrap{max-width:none;width:100%;padding-inline:clamp(28px,4vw,72px);box-sizing:border-box}
  .first-screen h1{max-width:680px;text-wrap:initial;font-size:calc(clamp(38px,5.1vw,76px)*var(--ms-font-scale,1))}
@@ -8678,6 +9048,76 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 .listing[data-id] .ms-native-photo.pic-pc-45{--ms-card-fallback:url("data:image/webp;base64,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")}
 .first-screen.ms-hero-layout:has(>.ms-hero-picture)::before{background:var(--ms-hero-fallback) center 55% / cover no-repeat!important}
 .first-screen>.ms-hero-picture img:not(.ms-photo-ready),.ms-list-photo:not(.ms-photo-ready){opacity:0}
+.ms-b2b-hero-photo{background:url("data:image/webp;base64,UklGRuYSAABXRUJQVlA4INoSAAAwVACdASrwAKAAPsFSokwnpKqoKdId+VAYCWMzsSdhQO0AOQNlnDnGp1Asi/VL5tPy5euac7u5PfmVjH6jRYTleyZ2z/OJTG6w0EbvX8XsEP4HZv2KFAU+Hwee6E2l35P1Fp9yhAyf/zVlX/+R6WpoOFGQrL8w7fjXry8gXrlaJRSg31ArQwMp7JPN1y6SHEZ0RCrrwi3JPmUVizc8QRjm0Ummz+iV2YMSbCpdTBeZ8Y03GRq+qKIzGZHky8rt4HH7KRv25wzPf3RO6xV2tAbcifd/75Pigt1ytKH7E3Dk2GSay+jpOXnpzFjuzq9S+OWZ+dEOAO5Wof6rtCjzPJLMBKAUgvnEZrrKSh0Ecf3aYU561Nei4WVg/58QvvNu1LL7IANMkQxKjL4SeELpcT3XAYpTiIxgTiaqojOMZnVAMcC7jCe+RrjeMIiyrTqy2ESxFKLAq2xf3W3udwL6piRIgres5XfIZc7h0YeF86c1+HR7jdtdnUCFck2WWEFwogIlu5JebIZweDKsS1QPCW/1z0MTumYlttRxAkBNz31g97cdiuSaaiY2sQ/vkxnHUGpt90IvZXL2Oakp3v29orgtFKtMilTcvB3QhWo1jrCKKT/LwCcTuQaUx/IIJFNAJoYPaqIjrsDtCf5dHHkCovI7F+SCUvh5+2+yC4KxSjijOBjTXThPOiCYyVMXv4BX0XBq+C/LOiezBeeoKR3SgHVHWSqOfyy5jHhSoH8Km0NgDdIFcFOYRA7BLVJVGD1H45i762u3gdIZEON0qwqq4d7p+tNkbGfYe/5tFpFO8s/QqcnqeiJWrxkjeSW7MrD3ix0/ee/qs6Zdqbz4v2OW2C87qiFR80+UouK0FullpWs4FhFEo6h2navRO/JW7khFuiYP4it2Wm6ZzF0AAP5kfSUxmoTPXL+DYtAEIm41HyCmnbx5pxIm2kqv7ZACKs9x1R9uUwMJLqV4MUB0RvR6laR4jIXqrzyX9EidTM2gLzhS6NtGvlinLHswP8UVC2BRLJ+Ls7a5ulSZaAkYycy667vpc+KzoueUZdkS27R/qLFXBZoNqaVwPEcoGFpdZxgUbhsQimvu3n52RfyI9EWoOruSV034hwnzjfy+cxEXzV0rd+dg4fiUFf2hIWqqOHxaY1mxi8WtqYUyNzSj9V3XWSEjH6ai/SIzj4zvFOFfQLRjzb4QcBw7X5Yya4J02mIlXDa1YtiI7sTOIB4otoyuMiHDjv+VeXJn5BgbB2Onk/MUH0goH3DuehOnK0G9BBncymZLalhnSbAvjrdHQBRz09V2zlpHzRKQHzdlIgKUqdusiClemqTRiz+FFFlPitSRR0UPutbfbzC/3Ybe65aAXnTpEfKymI5C2HWU4675Ns1ZL9luGuDxVO+h+sTkimiWCL3ZWXYi1qRoEXJoh5TsgMNaWqOAtoABFc8jFzoW/9VOKxYP8nkTUidVneFhyFOY4qWe/94t3Z5e+8T5WKJ/Eg24BnQcW23BuVmUtBALv5GU/7+72cA9tr6NWN50nCcbmjRSL+OZDHRCrlh4XY5J/7AQs5BCuVjsg5zDs483fjpJzNA2y31jFJ21Jh5cMKIIP7GXWKRCSpgexOa9x8RB7uyUbzfAlbXA+cXU/oAZNi1YJIy8qUJxdPCwxo/+p5Hj6McycLIpFicV4OwApPOEzWKR1DQbo5PaSchORLj+tHK/HR4lpOPRBp47Yz6WFCDoGV/0lQpquW6nLxm9N1HSWa8KBYK26pw2lvZCE2IdTqBjdVj+Lr8gfmfksR/4wBMpe78dPl2s8enKgpZtfGosutQwWsiS+I3xSnDiTMDXtazF286Jspu6M/sVlHOROhnCNj7EzFUSLGYzjYlxJcFtpbMvLqGt09IJR37Hgsh8cQ3C3fiiS48S2mkneo8CFPo0TdBJwEP5ekBjz0pUbSI9J8mh+WHyLGG7npMVqUDLKxgfZ4WHFssTXt21LfjL6uynE9/nx9Xb4wyNRO+jAOfpQDFB4HvTh7d4d3qu5NQrs/eHRhIH7qW+286QOe23ZdQXx1wD/taLIH+DhIG39H+oeDcn8obAf+8f2lv7OYBgKcgeCeqwjJ6kulekU6wfYyVprYbqgWNim21U1GLSEDZeV6uKkE/ed+LKW1l43l1nEivBHbs9xKCqznscQ827gjjt906DIwZkiuOiPSTtbaQHPuztr6N40V/t+6Hm8kbpzJBIlVqxwMFwcfqp84WZfxx+VG6/xuxRoPRN/YDAn63me/+uF6ZQEt+uPFidmrtxGoGzaOkyx39vHi8m2BWgnwCYPi5rR1aewNNDCEzdPCleOiEe+2Yi4xe+7JGv81kQ2sR4/DR5N1dVBq7Vm8hFr57K6s4Z7uWf8RVp2hBph6jzXH+K7xJnc6X4txtCIx7422DZLfAAc8f+T/e9MpqCCB/vv6sj7+08ZYyLQAnMsowy6Z1Tvn7Wl+ur6MvT8jkplv74ei7+WRUn5CGAbcEBWdjwLgRng+XJenjRPm5WMQTrVm34Q9FgYpxhEo5e/bqsrGkw2ZKOXe5BFcuE6Mzc+Qr37lpYN4/b3NbRM2E2YHl1cH2DjLEkpZ7LKe2i768BBnoDXzP44wFO3chcR95ozsL3afIF+qQbIBk2WNyUZ7lSu6VV8RBp3CSWS/3d3CHo/975M4rtuiHCVIkfhywYVM/VdHEZN8wBLXdP+t0DvCTkOMzwABwGbQubslv5Q6vIjxghGcspKMYPBycS7N2/tHEmRSy87AUqskm2sv9OO0O2FLHlznfgkoJtQbLcV4UHlm1wXDGP4ohOIz9m4Eh9gl3zcb07CCnvUFBuO9Rtf1J1bs7TDPxIr1QvavDdjSw0dVXChI/76gsSk4dv1xdoAhN4b6U/3vyofT0ojS9bS8vmetov2z9rLWyqXVUBE9gHUyrbhwiZ7WGpYHH1SbcIX5qzgwdZFY8NaHPT/otXtZrMRxxGAD2kZ9jrExNO5szioRV1AMb2ldGwkjPxEzZF/xVAKafdOFkM+FK9RcdHZTp6udfBgq2JnGCQu82xXs14BIQXowR24/5ywrLCccTVWrb4Il8gWIVkCQOEHuTJq4gJJ44iRmtmc4OeudtN0w4wL7paQ9Mi9YpTpPuWJ5I3l0yuUp8bSPJtU0EQXXiT1XkuGlDAwSz/AgtjHc86aVwvlJjYkim5Hg9au+UUMtPJa+DcyxjKfIt/vqSrdefpa8N420DbiNhc2Dpzo8wuzKXPPVBOyHwH6+WGHYDQFpAs/ttY2HfhdcMG+3yhRZQ5CVbkVRG83CLmGOXhxg5vPg7XCvDIzicVsOktgnSN+yw8rt58R7cv/GyZ9UT1wzp+kG5jktxMt3sO6PsIW+ydIMrZ3efOZgpdAHLZL5/gPbUGroyeTU4g3ZiX2n1SsQrLH1yXk5oucseXIycbOvByKoBIEEHtQ4Gw98ymBN9zNPT76IKSTM8WhT5uIOjU9u6aO5kLUrmcFQM6Wsg53sccUAXPsY96hmWldAKxJsKmchhAAf5wDAZPzna2Zt3bN5H/by/QhSM8UnivG1PGZfB7WACvkVeTLE1SjuaTxTxFg7EAb43XbtOZGFlB+zKWf1J3EX2KACuYejW7eqUrl1aNdCRqAhRb4qC9z8qee3Yq/HY9SmxY4gH4alpVdaTa8vrFCMhcfGwizZc9P3udb8lANSkQnC/NfPMxjYf2rohUKUUuf713+amRN7AJHl+HVOfI+79aP/qF6/Bg4j9G4xtir0eqQWPevk2CtTpCJ2z5yfB7aIWGiL/snOfJHFX6c5AT+jbuvmJOGhBrsF0KJhsw/n6HOHJ3BE6F9ctgJ64+EcpeYWOf/O7Ssx7HiGDYP5M9zklWDuV8m32emyNKxI10W1e6Q68Lb8mN13g0/CNFO+1JoLr0b/HHIrmw4rGZLCIOA1JfK/O+4e1w+7Ag6HCJS6ZppVmkuqiy8Qp8Cu2E6+hSuK6kOKPons6soHxcxvailX1tFsoeM/hAxBytXwgqFp5Qe23sGrqV1BM4ze6udg3HlmHz3KMolk+aYQzG/DWYgs3eG030vBcwMp8SisSsFKip1aKzeRL/e87A6xGnsDAu/UXa0piunf/5NCnF5yslFQgfURYaiDYIKZyqAiDAsmGMEzB6jWZhqsntxcI5m/p/JHjqyp4PWYSdObaka0rQuizxHtE7iVin/izPB4TUTdrRkJRjHARSPLwYhnse1JmccmmRiRalAzDJZ56V7y5Wx/Q6hf0O1NEs0blWzVuHNRNDh2pUHoOXDdYWHZdQXmpyyjs2SHmJSx7UvuqYXBKyUpiHVx/9nU92U+UBrRc9+TvTKp1i/QLWTTiwaL2aA6DZpKO1xdcTc+vzTpyGSYgf4sDOdlH0+exXLF9SvEhIXJvubV636KWiBxQabtlwFiAxH5IPcsKJ3Dd6Iz7sy0xd/gZlbj+eWX1JjPjnBN2SF5QpLzsAwbgZgpHW/4hb2IvRikh9YgU7kac1n+Ax3oK9MiT10vourpD4LJe8SczVP5m92snBwvTXeq7lEbUGpNtTrtBTdBHqun+BFz1fjYdfinuz6e2U/MoBqxDP2I5U2pvUSrP78RReYUzHH3XHdlHdecaR5Z7xC9LWc/b9QHgeBOAOARq7n34zrzLPAAQm7S8zFlALJQ4PjnI+B5crd0E/pK57ECu8+MejBfTWRARUwitDhV7TblmhvmBqXywh1rVBTEiHaGkYFrZt7aTE9EHSu9BtBJFbkI+P1uKF2JEMcwM8fTTU+Kq7rnDGnNrwSagcWc5XFSsmp1xdRGIdam/YWD1KEV9XYhkEEePEaOTlbapw/qr0g4QBbtosm7XFuUcOuIblaoxdhhLieWPs5G4LK6YTsXHRAHNImnjy3Hu/CJhq6ahMGUIR2D/R9aMU15FAaKeCs6kuVIZfIA9RpU4r07Em7ddOS8ftX9z5KHSQuzeN9myR7acZuhnMq7Ya6bENcIqD2jzMkKrrjCYInlziaW+vTnRF3bcIYtgSE6dlyJ6ontXqHMCHSb53aQ32X+gAKf0dlTKyNOo+c1mF74X+mNTMMQCgnIRjfiyF0X/y3AR/Ts+z9fgVcqQvz7UD2Py2MIn1o/vXb62AosIz2FtPIDkro6VEB+6hevpex+JejdXpPt+cJxperz+DSzFtvQx2dHBZVGjoZM/kLNYuSZ5XD8DmRTbueBn+LGdrS8XvJZis8szyyDvZ8rwZGdLOKtUpbfIjAvdaqcO4RyZ8qEPRKJRPb+q1NAHAaSAsC3DFIG0peQviaUks4VKFvHNFg62Gu+SVzZ9yffeAnupATDUKpuPFmrnkYkGDNhjsgjx012aXCpi1Mt8I2m7yT6Q8+qlcPKKQ0ITvE/l0jb8aTRFSpqPiStP2iN85dnAzE6R3Sl3jqgY5PJRy/XUG6CiOCDp+DJRJquEl5oo4lNxOKwyVlWDUQYlJJf56DyecdieYCYn4XVLgIZdwcfh2ZeaQaeZq9BHHTUdLlMZUw2VrN/SxfdrQSdujcngw9XaKekxDfKDoXNvD352V2WRg2z9jICLV5MYAF0tBORzi0h7gy3Bq8hWVUTxRUhTny48FngtZRtBm44etj03Kfm4PueA2d/ZLVKSQoIv0oDm4KdwvmozLG6VwJaXTGS6d64hDiQytWm45niP1eFlQhVaWyc5pHINEDwl9u3x61lN5AnbW9PTlpNlHn2etgp7KIquXeWiQs6ugYEyh6auglKYxMc9RvgcBPvb5XLpMSuaOz66ZJwBaGl/P1vAIW3Uex6IO+P1Iziv+ahfVEWMeo8JbkkPvN651tp1bg8bYv+ggCdZc0F65oGbo8+au5j5Njqbkw7fRC4iQCrzv72IGi4bH/7cCvmHNyfEkfHzDpRL+8aEIgYDLms/DKfCdn8hcSMVEZyZECUByvwJarxv5fA22Y8NYHivKPrwWMx7FQKwyiTrzcvnQGUw3p5P8o1o6loLAutgBB4NLXRmUr91pyftNdsBHs9vqcZDeTsIve5Xh5Q1cUHoDQzgVDdUSLnbelTgjDZZrOhX70iucNvzLNNpddqEAgict5Rc64YOSukDT67N1nZ8uIF6r2dWVpi9jO7jU9T3XlZ2Lkukrz/vbAhj21OuvIIwGe/cJoc9thvUYxYTf2wX9xnowdPHewbuswbyHLdaWNDmRwsrF/sEj7S8RKXBv6sy9TCb5DZdRTXsHG2WVlh6OdMR84wHb3I1XRufbAz/U3t/s1TZJ+oA+DnFS0jc57cagGHYYfQNuRltG8meiNNBp4tmtUDpwAxm1lUyBuo8rK9J01+R0ddKSip8pI0P96JXkcZ9igNbKxG9cfZMKLQNHwOHL11AEsVkB8mvkKep+uinh0JalJB9YJJFnXihZusm0unGYcYow66ubC3qhu6AxcLNWkSi8MhhWfnVrEi3JsQFoM1YDAvyS0oluK4AAAA==") center 54% / cover no-repeat}
+.ms-b2b-hero-photo .ms-section-photo:not(.ms-photo-ready){opacity:0}
+@media(max-width:680px){.ms-b2b-hero-photo{background-position:58% center}}
+.ms-offers-page, .ms-offer-story { padding-block: clamp(32px, 5vw, 72px) clamp(56px, 8vw, 100px); }
+.ms-offers-page h1, .ms-story-heading h1 {
+  margin: 0;
+  font-size: calc(clamp(32px, 4.65vw, 61px) * var(--ms-font-scale, 1));
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.ms-offers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 30px); margin-top: 26px; }
+.ms-offer-card {
+  position: relative; overflow: hidden; display: flex; flex-direction: column;
+  border: 1px solid var(--glass-line); border-radius: 20px; background: var(--surface);
+}
+.ms-offer-cover { display: block; min-width: 0; background-position: center; background-size: cover; background-color: var(--surface-2); }
+.ms-offer-card .ms-offer-cover { aspect-ratio: 2.8; }
+.ms-offer-feature .ms-offer-cover { aspect-ratio: 2.15; }
+.ms-offer-copy { display: grid; grid-template-rows: auto 1fr auto; flex: 1; padding: clamp(16px, 2.3vw, 28px); gap: 8px; }
+.ms-offer-copy h2 { margin: 0; font-size: calc(clamp(20px, 2.25vw, 30px) * var(--ms-font-scale, 1)); line-height: 1.16; }
+.ms-offer-copy h2 a { color: inherit; text-decoration: none; }
+.ms-offer-copy h2 a::after { position: absolute; inset: 0; content: ""; }
+.ms-offer-copy h2 a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ms-offer-copy p, .ms-story-list p { margin: 0; color: var(--muted); line-height: 1.5; }
+.ms-offer-meta { color: var(--muted); font-size: .89rem; font-weight: 600; }
+.ms-offer-back {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; box-sizing: border-box;
+  margin-bottom: 18px; border: 1px solid var(--glass-line); border-radius: 50%;
+  color: inherit; background: var(--surface); text-decoration: none; font-size: 24px; line-height: 1;
+}
+.ms-offer-back:hover { background: var(--surface-2); }
+.ms-offer-back:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ms-discount-intro { display: grid; align-items: center; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 58px); }
+.ms-discount-intro .ms-story-heading { margin: 0; }
+.ms-discount-intro .ms-story-heading h1 { text-wrap: initial; }
+.ms-discount-intro .ms-story-photo { aspect-ratio: 1.8; }
+.ms-discount-intro .btn { margin-top: 5px; }
+.ms-discount-examples strong { color: var(--fg); white-space: nowrap; }
+@media (max-width: 760px) {
+  .ms-discount-intro { grid-template-columns: 1fr; }
+  .ms-discount-intro .ms-story-heading p { margin-block: 10px 12px; }
+  .ms-discount-examples li { align-items: start; flex-direction: column; }
+}
+.ms-story-heading { margin-bottom: 24px; }
+.ms-story-heading p { max-width: 65ch; margin-block: 14px 0; color: var(--muted); line-height: 1.55; }
+.ms-story-photo { aspect-ratio: 2.55; border-radius: 20px; }
+.ms-story-facts, .ms-story-text { width: min(100%, 760px); margin-inline: auto; }
+.ms-story-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--glass-line); }
+.ms-story-facts dt { font-size: .9rem; color: var(--muted); }
+.ms-story-facts dd { margin: 4px 0 0; font-size: 1.125rem; font-weight: 650; }
+.ms-story-text { margin-top: 30px; }
+.ms-story-text h2 { font-size: calc(clamp(22px, 3vw, 32px) * var(--ms-font-scale, 1)); line-height: 1.18; }
+.ms-story-text > p { line-height: 1.6; }
+.ms-story-list { list-style: none; padding: 0; margin: 20px 0 24px; }
+.ms-story-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px 18px; flex-wrap: wrap; padding: 16px 0; border-top: 1px solid var(--glass-line); }
+.ms-story-list li:last-child { border-bottom: 1px solid var(--glass-line); }
+.ms-story-list h3 { margin: 0 0 4px; font-size: 1.08rem; }
+.ms-story-list a { font-weight: 650; text-underline-offset: .2em; }
+.ms-story-list s { margin-right: .4em; }
+@media (max-width: 620px) {
+  .ms-offers-grid { grid-template-columns: 1fr; }
+  .ms-offer-card .ms-offer-cover, .ms-story-photo { aspect-ratio: 1.8; }
+  .ms-story-facts { grid-template-columns: repeat(2, 1fr); }
+}
+.ms-cover-office { background-image: url("offer-office-trubnaya.webp"), url("data:image/webp;base64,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"); }
+.ms-cover-discount { background-image: url("offer-cover-discount.webp"), url("data:image/webp;base64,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"); }
+.ms-cover-podcast { background-image: url("offer-cover-podcast.webp"), url("data:image/webp;base64,UklGRiYJAABXRUJQVlA4IBoJAABwMgCdASq0AHgAPslcpk8npKMmpbHsoPAZCWUG+BvQZf2VazsqWzXpyTazt+z95gmpPayCSPQwlq1e7rWLzRqFpv1VJrA1D2LV38CW5JAFA0olW+BcLc2eHYQ13b/oFKjfSbMUl7MBfMZbjyxXhNxbiIQAL1wVGv7s7utH6HPZ65vIPSfeWW4haC3YEhmFKBI5GMWmaMVmdkTCWHKbQeG9AC5ljiWH0VqTi1TPiKA9JyeUT0PzcdNjKNSeWfHCarPM+jeJALDV6u3TEEz53s8wQfcv0GnN1d/rqfBRhA4/AxwpjmbGNC4rUhrvImIlzj75p8iGROmShfP8617X6bZ8pqiDRPV0lprmVBXyrozZPf2jFHTnvDpU27ryjuYPxtt9bPZw1xFlpw4dPfW8ToqamaFVZfhK4soI4B+wFalUfhAWTDaIQcNIGk02XKZt7oo9NbGKiW3IytaEe18CF8+kQT6x0vbQUDSSLwCyWgSTe1vteZHqFe/RCJc+9aHFS2iXp2ZUmyw4ICVwz3o1fQPiyKj/hlA6AP4nt7qAAP5srmc/+7VpME437YZebhOU/40Zt55i/SJSpSQ+2/eWJ4LbDEZdjNRQFYBqoLBSJjCwto0wJxmu0aH1syy/4HB2znTvSfR2g+rdLzG+qPyvamZWG68jaWrqH46f6ZyQ+w/03tlNgbJl3kxHdLAArzPdLBtJFXvBXVKIDpjYaUMd39/uJ8hi53lF545L7Ev65L7DvhtaX69dbQtdShoqtLtjqEgvnfbjw71er+wQopzqIGUVBZJBmv7pMB8jAcqZpaOkmHlHJ0LG7mh7td9g3WWWsd8L1THekOr/qmkAi+jg/h7CDgS0A5GzhYmNxLUmgKHZjVnQIXaJ2ZR5Jm8EXvTJaJgkxcGXKYPRZCKfCDRJI/3332rEIqQVQu7f2BtShCPrswHA2Hd0kkkmlIOoJR5+xQlupoysmGKfQg27dxZHA46nrBMU9m15jtfTV52nDE9PSys0ZMcMiBbIu06Od3MqJ0fAHx/FrNhtNfV3AudZgLgOJkZtmdmpRoo/hwxbq4l6HDliHw79ZGHxyrBaIS882ivJpZap2mMwbPFrJBzmxnPiHlOwJe+P96zka3tBf+3fwK76goZZ1GF5k70Rbmg5lfTF3ki1J4mUb+n8QnbnmogRxbOKU2upWIHG83CxnCeA8BAT5g379VeKNN083DiAYV/FdxsmJLtPsHvoeAKZ62W4zRMYR7JkWhalUGbAdIKIvH70oxPF6TjGsfJYyzX3iGfZmXUTn6hN4FxNCltPon59rE6mLLkYlZUvj2t/BYekZF+vwQMC5yvf/hBPYQxNqdH0plei0HqTv73eQLh9zZ1uXzTsUDCSqni3oxLqH5kMstTtrLa7vO4L/tfdW6SNNevyLGQERSiZ2UUJqlC23e7GPHh3I9dfRMYoh2qBEx4xdBb16ALVrUiR9WCTDGLsPzzWpjgeLzuEP6fmGbQXWEfex8WJeU/hZQ/2aPUdvHKJewKA0vN1pv1znsE8KslIzHdWuMnu2u8kcksOOQMKK5AllLdtgbIH3UPQH9gD0EM+LoKykX7n+abTq6TGEkmcoAg3uGIVTMDTWnCd7apbN5IbFwP5SdpS+HF8un5+W3aLiHBqIDixbSw6dD5SnErrLcjjQPB7kLH+50Gv0NP1PiNtzZNzjuKhGnVdX/CkVRwZOqIg+hgG+4ma2Ae36I6BBAmbIfe6mvikDyYZinDq03excba6KQ4ZQYA/pPOnoVXnytJhupR0bPJq5UUt867JD6Q1gwUG1j8xt9slDtKlYHS3zIQU/eO80YffJqVs4QYG9BxcL7aN9AeOeIVsM1wb+ENrlIQiKkzl91cplySTJm+rYo8QRE/I5GEj9XCmLzVmy3i8aYgpn74g3BwI31tPsmrS+KaR5hTUOJfQEtm6otq6Q87xdur2Jt8xjju5Z6mjkWiQ8lyMme+dLQbGWOJaiDaQHGv/IxWVsHd87Vy3SkWmq0kgeJsRjl7T8IOFrRn2slY8eJj0y7gpdTIynJFvsU9+ao/r7z+KyMcR+Hpz8uZeI6s67GrO/6rUgRXDpQFSPkE3gX8sTEqV2ip4eUBtc/iscqILOSO9erXv+5tyTxOYKebfHwZriHq5VHPeUGT4Y4N5vj7R41u6Q6y5PqPOkdVwzHiUeafTdmlxsauKY/08CCK0S5pLYDvm/0T6jN6qtDXG9N3cqCA2n+VGH7lo2IbQIuv2QuZP/B2wQlAO/VWNoC1UW5mYoE+dMMZzuMK+wV42m4nOcZ82sNMYeidbDgXnnxX8nMf8W+12jadIcLcJSYX2dT062YN5VMOvD7Jja8VUPGabfKGBfRpAMx32JjRfKiXN2TtINR2ePWl4b93msl5HAf9V+1hKtP1eqkOygXPhpmSrSz355GKkw4xqMbz2ox/kLQ8S1gef4jkVeqGvrtHW3a2lpakiimEsrrZ8yIutX/cnyO/ej5UzuTd9oqtV94W3CgyPcB+X7PEDBRcp5ukN1gyz4OI7hUnAWH9QcV2THkYmpSIQLLBizn4AHeb6Tq3NQ3DxJ/FAScq1SuoNW46NYp+D5HGkHCEeBQPHflKyO3dAgInOWe5TqocWKH6J1mV/rjf9KVwwfV4zBjQRfWyckMocwLykT9OO4AT4ROgggTrAZMJEjk2naAPBqLwm/N2Oe974FSvpri2qOARVHNCQOrcbkZ9xkNB3zjNlaH/kIRktTpnLD7FTpW8LomSyLBaEoDauGMvfkxIDrbWrk9fssqworM1dpyv3O4klh30fRraJ3NrCBgh3nV106gWcguoFWLauSCym3Rs1zv9a72VIFmAgIeEErMq4pknwg1uPwZs9nBFgnSEnsjkHQ1zc9SbA7rwAvcgA6lTq0CgNb3EWHxeNfK5Na84CxgPccWqAHU1kpleqHu1cBc/DKD/2y3hCVt46SF1CeytMeCqdmHmgfg/NVTvX1J4WkBKU96ZqBzSoWcaWBFl47Cewto+iIMg/CMQdeGj8D8mf6mKi8/SLtPk0lxKE4w0rgYXPJRWXaudYYGpYeLnnu4H06zhMDTHZd1JatPxvDe0ozn9gu7GIQ1rgzoAAAA=="); }
+.ms-cover-coworking { background-image: url("offer-cover-coworking.webp"), url("data:image/webp;base64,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"); }
+.pic-offer-office { background: url("offer-office-trubnaya.webp") center / cover no-repeat, var(--surface-2); }
 .listing[data-id] .ms-native-photo{background-image:var(--ms-card-fallback,none)!important;background-size:cover;background-position:center;background-repeat:no-repeat}
 .listing[data-id] .ms-native-photo:has(.ms-photo-ready){background-image:none!important}
 @media(max-width:640px){.first-screen.ms-hero-layout:has(>.ms-hero-picture)::before{background-position:60% center!important}}

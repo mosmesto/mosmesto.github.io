@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-map-default="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1512,7 +1512,7 @@ function rNear(){
   el.innerHTML='<div id="mapc"></div><div class="mtop"><div class="msearch">'+svg("map")+'<span id="mcount">Москва</span><small>МосМесто</small></div><div class="mchips">'+chips+'</div></div><div class="mnote" id="mnote">Подложка карты загружается из интернета. Без сети видны только метки.</div><button class="mfab" data-act="fit" aria-label="Показать все">'+svg("web")+'</button><button class="mfab acc" id="locb" data-act="locate" aria-label="Где я">'+svg("near")+'</button><div class="mcar" id="mcar"></div>';
   map=L.map("mapc",{zoomControl:false,tap:true,zoomSnap:.5,preferCanvas:true,fadeAnimation:false,markerZoomAnimation:false}).setView([55.751,37.618],10.5);
   map.attributionControl.setPrefix(false);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:1,referrerPolicy:"origin",attribution:"© OpenStreetMap"}).on("tileerror",function(){if(!tileWarned){tileWarned=true;var n=$("#mnote");if(n)n.classList.add("on")}}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:1,referrerPolicy:"origin",attribution:"© OpenStreetMap"}).on("tileerror",function(event){event.tile.hidden=true;if(!tileWarned){tileWarned=true;var n=$("#mnote");if(n)n.classList.add("on")}}).addTo(map);
   mapPinLayer=MosMapPins.create(map,LISTINGS,{onSelect:function(l){select(l.id,false);itemSheet(l.id);}});
   $("#mcar").addEventListener("scroll",function(){clearTimeout(carTimer);carTimer=setTimeout(function(){var c=$("#mcar"),w=c.firstChild?c.firstChild.getBoundingClientRect().width+12:1,i=Math.round(c.scrollLeft/w);if(carList[i]&&carList[i].id!==sel)select(carList[i].id,true)},140)});
   setTimeout(fitAll,120)
@@ -1744,8 +1744,8 @@ function routeOpen(id){var b=bookById(id),l=b&&item(b.itemId);if(!l||!l.lat){toa
   var d=km(P.lat,P.lng,l.lat,l.lng),car=Math.round(d*1.35/24*60+3),walk=Math.round(d*1.3/5*60);
   function info(c,w,dd,note){var x;if(x=$("#rt1"))x.textContent=c+" мин";if(x=$("#rt2"))x.textContent=w<90?w+" мин":(Math.round(w/6)/10)+" ч";if(x=$("#rt3"))x.textContent=dtxt(dd);if(x=$("#rnote")){var when=new Date(b.start||b.viewAt),lv=new Date(when.getTime()-(c+5)*60000);x.textContent=note+(when>new Date()?(lv<new Date()?" Выезжайте прямо сейчас, чтобы успеть к "+pad(when.getHours())+":"+pad(when.getMinutes())+".":" Выезжайте в "+pad(lv.getHours())+":"+pad(lv.getMinutes())+", чтобы успеть к "+pad(when.getHours())+":"+pad(when.getMinutes())+" (на машине)."):"")}}
   info(car,walk,d,"Время ориентировочное.");
-  var m=L.map("rmap",{zoomControl:false,attributionControl:false});T.map=m;
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,referrerPolicy:"origin"}).addTo(m);
+  var m=L.map("rmap",{zoomControl:false});T.map=m;
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,referrerPolicy:"origin",attribution:"© OpenStreetMap"}).on("tileerror",function(event){event.tile.hidden=true}).addTo(m);
   L.marker([P.lat,P.lng],{icon:L.divIcon({className:"",html:'<div class="me-dot"></div>',iconSize:[0,0]}),interactive:false}).addTo(m);
   L.marker([l.lat,l.lng],{icon:L.divIcon({className:"",html:'<div class="pin" style="--c:#2f8bff">Здесь</div>',iconSize:[0,0]}),interactive:false}).addTo(m);
   var line=L.polyline([[P.lat,P.lng],[l.lat,l.lng]],{color:"#2f8bff",weight:4,dashArray:"2 9",opacity:.9}).addTo(m);
