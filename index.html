@@ -2630,7 +2630,19 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
 #auth-modal .ms-auth-choice{margin-bottom:0}
 @media(max-width:680px){.ms-business-grid,.ms-business-hero{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="business-section.css">
-</head>
+<style>
+.ap-hero .ap-phone .scr img{width:100%;height:100%;object-fit:cover;display:block}
+.ap-hero .ap-phone:after{display:none}
+.ap-hero .ap-cta a{text-decoration:none;justify-content:center;line-height:1.35}
+.ap-hero .lead{max-width:535px}
+.ap-hero.ap-ios .ap-dl{display:none}
+.ap-ios .ap-ghost{background:linear-gradient(135deg,#725ce8,#2969cf);color:white}
+.ap-steps .ap-note,.ap-disclaimer{max-width:760px;line-height:1.55;margin:20px auto 0;color:var(--fg)}
+.ap-disclaimer{text-align:center;font-size:14px;opacity:.78;margin-top:32px}
+.ap-panel a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.ap-hero .ap-cta a{width:100%;min-height:48px}.ap-hero .ap-stage{min-height:0;margin:6px auto}.ap-hero .ap-stage:before{width:100%;height:80%}.ap-hero .ap-phone{--s:.66}.ap-hero .ap-cta{margin-top:20px}.ap-hero .lead{font-size:16px}.ap-steps .ap-tab{padding:10px 13px;font-size:14px}.ap-steps .ap-tabs{gap:6px}}
+@media(max-width:350px){.ap-hero .ap-phone{--s:.57}}
+</style></head>
 <body>
 <header class="site-header">
   <div class="wrap">
@@ -3164,57 +3176,34 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   <div class="wrap" id="item-page"></div>
 </section>
 </template>
-<template data-page="app" data-title="Приложение — МосМесто">
-<section class="hero bg-night ap-hero">
+<template data-page="app" data-title="Скачать МосМесто для Android — МосМесто">
+<section class="hero bg-night ap-hero" data-ap-root>
   <div class="wrap">
     <div>
-      <span class="ap-badge"><i></i>МосМесто для телефона</span>
-      <h1>Приложение <em>МосМесто</em> — аренда у вас в кармане</h1>
-      
+      <span class="ap-badge"><i></i>Android 8.0 и выше · Версия 3.0</span>
+      <h1><em>МосМесто</em> для Android</h1>
+      <p class="lead">Ищите помещения рядом с метро и сравнивайте цены. Каталог и фотографии доступны даже без интернета.</p>
       <div class="ap-cta">
-        <button type="button" class="ap-dl ap-pwa" data-ap-install><span data-ap-label>Установить веб-приложение</span></button>
-        
+        <a class="ap-dl" href="MosMesto.apk" download="MosMesto.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать APK · 12,5 МБ</a>
+        <a class="ap-ghost" href="app.html">Открыть веб-версию</a>
       </div>
-      
-      <div class="ap-chips"><span><svg class="ms-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15"/><path d="M18 10c0 2-3 5-3 5s-3-3-3-5a3 3 0 0 1 6 0z"/><circle cx="15" cy="10" r=".7"/></svg>Карта</span><span><svg class="ms-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8.5 12 5l5 3.5v7L12 19l-5-3.5zM7 8.5l5 3.5 5-3.5M12 12v7"/><circle cx="12" cy="3" r="1.5"/><circle cx="4" cy="9" r="1.5"/><circle cx="20" cy="9" r="1.5"/><path d="M12 4.5V5M5.5 9H7M17 9h1.5"/></svg>Умный подбор</span><span><svg class="ms-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11a9 9 0 0 1 18 0v2M6 17c0-2 0-3 0-6a6 6 0 0 1 12 0c0 4-.5 7-2 10M9 20c1-3 1-6 1-9a2 2 0 0 1 4 0c0 4-.5 7-1 10M3 15v2"/></svg>Биометрия</span><span><svg class="ms-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v11H3V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/><path d="M17 10h1"/></svg>Осмотр</span><span><svg class="ms-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18M3 9a15 15 0 0 1 3-2M9 5a15 15 0 0 1 12 4M6 13a10 10 0 0 1 3-1.6M14 12a10 10 0 0 1 4 1M9 17a5 5 0 0 1 4-1M12 21h.01"/></svg>Офлайн</span></div>
+      <p class="ap-note">Для Samsung, Xiaomi и других устройств на Android. На iPhone и компьютере доступна веб-версия.</p>
     </div>
     <div class="ap-stage">
-      <div class="ap-phone"><div class="scr"><iframe data-ap-frame title="Демонстрация приложения МосМесто" tabindex="-1" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>
+      <div class="ap-phone"><div class="scr"><img src="android-home.png" width="384" height="800" alt="Главный экран МосМесто с поиском, фильтрами и карточками помещений"></div></div>
     </div>
-  </div>
-</section>
-<section class="section">
-  <div class="wrap">
-    <div class="ap-sec-h"><h2>Только в приложении</h2><p>Функции, которые используют возможности вашего телефона и работают без лишних шагов.</p></div>
-    <div class="ap-feats"><div class="ap-f"><span class="tag">Эксклюзив</span><div class="ic g1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.020-.1 2.510-.26 4"/><path d="M14 13.120c0 2.380 0 6.380-1 8.880"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M21.800 16c.2-2 .131-5.354 0-6"/><path d="M5 19.500C5.500 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.800a6 6 0 0 1 9 5.200v2"/></svg></div><div class="tx"><h3>Вход по биометрии</h3><p>Отпечаток или Face ID вместо пароля и блокировка.</p></div></div><div class="ap-f"><span class="tag">Эксклюзив</span><div class="ic g2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></div><div class="tx"><h3>Карта с ценами</h3><p>Метки с ценами, фильтры и кнопка «Где я».</p></div></div><div class="ap-f"><span class="tag">Эксклюзив</span><div class="ic g4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg></div><div class="tx"><h3>Маршрут на карте</h3><p>Время в пути и подсказка, когда выезжать.</p></div></div><div class="ap-f"><span class="tag">Эксклюзив</span><div class="ic g3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></div><div class="tx"><h3>«Я на месте»</h3><p>Отметьте заезд одним нажатием у помещения.</p></div></div><div class="ap-f"><span class="tag">Эксклюзив</span><div class="ic g2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><div class="tx"><h3>Осмотр с фото</h3><p>Чек-лист из 8 пунктов и снимки с камеры.</p></div></div><div class="ap-f"><span class="tag">Эксклюзив</span><div class="ic g6"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="tx"><h3>Голос и «встряхни»</h3><p>Скажите, что ищете, или встряхните телефон.</p></div></div><div class="ap-f"><span class="tag">Эксклюзив</span><div class="ic g4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg></div><div class="tx"><h3>Напоминания о брони</h3><p>Напомним заранее: за 15 минут, час, 3 часа или сутки.</p></div></div><div class="ap-f"><span class="tag">Эксклюзив</span><div class="ic g6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a16 16 0 0 1 20 0M5 13a11 11 0 0 1 14 0M8.500 17a6 6 0 0 1 7 0M12 20.500h.01"/><path d="M3 3l18 18"/></svg></div><div class="tx"><h3>Работает офлайн</h3><p>Брони и избранное открываются без сети.</p></div></div></div>
-  </div>
-</section>
-<section class="section" style="padding-top:0">
-  <div class="wrap ap-key">
-    <div>
-      <h2>Приезжайте без лишних вопросов</h2>
-      <p class="lead">Приложение помогает добраться до вашей брони вовремя: от выезда из дома до отметки «я на месте».</p>
-      <ul><li><i>✓</i>Маршрут рисуется прямо на карте: время на машине и пешком</li><li><i>✓</i>Подскажем, во сколько выезжать, чтобы успеть к началу брони</li><li><i>✓</i>Отметка «я на месте» срабатывает, когда вы рядом с помещением</li><li><i>✓</i>Осмотр с фото: чек-лист и снимки прямо из приложения</li></ul>
-    </div>
-    <div class="ap-keywrap"><div class="ap-keycard"><small>Маршрут до помещения</small><div class="ap-route"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M20 98 C60 98 60 40 100 40 S150 30 176 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/><circle cx="20" cy="98" r="9" fill="#2f86ff" stroke="#fff" stroke-width="4"/><path d="M176 8a14 14 0 0 1 14 14c0 11-14 24-14 24s-14-13-14-24a14 14 0 0 1 14-14z" fill="#fff"/><circle cx="176" cy="22" r="5" fill="#5a45e8"/></svg></div><div class="ap-d">12 мин</div><div class="hold">Выезжайте в 09:40</div></div></div>
   </div>
 </section>
 <section class="section ap-steps">
   <div class="wrap">
-    <div class="ap-sec-h"><h2>Как установить</h2><p>Это современное веб-приложение (PWA): оно ставится как обычное — с иконкой на экране.</p></div>
-    <div class="ap-tabs" role="tablist"><button type="button" class="ap-tab on" data-ap-tab="android">Android</button><button type="button" class="ap-tab" data-ap-tab="ios">iPhone</button><button type="button" class="ap-tab" data-ap-tab="pc">Компьютер</button></div>
-    <div class="ap-panel on" data-ap-panel="android"><ol><li>Откройте «МосМесто» в Chrome и нажмите «Установить веб-приложение» выше</li><li>Если окно установки не открылось, откройте меню Chrome ⋮, выберите «Добавить на главный экран», затем «Установить»</li><li>Иконка МосМесто появится на главном экране</li></ol></div>
-    <div class="ap-panel" data-ap-panel="ios"><ol><li>Откройте сайт в Safari</li><li>Нажмите «Поделиться» (квадрат со стрелкой) внизу экрана</li><li>Выберите «На экран “Домой”» и нажмите «Добавить»</li></ol></div>
-    <div class="ap-panel" data-ap-panel="pc"><ol><li>Откройте сайт в Chrome или Edge</li><li>Нажмите «Установить на компьютер» или значок установки в адресной строке</li><li>Приложение откроется в отдельном окне</li></ol></div>
-    <div class="ap-qrbox desk"><div class="q" data-ap-qr="link"></div><p><b>Установить на телефон</b><br>Наведите камеру телефона на QR-код — откроется приложение, а дальше по шагам выше.<small data-ap-url></small></p></div>
-  </div>
-</section>
-<section class="section hero bg-night ap-final" style="padding:90px 0">
-  <div class="wrap">
-    <div class="ap-appicon"></div>
-    <h2>Забронируйте помещение — и приезжайте без лишних вопросов</h2>
-    <p class="lead">Установите МосМесто: карта, маршрут и осмотр с фото всегда под рукой.</p>
-    <div class="ap-cta"><button type="button" class="ap-dl ap-pwa" data-ap-install><span data-ap-label>Установить веб-приложение</span></button></div>
+    <div class="ap-sec-h"><h2>Как установить</h2></div>
+    <div class="ap-tabs" role="group" aria-label="Устройство"><button type="button" class="ap-tab on" data-ap-tab="android">Android</button><button type="button" class="ap-tab" data-ap-tab="ios">iPhone</button><button type="button" class="ap-tab" data-ap-tab="pc">Компьютер</button></div>
+    <div class="ap-panel on" data-ap-panel="android"><ol><li><span>Нажмите <a href="MosMesto.apk" download="MosMesto.apk">«Скачать APK»</a> на телефоне.</span></li><li>Откройте MosMesto.apk в загрузках браузера или в папке «Загрузки».</li><li>Если Android запросит разрешение на установку из этого источника, проверьте, что файл скачан с mosmesto.github.io. Подтвердите установку и нажмите «Открыть».</li></ol>
+    <p class="ap-note">Версия 3.0 устанавливается отдельно от APK 2.2. Бронирования и настройки из старой версии не переносятся.</p></div>
+    <div class="ap-panel" data-ap-panel="ios"><ol><li><span>Откройте <a href="app.html">веб-версию МосМесто</a> в Safari.</span></li><li>Нажмите «Поделиться» и выберите «На экран Домой».</li><li>Нажмите «Добавить». Значок появится на экране «Домой».</li></ol></div>
+    <div class="ap-panel" data-ap-panel="pc"><ol><li><span>Откройте <a href="app.html">веб-версию МосМесто</a> в Chrome или Edge.</span></li><li>Если в адресной строке есть значок установки, нажмите его и подтвердите установку. Можно продолжить работу и в браузере.</li></ol></div>
+    <div class="ap-qrbox desk"><div class="q" data-ap-qr></div><p><b>Открыть на телефоне</b><br>Наведите камеру на QR-код, чтобы перейти к выбору версии на телефоне.</p></div>
+    <p class="ap-disclaimer">Для карты и маршрутов нужен интернет. Бронирование и оплата демонстрационные. Напоминания работают, пока приложение открыто.</p>
   </div>
 </section>
 </template>
@@ -6868,59 +6857,25 @@ var qrcode = function() {
     });
   }
   function appScan() {
-    var root = document.querySelector("[data-ap-frame]"); if (!root || root.dataset.ready) return; root.dataset.ready = "1";
-    var base = location.href.split("#")[0].replace(/[^\/]*$/, "");
-    var appUrl = base + "app.html";
-    
-    var tour=root.closest('.ap-phone'), slides=[['home','Найдите помещение','Удобная главная и быстрый поиск'],['home','Фотогалерея','Три фотографии помещения с разных ракурсов'],['near','Карта Москвы','Расположение и маршрут до нужного адреса'],['ai','Умный подбор','Подбор помещений по вашему запросу'],['books','Мои бронирования','Управление активными бронями'],['me','Личный кабинет','Документы, тарифы и настройки'],['me','Персонализация','Меняйте иконку и цвет подсветки']];
-    if(tour){var ti=0,timer=null,photoTimers=[],visible=false,loaded=false,started=false,observer=null,reduced=matchMedia('(prefers-reduced-motion: reduce)');
-      function allowed(){return visible&&loaded&&!reduced.matches&&document.documentElement.dataset.msMotion!=='off'&&tour.isConnected&&!document.hidden}
-      function stop(){clearTimeout(timer);timer=null;photoTimers.forEach(clearTimeout);photoTimers=[]}
-      function schedule(){stop();if(!allowed())return;timer=setTimeout(function(){change(ti+1)},ti===1?12000:8500);if(ti===1){[3500,7500].forEach(function(delay){photoTimers.push(setTimeout(function(){if(!allowed()||ti!==1)return;try{var next=root.contentDocument.querySelector('.sheet.on [data-gal-step="1"]');if(next)next.click()}catch(e){}},delay))})}}
-      function renderSlide(){try{var d=root.contentDocument;if(!d)return;var dim=d.querySelector('#dim.on');if(dim)dim.click();var nav=d.querySelector('[data-tab="'+slides[ti][0]+'"]');if(!nav)return;nav.click();if(ti===1){var item=d.querySelector('#s-home [data-open]');if(item)item.click()}if(ti===6){var gear=d.querySelector('#s-me [data-tab-go="set"]');if(gear)gear.click();var icon=d.querySelector('#s-set [data-app-appearance="icon"]');if(icon)icon.click()}}catch(e){}}
-      function change(i){ti=(i+slides.length)%slides.length;renderSlide();schedule()}
-      root.addEventListener('load',function(){if(started&&tour.isConnected){loaded=true;renderSlide();schedule()}});
-      function show(inView){visible=inView;tour.classList.toggle('ms-demo-visible',visible);if(visible&&!started){started=true;root.src='app.html?demo=1&v=2.3#home'}schedule()}
-      if('IntersectionObserver' in window){observer=new IntersectionObserver(function(entries){show(entries[0].isIntersecting)},{threshold:0.05});observer.observe(tour)}else{show(true)}
-      document.addEventListener('visibilitychange',schedule);var settingObserver=new MutationObserver(schedule);settingObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-ms-motion']});var cleanup=new MutationObserver(function(){if(!tour.isConnected){stop();if(observer)observer.disconnect();cleanup.disconnect();settingObserver.disconnect();document.removeEventListener('visibilitychange',schedule)}});cleanup.observe(document.querySelector('main'),{childList:true});}
-
-    var standalone = function () { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; };
-    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    var android = /android/i.test(navigator.userAgent);
-    function tab(n) {
-      document.querySelectorAll("[data-ap-tab]").forEach(function (b) { b.classList.toggle("on", b.dataset.apTab === n); });
-      document.querySelectorAll("[data-ap-panel]").forEach(function (b) { b.classList.toggle("on", b.dataset.apPanel === n); });
+    var root=document.querySelector("[data-ap-root]");
+    if(!root || root.dataset.ready)return;
+    root.dataset.ready="1";
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    var tabs=document.querySelectorAll("[data-ap-tab]");
+    function selectTab(name){
+      tabs.forEach(function(el){var on=el.dataset.apTab===name;el.classList.toggle("on",on);el.setAttribute("aria-pressed",String(on))});
+      document.querySelectorAll("[data-ap-panel]").forEach(function(el){el.classList.toggle("on",el.dataset.apPanel===name)});
     }
-    tab(ios ? "ios" : android ? "android" : "pc");
-    document.querySelectorAll("[data-ap-tab]").forEach(function (b) { b.addEventListener("click", function () { tab(b.dataset.apTab); }); });
-    document.querySelectorAll("[data-ap-fl]").forEach(function (b) { b.addEventListener("click", function () {
-      var v = b.dataset.apFl, box = document.querySelector(".ap-feats");
-      document.querySelectorAll("[data-ap-fl]").forEach(function (x) { x.classList.toggle("on", x === b); });
-      if (box && v !== "all") box.classList.add("open");
-      document.querySelectorAll(".ap-f").forEach(function (f) { var t = f.querySelector(".tag"); f.style.display = (v === "all" || (t && t.textContent === v)) ? "" : "none"; });
-    }); });
-    var apMore = document.querySelector("[data-ap-more]");
-    if (apMore) apMore.addEventListener("click", function () { var box = document.querySelector(".ap-feats"); if (box) box.classList.add("open"); });
-    function paint() {
-      var st = document.querySelector("[data-ap-status]");
-      document.querySelectorAll("[data-ap-label]").forEach(function (l) { l.textContent = standalone() ? "Веб-приложение установлено" : ios ? "Установить на iPhone" : android ? "Установить веб-приложение" : "Установить на компьютер"; });
-      document.querySelectorAll("[data-ap-install]").forEach(function (b) { b.disabled = standalone(); });
-      if (st && standalone()) st.textContent = "Вы уже пользуетесь приложением — спасибо!";
+    tabs.forEach(function(el){el.onclick=function(){selectTab(el.dataset.apTab)}});
+    if(ios){
+      root.classList.add("ap-ios");
+      root.querySelector("h1").innerHTML="<em>МосМесто</em> для iPhone";
+      root.querySelector(".ap-badge").innerHTML="<i></i>Веб-приложение";
+      root.querySelector(".lead").textContent="Ищите помещения рядом с метро, сравнивайте цены и добавьте МосМесто на экран «Домой» через Safari.";
     }
-    paint();
-    document.addEventListener("ms-installed", function () { paint(); toast("Приложение установлено"); });
-    document.querySelectorAll("[data-ap-install]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var ev = ios ? null : window.__msInstall;
-        if (ev) { ev.prompt(); ev.userChoice.then(function (r) { window.__msInstall = null; if (r && r.outcome === "accepted") toast("Устанавливаем приложение…"); }); return; }
-        var t = ios ? "ios" : android ? "android" : "pc"; tab(t);
-        var steps = document.querySelector(".ap-steps"); if (steps) steps.scrollIntoView({ behavior: "smooth", block: "start" });
-        toast(ios ? "На iPhone: Поделиться → «На экран Домой»" : android ? "В Chrome: меню ⋮ → «Добавить на главный экран» → «Установить»" : "Откройте меню браузера → «Установить приложение»");
-      });
-    });
-    function qr(el, text) { try { el.innerHTML = MSQR.svg(text, { margin: 0, fg: "#14112e", bg: "#ffffff" }); } catch (e) { el.textContent = ""; } }
-    document.querySelectorAll("[data-ap-qr]").forEach(function (el) { qr(el, el.dataset.apQr === "link" ? appUrl : "MOSMESTO|KEY|DEMO|" + Math.floor(Date.now() / 30000)); });
-    var u = document.querySelector("[data-ap-url]"); if (u) u.textContent = appUrl;
+    selectTab(ios?"ios":"android");
+    var q=document.querySelector("[data-ap-qr]");
+    if(q)try{q.innerHTML=MSQR.svg(new URL("./#/app",location.href).href,{margin:4,fg:"#14112e",bg:"#ffffff"})}catch(e){q.parentElement.hidden=true}
   }
   function pmScan() {
     if (!validators) return;
