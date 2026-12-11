@@ -1,6 +1,6 @@
 /* Обновление только по кнопке: новая версия скачивается в фоне и ждёт, пока пользователь нажмёт «Обновить».
    При каждом выпуске меняйте номер в V (иначе браузер не увидит, что sw.js изменился). */
-var V="mosmesto-v33",SHELL=["app.html","smart-search-v27.js","support-engine-v31.js","map-markers.js","map-markers.css","hero-desktop.webp","hero-mobile.webp","manifest.webmanifest","manifest-graphite.webmanifest","manifest-violet.webmanifest","manifest-teal.webmanifest","manifest-red.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","favicon-64.png","icon-round-256.png"];
+var V="mosmesto-v34",SHELL=["app.html","smart-search-v27.js","support-engine-v31.js","map-markers.js","map-markers.css","hero-desktop.webp","hero-mobile.webp","manifest.webmanifest","manifest-graphite.webmanifest","manifest-violet.webmanifest","manifest-teal.webmanifest","manifest-red.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","favicon-64.png","icon-round-256.png"];
 ["blue","graphite","violet","teal","red"].forEach(function(i){SHELL.push(""+i+"-192.png",""+i+"-512.png")});
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(new Request(u,{cache:"reload"})).catch(function(){})}))}))});
 self.addEventListener("message",function(e){if(e.data&&e.data.type==="SKIP_WAITING")self.skipWaiting()});
