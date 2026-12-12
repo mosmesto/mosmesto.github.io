@@ -50,7 +50,7 @@
     link.className = "ms-b2b-venue";
     link.dataset.businessId = room.id;
     link.href = "#/item?id=" + room.id;
-    link.innerHTML = `<img src="${room.photo}" alt="" loading="lazy" decoding="async" width="640" height="360">
+    link.innerHTML = `<img src="${room.photo}" srcset="${MosPhotos.srcset(room.photo)}" sizes="(max-width: 590px) calc(100vw - 32px), (max-width: 1250px) 31vw, 390px" alt="" loading="lazy" decoding="async" width="640" height="360">
       <div class="ms-b2b-venue-copy">
         <p class="ms-b2b-category">${categories[room.category]}</p>
         <h3>${room.title}</h3>
