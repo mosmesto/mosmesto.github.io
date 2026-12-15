@@ -3395,7 +3395,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   <div class="wrap center">
     <h1 id="plan-title" style="font-size:calc(clamp(28px,4vw,40px) * var(--ms-font-scale, 1))">Оплата подписки</h1>
     <p class="lead" id="plan-info"></p>
-    <p class="notice hidden" id="need-login" style="max-width:560px;margin:18px auto 0">Чтобы подписка привязалась к аккаунту, сначала <a href="#/account" data-auth="register" id="need-login-link">зарегистрируйтесь</a> — это займёт минуту.</p>
+    <p class="notice hidden" id="need-login" style="max-width:560px;margin:18px auto 0">Чтобы подключить подписку, <a href="#/account" data-auth="login" id="need-login-link">войдите или зарегистрируйтесь</a>.</p>
     <form class="form wide" data-form="plan">
       <div><div class="field"><input class="input" name="card" type="text" placeholder="Номер карты" data-v="card" inputmode="numeric" autocomplete="off" data-mask="card"><div class="error-text"></div></div></div>
       <div><div class="field"><input class="input" name="exp" type="text" placeholder="Срок действия (ММ/ГГ)" data-v="expiry" inputmode="numeric" autocomplete="off" data-mask="expiry"><div class="error-text"></div></div></div>
@@ -3422,7 +3422,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
 <section class="section tariffs-page">
   <div class="wrap">
     <h1 class="center tariffs-title">Тарифы</h1>
-    <p class="center muted">Выберите подписку под свой рабочий ритм: регулярная аренда, активная работа или управление несколькими площадками. Отключить можно в любой момент.</p>
+    <p class="center muted">Для бронирования помещений нужна активная подписка. Выберите подходящий тариф.</p>
     <div class="tariff-grid">
       <article class="tariff tariff-basic" data-plan="basic">
         <h3>Базовый</h3>
@@ -5869,9 +5869,7 @@ var qrcode = function() {
   ];
 
   // тарифы: fee — сервисная комиссия сайта, limit — сколько броней может быть активно одновременно,
-  // whDiscount — доп. скидка на долгосрочную аренду складов
   var PLANS = {
-    free: { name: "Без подписки", price: 0, fee: 0.10, limit: 1, bonusRate:0, bonusLimit:0 },
     basic: { name: "Базовый", price: 499, fee: 0.05, limit: 2, bonusRate:2, bonusLimit:10 },
     optimal: { name: "Оптимальный", price: 899, fee: 0.02, limit: 4, bonusRate:4, bonusLimit:15, freeCancel:true },
     premium: { name: "Премиум", price: 1499, fee: 0.01, limit: Infinity, bonusRate:5, bonusLimit:20, freeCancel: true, legalDocs: true }
@@ -5985,28 +5983,41 @@ var qrcode = function() {
     if (u && !list.some(function (a) { return sameProfile(a, u); })) { list.push(u); store.set("accounts", list); }
     return list;
   }
+  function isPaidPlan(key) { return Object.prototype.hasOwnProperty.call(PLANS, key); }
   function activePlan() {
-    var p = store.get("plan", null);
-    if (!p || !PLANS[p.key] || p.key === "free") return null;
-    if (new Date(p.until) < new Date()) return null;
-    return p;
+    var p = user() && store.get("plan", null);
+    return p && isPaidPlan(p.key) && Date.parse(p.until) > Date.now() ? p : null;
   }
   function planKey() { var p = activePlan(); return p ? p.key : "free"; }
-  function plan() { return PLANS[planKey()]; }
+  function plan() { return PLANS[planKey()] || null; }
   function bonusBalance() { return user() ? Math.max(0, Math.floor(Number(store.get("bonus", 0)) || 0)) : 0; }
-  function bonusRate() { return plan().bonusRate; }
-  function bonusLimit() { return plan().bonusLimit; }
+  function bonusRate() { return plan()?.bonusRate ?? 0; }
+  function bonusLimit() { return plan()?.bonusLimit ?? 0; }
   function changeBonus(delta) { if(user()) store.set("bonus", Math.max(0,bonusBalance()+delta)); }
   function planLimitText(k) { var l = PLANS[k].limit; return l === Infinity ? "без лимита" : l + " " + (l === 1 ? "бронь" : "брони"); }
 
   // брони и заявки; «активная» бронь — оплаченная и ещё не закончившаяся
   function bookings() { return store.get("bookings", []); }
   function isBooking(b) { return !!b.until && !b.cancelled && !b.invoicePending; }
+  function hasBookingOverlap(itemId, start, until, excludedId) {
+    return bookings().some(function (b) {
+      return (excludedId == null || b.id !== excludedId) && b.itemId === itemId && isBooking(b) &&
+        new Date(b.start) < until && new Date(b.until) > start;
+    });
+  }
+  function requireFreeBookingTime(itemId, start, until, excludedId) {
+    if (!hasBookingOverlap(itemId, start, until, excludedId)) return true;
+    toast("У вас уже есть бронь этого помещения на выбранное время. Выберите другой период.");
+    return false;
+  }
   function activeBookings() {
     var now = Date.now();
     return bookings().filter(function (b) { return isBooking(b) && new Date(b.until).getTime() > now; });
   }
-  function limitReached() { return activeBookings().length >= plan().limit; }
+  function limitReached() {
+    var p = plan();
+    return !!p && activeBookings().length >= p.limit;
+  }
   function limitMessage() {
     var k = planKey(), p = PLANS[k];
     var up = k === "optimal" ? "Перейдите на Премиум для безлимита." : k === "premium" ? "" : "Перейдите на тариф выше, чтобы бронировать больше.";
@@ -6450,13 +6461,9 @@ var qrcode = function() {
   function dayState(l, d) {
     var today = new Date(); today.setHours(0, 0, 0, 0);
     if (d < today) return "past";
-    var mine = bookings().some(function (b) {
-      if (b.itemId !== l.id || !b.start || !b.until) return false;
-      var a = new Date(b.start); a.setHours(0, 0, 0, 0);
-      return d >= a && d <= new Date(b.until);
-    });
-    if (mine) return "mine";
-    return "free";
+    var nextDay = new Date(d);
+    nextDay.setDate(nextDay.getDate() + 1);
+    return hasBookingOverlap(l.id, d, nextDay) ? "mine" : "free";
   }
   function calGrid(l, y, m) {
     var first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), h = "";
@@ -7233,10 +7240,12 @@ var qrcode = function() {
 
     // бронирование зала
     hall: function (form) {
+      if (!requireBookingSubscription(form)) return;
       if (limitReached()) { toast(limitMessage()); showLimit(form); return; }
       var slot = $(".slot.picked", form), item = findItem(form.hall.value);
       var h0 = slot ? parseInt(slot.textContent, 10) : 9, h1 = slot ? h0 + 1 : 21;
       var start = new Date(form.date.value + "T" + pad(h0) + ":00:00"), until = new Date(form.date.value + "T" + pad(h1) + ":00:00");
+      if (!requireFreeBookingTime(item.id, start, until)) return;
       var b = { kind: TYPES[item.type], type: item.type, itemId: item.id, title: item.title, metro: item.metro, mode: "hours", hours: h1 - h0, start: start.toISOString(), until: until.toISOString(),
         date: form.date.value, time: slot ? slot.textContent : "весь день, время уточнит менеджер", name: form.name.value.trim(), phone: "+7 " + form.phone.value.trim(), email: form.email.value.trim() };
       addBooking(b);
@@ -7245,7 +7254,10 @@ var qrcode = function() {
 
     // шаг 1 бронирования помещения — контакты
     contacts: function (form) {
+      if (!requireBookingSubscription(form)) return;
       if (limitReached()) { showLimit(form); toast(limitMessage()); return; }
+      var selection = bookingSelection();
+      if (!requireFreeBookingTime(currentItem().id, selection.start, selection.until)) return;
       store.set("contact", { name: form.name.value.trim(), phone: "+7 " + form.phone.value.trim(), email: form.email.value.trim() });
       var pay = $("#pay-form");
       pay.classList.remove("hidden");
@@ -7255,13 +7267,21 @@ var qrcode = function() {
 
     // шаг 2 бронирования помещения — оплата (демо)
     bookpay: function (form) {
-      if (limitReached()) { showLimit($("#booking-form")); toast(limitMessage()); return; }
-      var item = currentItem(), sel = bookingSelection(), q = quote(item, sel.mode, sel.qty), c = store.get("contact", {});
+      var bookingForm = $("#booking-form");
+      var subscription = requireBookingSubscription(bookingForm);
+      if (!subscription) return;
+      if (limitReached()) { showLimit(bookingForm); toast(limitMessage()); return; }
+      var item = currentItem(), sel = bookingSelection();
+      if (!requireFreeBookingTime(item.id, sel.start, sel.until)) {
+        bookingForm.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      var q = quote(item, sel.mode, sel.qty, PLANS[subscription.key]), c = store.get("contact", {});
       var company = isCompany(user()) ? user() : null, invoice = !!company && form.dataset.pm === "invoice";
       clearCard(form);
       var b = addBooking({ kind: TYPES[item.type], type: item.type, itemId: item.id, title: item.title, metro: item.metro, mode: sel.mode,
         hours: sel.mode === "hours" ? sel.qty : 0, months: sel.mode === "months" ? sel.qty : 0, start: sel.start.toISOString(), until: sel.until.toISOString(),
-        rent: q.rent, discounts: q.discounts, feePct: q.feePct, fee: q.fee, paid: invoice ? 0 : q.payNow, total: q.total, bonusSpent:invoice ? 0 : q.bonusSpent, earned:invoice ? 0 : q.earned, plan: planKey(), name: c.name, phone: c.phone, email: c.email, company: company && companyRequisites(company, c), invoicePending: invoice, amountDue: invoice ? q.payNow : 0 });
+        rent: q.rent, discounts: q.discounts, feePct: q.feePct, fee: q.fee, paid: invoice ? 0 : q.payNow, total: q.total, bonusSpent:invoice ? 0 : q.bonusSpent, earned:invoice ? 0 : q.earned, plan: subscription.key, name: c.name, phone: c.phone, email: c.email, company: company && companyRequisites(company, c), invoicePending: invoice, amountDue: invoice ? q.payNow : 0 });
       if (!invoice) changeBonus(q.earned-q.bonusSpent);
       $("#booking-form").classList.add("hidden");
       if (company) {
@@ -7274,10 +7294,16 @@ var qrcode = function() {
 
     // оплата подписки (демо)
     plan: function (form) {
+      if (!user()) { openAuth("login", location.hash); return; }
       var key = paidPlanKey(), p = PLANS[key];
       clearCard(form);
       store.set("plan", { key: key, name: p.name, price: p.price, until: addMonths(1), paid: new Date().toISOString() });
-      showSuccess(form, "<h3>Тариф «" + p.name + "» подключён</h3><p>Оплачено " + money(p.price) + " за месяц. Действует до " + fmtDate(addMonths(1)) + ", дальше — автопродление, отключить можно в кабинете.</p><a class='btn black' href='#/account'>Личный кабинет</a>");
+      var next = bookingReturnUrl();
+      var account = isCompany(user()) ? "#/business-account" : "#/account";
+      showSuccess(form, "<h3>Тариф «" + p.name + "» подключён</h3><p>Демонстрационная оплата " +
+        money(p.price) + ". Подписка действует до " + fmtDate(addMonths(1)) + ".</p>" +
+        "<a class='btn black' href='" + esc(next || account) + "'>" +
+        (next ? "Вернуться к бронированию" : "Открыть кабинет") + "</a>");
       initHeader();
     }
   };
@@ -7300,7 +7326,7 @@ function msIdSuccess(isNew){
     closeAuth();
     initHeader();
     msIdSuccess(message === "Демо-аккаунт создан");
-    var next = isCompany(u) ? "#/business-account" : authNext;
+    var next = isCompany(u) && !/^#\/pay(?:\?|$)/.test(authNext || "") ? "#/business-account" : authNext;
     authNext = null;
     if (next && location.hash === next && SPA) render();
     else if (next) go(next);
@@ -7433,6 +7459,10 @@ function msIdSuccess(isNew){
       form.setAttribute("novalidate", "");
       form.addEventListener("submit", function (e) {
         e.preventDefault();
+        var action = form.dataset.form;
+        var rentalForm = action === "bookpay" ? $("#booking-form") :
+          action === "contacts" || action === "hall" ? form : null;
+        if (rentalForm && !requireBookingSubscription(rentalForm)) return;
         if (!validateForm(form)) return;
         var authMode = form.closest("#auth-modal");
         var activeSession = user();
@@ -7440,7 +7470,7 @@ function msIdSuccess(isNew){
         if (btn) { btn.disabled = true; btn.dataset.text = btn.textContent; btn.textContent = "Отправка…"; }
         setTimeout(function () {
           if (btn) { btn.disabled = false; btn.textContent = btn.dataset.text; }
-          if (form.closest("#auth-modal") && (!form.closest("#auth-modal").classList.contains("open") || form.hidden || form.classList.contains("hidden"))) return;
+          if (!form.isConnected || authMode && (!authMode.classList.contains("open") || form.hidden || form.classList.contains("hidden"))) return;
           var currentSession = user();
           if (!authMode && (Boolean(activeSession) !== Boolean(currentSession) || activeSession && !sameProfile(activeSession,currentSession))) return;
           handlers[form.dataset.form](form);
@@ -7457,6 +7487,7 @@ function msIdSuccess(isNew){
     var btn = $("#show-slots");
     if (!btn) return;
     var form = btn.closest("form"), box = $("#slots");
+    if (!requireBookingSubscription(form)) return;
     var dateEl = form.date;
     dateEl.min = today();
     function render() {
@@ -7507,8 +7538,8 @@ function msIdSuccess(isNew){
   }
 
   // цена брони: скидка 20% при помесячной аренде от 6 месяцев, сбор по тарифу
-  function quote(item, mode, qty) {
-    var p = plan(), unitPrice = mode === "hours" ? hourPrice(item) : item.price;
+  function quote(item, mode, qty, p) {
+    var unitPrice = mode === "hours" ? hourPrice(item) : item.price;
     var base = unitPrice * qty, discounts = [];
     if (mode === "months" && qty >= LONG_TERM_MONTHS) {
       discounts.push({ label: "Скидка за срок от " + LONG_TERM_MONTHS + " мес.", pct: LONG_TERM_DISCOUNT });
@@ -7517,7 +7548,7 @@ function msIdSuccess(isNew){
     var rent = Math.round(base * (1 - pct));
     var firstRent = mode === "months" ? Math.round(rent / qty) : rent;
     var fee = Math.round(firstRent * p.fee), feeTotal = Math.round(rent * p.fee);
-    var before=firstRent+fee, use=$("#booking-form input[name=useBonus]"), spend=use&&use.checked?Math.min(bonusBalance(),Math.floor(firstRent*bonusLimit()/100)):0, earn=user()?Math.floor(Math.max(0,firstRent-spend)*bonusRate()/100):0;
+    var before=firstRent+fee, use=$("#booking-form input[name=useBonus]"), spend=use&&use.checked?Math.min(bonusBalance(),Math.floor(firstRent*p.bonusLimit/100)):0, earn=user()?Math.floor(Math.max(0,firstRent-spend)*p.bonusRate/100):0;
     return { unitPrice: unitPrice, qty: qty, base: base, discounts: discounts, rent: rent, feePct: p.fee, fee: fee, payNow: before-spend, total: rent + feeTotal-spend, bonusSpent:spend, earned:earn };
   }
   function bookingSelection() {
@@ -7532,6 +7563,32 @@ function msIdSuccess(isNew){
     return { mode: mode, qty: m, start: s, until: u };
   }
   function today() { var t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); return t.toISOString().slice(0, 10); }
+  function bookingReturnUrl() {
+    var next = param("booking");
+    return /^#\/(?:booking(?:\?|$)|halls(?:\/book)?(?:\?|$))/.test(next || "") ? next : "";
+  }
+
+  function requireBookingSubscription(form) {
+    var subscription = activePlan();
+    if (subscription) return subscription;
+    form.classList.add("hidden");
+    var payment = $("#pay-form"), summary = $(".booking-summary");
+    if (payment) payment.classList.add("hidden");
+    if (summary) summary.classList.add("hidden");
+    if (!$("#booking-subscription")) {
+      var panel = document.createElement("section");
+      panel.className = "card booking-form";
+      panel.id = "booking-subscription";
+      panel.setAttribute("aria-labelledby", "booking-subscription-title");
+      var next = "#/" + route.page + (route.page === "halls" ? "/book" : "") + route.query;
+      panel.innerHTML = "<h2 id='booking-subscription-title'>Для бронирования нужна подписка</h2>" +
+        "<p class='muted'>Подключите один из тарифов, чтобы оформить аренду.</p>" +
+        "<a class='btn black' href='#/subscriptions?booking=" + encodeURIComponent(next) + "'>Выбрать тариф</a>";
+      form.before(panel);
+    }
+    return false;
+  }
+
   function showLimit(form) {
     var box = $("#limit-alert") || $(".limit-alert", form);
     if (!box) {
@@ -7552,13 +7609,17 @@ function msIdSuccess(isNew){
     var item = currentItem(), modes = modesOf(item), box = $("#booking-item");
     var hp = hourPrice(item);
     box.innerHTML = "<div class='listing booking-item'><div class='pic " + (item.pic || TYPE_PICS[item.type]) + "'><span class='tag'>" + TYPES[item.type] + "</span></div><div class='body'><h4>" + esc(item.title) + "</h4><div class='meta'>м. " + item.metro + " (" + item.metroMin + " мин) · " + item.district + " · " + item.area + " м²</div>" + (item.equip ? "<div class='equip'>" + esc(item.equip) + "</div>" : "") + "<div class='price'>" + (item.unit === "час" ? money(item.price) + " / час" : money(item.price) + " / мес" + (hp ? " <span class='hour-price'>или " + money(hp) + " / час</span>" : "")) + "</div></div></div>";
+    if (!requireBookingSubscription(form)) return;
     var hs = form.hstart, hrs = form.hours;
     for (var h = 8; h <= 21; h++) hs.insertAdjacentHTML("beforeend", "<option value='" + h + "'>" + pad(h) + ":00</option>");
     hs.value = "10";
     for (var n = 1; n <= 12; n++) hrs.insertAdjacentHTML("beforeend", "<option value='" + n + "'>" + n + " ч</option>");
     hrs.value = "2";
-    form.hdate.min = form.mdate.min = today();
-    form.hdate.value = form.mdate.value = today();
+    var minDate = today(), requestedDate = param("date") || "";
+    form.hdate.min = form.mdate.min = minDate;
+    form.hdate.value = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= minDate ? requestedDate : minDate;
+    if (!form.hdate.value) form.hdate.value = minDate;
+    form.mdate.value = form.hdate.value;
     if (param("term")) form.term.value = param("term");
 
     function setMode(m) {
@@ -7568,6 +7629,9 @@ function msIdSuccess(isNew){
       upd();
     }
     function upd() {
+      var subscription = requireBookingSubscription(form);
+      if (!subscription) return;
+      var p = PLANS[subscription.key];
       // сегодня нельзя начать в прошедший час; если на сегодня поздно — переносим на завтра
       var isToday = form.hdate.value === today(), nowH = new Date().getHours();
       $$("option", hs).forEach(function (o) { o.disabled = isToday && +o.value <= nowH; });
@@ -7580,7 +7644,7 @@ function msIdSuccess(isNew){
       var maxH = 23 - +hs.value;
       $$("option", hrs).forEach(function (o) { o.disabled = +o.value > maxH; });
       if (+hrs.value > maxH) hrs.value = String(maxH);
-      var sel = bookingSelection(), q = quote(item, sel.mode, sel.qty), p = plan();
+      var sel = bookingSelection(), q = quote(item, sel.mode, sel.qty, p);
       var rows = "<dt>Аренда</dt><dd>" + money(q.unitPrice) + " × " + q.qty + (sel.mode === "hours" ? " ч" : " мес") + "</dd>";
       q.discounts.forEach(function (d) { rows += "<dt>" + esc(d.label) + "</dt><dd class='minus'>−" + Math.round(d.pct * 100) + "%</dd>"; });
       rows += "<dt>Сервисный сбор " + Math.round(q.feePct * 100) + "%</dt><dd>" + (q.fee ? "+" + money(q.fee) : "0 ₽") + "</dd>";
@@ -7600,7 +7664,7 @@ function msIdSuccess(isNew){
         note.className = "discount-note";
         note.innerHTML = "";
       }
-      $("#plan-line").innerHTML = (planKey()==="free"?"<b>Без подписки</b>":"Ваш тариф: <b>" + esc(p.name) + "</b>") + " — сбор " + Math.round(p.fee * 100) + "%, одновременно " + planLimitText(planKey()) + ". Активных сейчас: " + activeBookings().length + ". <a href='#/subscriptions'>Тарифы</a>";
+      $("#plan-line").innerHTML = "Ваш тариф: <b>" + esc(p.name) + "</b>" + " — сбор " + Math.round(p.fee * 100) + "%, одновременно " + planLimitText(subscription.key) + ". Активных сейчас: " + activeBookings().length + ". <a href='#/subscriptions'>Тарифы</a>";
     }
     if (modes.length > 1) {
       $("#mode-switch").classList.remove("hidden");
@@ -7612,7 +7676,7 @@ function msIdSuccess(isNew){
   }
 
   // ---------- страница оплаты подписки ----------
-  function paidPlanKey() { var k = param("plan"); return PLANS[k] && k !== "free" ? k : "optimal"; }
+  function paidPlanKey() { var k = param("plan"); return isPaidPlan(k) ? k : "optimal"; }
   function initPlanPage() {
     var el = $("#plan-info");
     if (!el) return;
@@ -7620,16 +7684,25 @@ function msIdSuccess(isNew){
     $("#plan-title").textContent = "Подключение тарифа «" + p.name + "»";
     el.innerHTML = "Сервисная комиссия " + Math.round(p.fee * 100) + "%, одновременно " + planLimitText(key) + ".<br>Цена — " + money(p.price) + " в месяц";
     $$(".pay-sum").forEach(function (s) { s.textContent = money(p.price); });
-    $$("[data-plan-switch]").forEach(function (a) { if (a.dataset.planSwitch === key) a.classList.add("hidden"); });
+    var next = bookingReturnUrl(), suffix = next ? "&booking=" + encodeURIComponent(next) : "";
+    $$("[data-plan-switch]").forEach(function (a) {
+      if (a.dataset.planSwitch === key) a.classList.add("hidden");
+      if (suffix) a.setAttribute("href", a.getAttribute("href") + suffix);
+    });
+    if (next) $("a[href='#/subscriptions']", el.parentElement).setAttribute("href", "#/subscriptions?booking=" + encodeURIComponent(next));
     if (!user()) {
       $("#need-login").classList.remove("hidden");
-      $("#need-login-link").dataset.next = "pay.html?plan=" + key;
+      $("#need-login-link").dataset.next = location.hash;
+      $("form[data-form='plan']").classList.add("hidden");
     }
   }
   function initPlans() {
     var grid = $(".tariff-grid");
     if (!grid) return;
-    var page = grid.closest("section");
+    var page = grid.closest("section"), next = bookingReturnUrl();
+    if (next) $$("a[href^='#/pay?']", grid).forEach(function (link) {
+      link.setAttribute("href", link.getAttribute("href") + "&booking=" + encodeURIComponent(next));
+    });
     page.addEventListener("click", function (e) {
       var b = e.target.closest(".more-btn");
       if (!b) return;
@@ -7856,7 +7929,7 @@ function msIdSuccess(isNew){
     if (!u || isCompany(u)) { $("#account-guest").classList.remove("hidden"); return; }
     box.classList.remove("hidden");
     msAppApproval();
-    var pk = planKey(), p = PLANS[pk], ap = activePlan(), now = Date.now();
+    var ap = activePlan(), pk = ap ? ap.key : "free", p = PLANS[pk], now = Date.now();
     $("#ms-bonus-balance").textContent=bonusBalance().toLocaleString("ru-RU")+" баллов";
     $("#ms-bonus-note").textContent=bonusRate()?bonusRate()+"% баллами по вашему тарифу · 1 балл = 1 ₽ · списание до "+bonusLimit()+"% аренды":"Подключите подписку, чтобы начислять и использовать баллы";
     var all = bookings(), active = activeBookings();
@@ -7889,8 +7962,9 @@ function msIdSuccess(isNew){
     var initials = u.name.split(" ").map(function (x) { return x.charAt(0); }).slice(0, 2).join("").toUpperCase();
     $("#profile").innerHTML = "<div class='ava'>" + esc(initials) + "</div><h3>" + esc(u.name) + "</h3><p class='small muted'>" + esc(u.email) + "<br>" + esc(u.phone) + "<br>С нами с " + fmtDate(u.since) + "</p>" +
       "<div class='plan-pill pill-" + pk + "'>" + (ap ? "Тариф «" + esc(p.name) + "» до " + shortDate(ap.until) : "Без подписки") + "</div>" +
-      "<p class='small muted'>Комиссия " + Math.round(p.fee * 100) + "% · " + planLimitText(pk) + " одновременно</p>" +
-      "<div class='profile-actions'><a class='btn black' href='#/subscriptions'>Сменить тариф</a>" + (ap ? "<button type='button' class='link-btn' id='plan-off'>Отключить подписку</button>" : "") + "<button type='button' class='link-btn' id='logout'>Выйти</button></div>";
+      (ap ? "<p class='small muted'>Комиссия " + Math.round(p.fee * 100) + "% · " + planLimitText(pk) + " одновременно</p>" :
+        "<p class='small muted'>Для новых бронирований нужна активная подписка.</p>") +
+      "<div class='profile-actions'><a class='btn black' href='#/subscriptions'>" + (ap ? "Сменить тариф" : "Выбрать тариф") + "</a>" + (ap ? "<button type='button' class='link-btn' id='plan-off'>Отключить подписку</button>" : "") + "<button type='button' class='link-btn' id='logout'>Выйти</button></div>";
     $("#logout").addEventListener("click", function () { store.del("user"); favCache=null; toast("Вы вышли из аккаунта"); go("index.html"); });
     if (ap) $("#plan-off").addEventListener("click", function () {
       if (this.dataset.sure) { store.del("plan"); toast("Подписка отключена"); initAccount(); return; }
@@ -7900,7 +7974,7 @@ function msIdSuccess(isNew){
     // цифровой смарт-ключ с QR-кодом
     var code = "MS-" + (u.email.length * 7919 % 9000 + 1000) + "-" + (focus ? focus.docNo : "0000");
     $("#key-code").textContent = code;
-    $("#key-note").textContent = focus ? "Ключ к: " + (focus.title) + ". Покажите QR на входе или используйте PIN." : "Ключ активируется, когда появится бронь. Тариф: «" + p.name + "».";
+    $("#key-note").textContent = focus ? "Ключ к: " + (focus.title) + ". Покажите QR на входе или используйте PIN." : "Ключ активируется, когда появится бронь.";
     $("#ms-key-summary").textContent = focus ? (current ? "Доступ активен" : "Будущая бронь") : "Нет активной брони";
     box.dataset.activeBookings = String(active.length);
     var qb = $("#qr-box");
@@ -7915,8 +7989,8 @@ function msIdSuccess(isNew){
     qb.classList.toggle("inactive", !focus);
 
     // слоты активных броней
-    var limit = p.limit, slots = limit === Infinity ? active.length + 1 : Math.max(limit, active.length);
-    $("#slots-count").textContent = active.length + " из " + (limit === Infinity ? "∞" : limit);
+    var limit = p?.limit ?? 0, slots = limit === Infinity ? active.length + 1 : Math.max(limit, active.length);
+    $("#slots-count").textContent = ap ? active.length + " из " + (limit === Infinity ? "∞" : limit) : "Без подписки";
     $("#ms-book-summary").textContent = "Активные: " + active.length;
     var caps = "";
     for (var i = 0; i < slots; i++) {
@@ -7928,13 +8002,14 @@ function msIdSuccess(isNew){
       }
     }
     var cap = $("#capsules");
-    cap.innerHTML = caps + (limit !== Infinity && active.length >= limit ? "<div class='limit-alert'>Все слоты заняты. " + esc(limitMessage()) + " <a href='#/subscriptions'>Тарифы</a></div>" : "");
+    cap.innerHTML = caps + (!ap ? "<div class='limit-alert'>Для новых бронирований нужна подписка. <a href='#/subscriptions'>Выбрать тариф</a></div>" :
+      limit !== Infinity && active.length >= limit ? "<div class='limit-alert'>Все слоты заняты. " + esc(limitMessage()) + " <a href='#/subscriptions'>Тарифы</a></div>" : "");
     cap.onclick = function (e) {
       var x = e.target.closest("[data-cancel]");
       if (!x) return;
       if (!x.dataset.sure) { x.dataset.sure = "1"; x.textContent = "Точно отменить?"; return; }
       var bk = all.filter(function (q) { return q.id === x.dataset.cancel; })[0];
-      var free = p.freeCancel && new Date(bk.start).getTime() - Date.now() >= 24 * 3600000;
+      var free = p?.freeCancel && new Date(bk.start).getTime() - Date.now() >= 24 * 3600000;
       updateBooking(bk.id, { cancelled: true, cancelledAt: new Date().toISOString() });
       changeBonus(-(bk.earned||0)+(free?(bk.bonusSpent||0):0));
       toast(free ? "Бронь отменена бесплатно, вернём " + money(bk.paid || 0) : "Бронь отменена. Бесплатная отмена за 24 часа — на тарифах «Оптимальный» и «Премиум»");
@@ -8003,14 +8078,23 @@ function msIdSuccess(isNew){
       else if (a === "docs") { $("#docs").classList.add("open"); docsBtn.setAttribute("aria-expanded", true); $("#ms-doc-dialog").showModal(); }
       else if (a === "renew") {
         if (!focus) { toast("Продлевать пока нечего — сначала забронируйте помещение"); return; }
+        function requireExtensionSubscription() {
+          if (activePlan()) return true;
+          renew.innerHTML = "<p>Для продления аренды нужна активная подписка.</p>" +
+            "<a class='btn black' href='#/subscriptions'>Выбрать тариф</a>";
+          renew.classList.remove("hidden");
+          return false;
+        }
+        if (!requireExtensionSubscription()) return;
         var itm = findItem(focus.itemId) || {}, hp = hourPrice(itm) || Math.round((itm.price || 0) / 160), dp = itm.unit === "час" ? hp * 8 : Math.round((itm.price || 0) / 30);
         renew.innerHTML = "<p>Продлить «" + esc(focus.title) + "» (сейчас до " + new Date(focus.until).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "):</p>" +
           "<div class='btn-row'><button type='button' class='btn black' data-ext='1'>+1 час · " + money(hp) + "</button><button type='button' class='btn outline' data-ext='24'>+1 день · " + money(dp) + "</button></div>";
         renew.classList.remove("hidden");
         renew.onclick = function (ev) {
           var x = ev.target.closest("[data-ext]");
-          if (!x) return;
+          if (!x || !requireExtensionSubscription()) return;
           var hrs = +x.dataset.ext, cost = hrs === 1 ? hp : dp, until = new Date(new Date(focus.until).getTime() + hrs * 3600000);
+          if (!requireFreeBookingTime(focus.itemId, new Date(focus.until), until, focus.id)) return;
           updateBooking(focus.id, { until: until.toISOString(), paid: (focus.paid || 0) + cost, extended: (focus.extended || 0) + hrs });
           toast("Аренда продлена до " + until.toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " · списано " + money(cost));
           initAccount();
@@ -8051,7 +8135,7 @@ function msIdSuccess(isNew){
       var t = say("bot", "");
       t.innerHTML = "<span class='typing'><span></span><span></span><span></span></span>";
       setTimeout(function () {
-        var ans=MosSupport.reply(q,{plan:planKey(),signedIn:!!user(),company:isCompany(user()),bookings:bookings()});
+        var ans=MosSupport.reply(q,{plan:planKey(),requiresSubscription:true,signedIn:!!user(),company:isCompany(user()),bookings:bookings()});
         t.innerHTML=fmtAI(ans)+"<span class='msg-time'>"+pad(new Date().getHours())+":"+pad(new Date().getMinutes())+"</span>";chat.scrollTop=chat.scrollHeight;
       }, pk === "premium" || pk === "optimal" ? 700 : 1300);
     };
