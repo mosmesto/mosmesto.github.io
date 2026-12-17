@@ -2919,6 +2919,11 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       <h2 id="spaceik-settings-title">Настройки Spaceik</h2>
       <button type="button" class="ms-settings-icon" data-spaceik-settings-close aria-label="Закрыть настройки Spaceik">×</button>
     </div>
+  <div class="spaceik-address-field">
+    <label for="spaceik-address">Как к вам обращаться</label>
+    <input class="input" type="text" id="spaceik-address" maxlength="40" autocomplete="off" aria-describedby="spaceik-address-hint">
+    <small id="spaceik-address-hint">Оставьте поле пустым, чтобы Spaceik использовал имя из аккаунта.</small>
+  </div>
   <section class="spaceik-preferences" aria-labelledby="spaceik-pref-title">
     <h3 class="spaceik-field-label">Стиль общения</h3>
     <div class="spaceik-tone-options" role="group" aria-label="Стиль общения Spaceik">
@@ -6021,7 +6026,7 @@ var qrcode = function() {
   function norm(s) { return String(s).toLowerCase().replace(/ё/g, "е"); }
 
   // данные каждого аккаунта хранятся отдельно (ключ + e-mail), у гостя — общий ключ
-  var PER_USER = { bookings: 1, favorites: 1, plan: 1, contact: 1, mylist: 1, bonus: 1, spaceikTourWelcome: 1 };
+  var PER_USER = { bookings: 1, favorites: 1, plan: 1, contact: 1, mylist: 1, bonus: 1, spaceikTourWelcome: 1, spaceikAddress: 1 };
   function nsKey(k) {
     if (!PER_USER[k]) return k;
     try { var u = JSON.parse(localStorage.getItem("ms_user")); if (u && u.email) return k + "@" + (isCompany(u) ? "company@" : "") + String(u.email).toLowerCase(); } catch (e) {}
@@ -6035,12 +6040,45 @@ var qrcode = function() {
   function user() { return store.get("user", null); }
   function isCompany(u) { return !!u && u.kind === "company"; }
   function sameProfile(a,b) { return a.email === b.email && isCompany(a) === isCompany(b); }
+  function cleanAddress(value) {
+    return typeof value === "string" ? value.replace(/[\p{Cc}\p{Cf}]/gu, "").trim().replace(/\s+/g, " ").slice(0, 40) : "";
+  }
+  function accountFirstName(u) {
+    if (!u) return "";
+    var fullName = isCompany(u) ? companyRepresentative(u).name : u.name;
+    var parts = String(fullName || "").trim().split(/\s+/);
+    return cleanAddress(parts[1] || parts[0]);
+  }
+  window.SpaceikAddress = {
+    suggested: function () { return accountFirstName(user()); },
+    custom: function () { return cleanAddress(store.get("spaceikAddress", "")); },
+    get: function () { return this.custom() || this.suggested(); },
+    save: function (value) {
+      var name = cleanAddress(value);
+      if (name) store.set("spaceikAddress", name); else store.del("spaceikAddress");
+      return name;
+    },
+    say: function (line, name) {
+      if (!name) return line;
+      var greeting = line.match(/^(Привет|Здравствуйте|Добрый (?:день|вечер)|Доброе утро)(?:, я |[!.]\s*|$)/i);
+      if (greeting) {
+        var rest = line.slice(greeting[0].length);
+        if (greeting[0].endsWith(", я ")) rest = "Я " + rest;
+        return greeting[1] + ", " + name + "!" + (rest ? " " + rest : "");
+      }
+      var start = line.match(/^[А-ЯЁ][а-яё]+(?=[ :!?.,])/u);
+      return start && !line.startsWith("МосМесто")
+        ? name + ", " + start[0].toLocaleLowerCase("ru") + line.slice(start[0].length)
+        : name + ", подскажу.\n" + line;
+    }
+  };
   // однократный перенос старых общих данных первому вошедшему аккаунту
   (function () {
     try {
       var u = user();
       if (!u || !u.email || isCompany(u) || localStorage.getItem("ms_ns_migrated")) return;
       Object.keys(PER_USER).forEach(function (k) {
+        if (k === "spaceikAddress") return;
         var old = localStorage.getItem("ms_" + k);
         if (old !== null && localStorage.getItem("ms_" + nsKey(k)) === null) { localStorage.setItem("ms_" + nsKey(k), old); localStorage.removeItem("ms_" + k); }
       });
@@ -7123,9 +7161,17 @@ var qrcode = function() {
       if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     var u = user(), acc = $(".account-link");
+    syncConciergeAccount();
     if (acc) {
-      var parts = u ? String(u.name || "").split(" ") : [];
-      acc.textContent = isCompany(u) ? "Кабинет компании" : u ? parts[1] || parts[0] || "Кабинет" : "Войти";
+      var label = u ? accountFirstName(u) || (isCompany(u) && u.companyName) || "Кабинет" : "Войти";
+      acc.textContent = label;
+      if (u) {
+        acc.title = label;
+        acc.setAttribute("aria-label", label);
+      } else {
+        acc.removeAttribute("title");
+        acc.removeAttribute("aria-label");
+      }
       acc.href = isCompany(u) ? "#/business-account" : "#/account";
       acc.classList.toggle("logged", !!u);
     }
@@ -8197,6 +8243,17 @@ function msIdSuccess(isNew){
   }
 
   var conciergeTrigger = null;
+  var conciergeAccountKey;
+
+  function syncConciergeAccount() {
+    var key = nsKey("spaceikAddress");
+    if (key === conciergeAccountKey) return key;
+    conciergeAccountKey = key;
+    closeConcierge(false);
+    $("#cc-chat").replaceChildren();
+    $("#cc-form").reset();
+    return key;
+  }
 
   function setConciergeAvatar(box) {
     var avatar = box.querySelector(".bot-ava");
@@ -8252,6 +8309,8 @@ function msIdSuccess(isNew){
   }
 
   function openConcierge(trigger, initialQuery) {
+    var sessionKey = syncConciergeAccount();
+    var addressedName = "";
     if (conciergeTrigger) conciergeTrigger.setAttribute("aria-expanded", "false");
     conciergeTrigger = trigger || null;
     if (conciergeTrigger?.hasAttribute("aria-expanded")) conciergeTrigger.setAttribute("aria-expanded", "true");
@@ -8306,7 +8365,8 @@ function msIdSuccess(isNew){
       return new Promise(function (resolve) { setTimeout(resolve, 940); });
     }
     if (!chat.children.length) {
-      say("bot", SpaceikConversation.greeting(document.documentElement.dataset.spaceikStyle));
+      var greeting = SpaceikConversation.greeting(document.documentElement.dataset.spaceikStyle);
+      say("bot", SpaceikAddress.say(greeting, SpaceikAddress.get()));
     } else {
       window.SpaceikMascot?.chat(avatar, "neutral");
     }
@@ -8316,9 +8376,13 @@ function msIdSuccess(isNew){
       say("user", q);
       var message = say("bot", "");
       var answer = guideAnswer(q);
+      var name = SpaceikAddress.get();
+      var reply = name && name !== addressedName ? SpaceikAddress.say(answer.text, name) : answer.text;
+      addressedName = name;
       showTyping(message);
       await typingPause();
-      finishTyping(message, answer.text);
+      if (sessionKey !== nsKey("spaceikAddress") || message.parentNode !== chat) return;
+      finishTyping(message, reply);
       var links = answer.items || [];
       if (answer.matches.length || links.length) {
         var cards = document.createElement("div");
@@ -8908,6 +8972,7 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
   var spaceik=document.getElementById('spaceik-preferences');
   var spaceikGear=document.querySelector('[data-spaceik-settings]');
   var reactions=spaceik.querySelector('[data-spaceik-reactions]');
+  var address=spaceik.querySelector('#spaceik-address');
   var prefButtons=[...dialog.querySelectorAll('[data-pref]'),...spaceik.querySelectorAll('[data-pref]')];
   var defaults={glow:'original',pattern:'none',font:'100',ambient:'aurora',motion:'on',density:'roomy',spaceikStyle:'friendly',spaceikEyes:'auto',spaceikSkin:'classic',spaceikReactions:'on'}, colors={blue:['#3975dc','57,117,220','#78a7ff','120,167,255'],violet:['#8051bf','128,81,191','#b18afb','177,138,251'],teal:['#238f86','35,143,134','#58c6b7','88,198,183'],amber:['#a5762e','165,118,46','#e3b769','227,183,105'],rose:['#b14f75','177,79,117','#e38cad','227,140,173']};
   var state=Object.assign({},defaults);
@@ -8926,7 +8991,7 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
   document.addEventListener('click',function(e){var b=e.target.closest('[data-ms-settings]');if(b){var dim=document.getElementById('ms-dim');if(dim&&dim.classList.contains('on'))dim.click();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;return}var j=e.target.closest('[data-ms-jump]');if(j){var target=document.getElementById(j.dataset.msJump);if(target){if(j.dataset.msJump==='docs'&&!target.classList.contains('open'))document.getElementById('docs-btn').click();(target.closest('.glass-card')||target).scrollIntoView({behavior:'smooth',block:'start'})}}});
   function updateExample() {
     var example = window.SpaceikConversation?.example(state.spaceikStyle);
-    if (example) spaceik.querySelector('[data-spaceik-style-example]').textContent=example;
+    if (example) spaceik.querySelector('[data-spaceik-style-example]').textContent=SpaceikAddress.say(example, SpaceikAddress.get());
   }
   function choose(button) {
     var parts=button.dataset.pref.split(':');
@@ -8947,6 +9012,8 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
     else if(e.target.closest('#ms-pref-reset'))reset(false);
   });
   spaceikGear.addEventListener('click',function(){
+    address.value=SpaceikAddress.custom();
+    address.placeholder=SpaceikAddress.suggested() || 'Например, Саша';
     if(!spaceik.open)spaceik.showModal();
     spaceik.scrollTop=0;
     updateExample();
@@ -8958,13 +9025,22 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
       choose(button);
       updateExample();
     }else if(e.target.closest('[data-spaceik-settings-close]')||e.target===spaceik)spaceik.close();
-    else if(e.target.closest('[data-spaceik-settings-reset]'))reset(true);
+    else if(e.target.closest('[data-spaceik-settings-reset]')){
+      address.value=SpaceikAddress.save('');
+      reset(true);
+    }
   });
+  function saveAddress() {
+    address.value=SpaceikAddress.save(address.value);
+    updateExample();
+  }
+  address.addEventListener('change',saveAddress);
   reactions.addEventListener('change',function(){
     state.spaceikReactions=reactions.checked?'on':'off';
     apply();
   });
   spaceik.addEventListener('close',function(){
+    saveAddress();
     if(spaceikGear.getClientRects().length)spaceikGear.focus({preventScroll:true});
   });
   new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-theme']});apply();
@@ -9456,6 +9532,17 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 <link rel="stylesheet" href="spaceik-tour-layout.css">
 <link rel="stylesheet" href="spaceik-account.css">
 <link rel="stylesheet" href="mosmesto-panorama.css?v=guide">
+<style>
+.spaceik-address-field{margin:0 0 16px}
+.spaceik-address-field label,.spaceik-address-field small{display:block}
+.spaceik-address-field label{font-weight:650;font-size:.95rem;margin-bottom:6px}
+.spaceik-address-field .input{width:100%;font-size:1rem}
+.spaceik-address-field small{margin-top:5px;color:var(--muted);line-height:1.35}
+.site-header .header-contacts .account-link{display:inline-block!important;max-width:min(160px,35vw);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+@media(max-width:680px){
+  .site-header .header-contacts .account-link{max-width:min(120px,32vw);padding-inline:11px}
+}
+</style>
 <script>
 document.addEventListener("click",e=>{if(!e.target.closest(".more-nav summary"))document.querySelector(".more-nav").open=false});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".more-nav").open=false});
@@ -9463,7 +9550,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelect
 <script src="spaceik-conversation.js"></script>
 <script src="spaceik-wardrobe.js?v=lesson"></script>
 <script src="spaceik-face-renderer.js"></script>
-<script src="spaceik-mascot-gaze.js"></script>
+<script src="spaceik-mascot-address.js"></script>
 <script src="spaceik-account-tour.js"></script>
 </body>
 </html>
