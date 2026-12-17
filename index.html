@@ -24,8 +24,8 @@
     var page = (location.hash.match(/^#\/([^/?]+)/) || [])[1] || "index";
     var urls = routeImages[page];
     if (page === "index") {
-      urls = [matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)").matches
-        ? "hero-desktop.webp" : "hero-mobile.webp"];
+      urls = [matchMedia("(max-width:760px)").matches
+        ? "moscow-panorama-city.webp" : "moscow-panorama-wide.webp"];
     }
     if (page === "business") {
       urls = [matchMedia("(max-width:680px)").matches
@@ -48,8 +48,8 @@
   window.addEventListener("hashchange", preloadRouteImages);
 })();
 </script>
-<script src="smart-search-v27.js"></script>
-<script src="support-engine-v31.js"></script>
+<script src="smart-search-spaceik.js?v=word-boundary"></script>
+<script src="support-engine-spaceik.js?v=site-help"></script>
 <link rel="stylesheet" href="map-markers.css">
 <script src="map-markers.js"></script>
 <script>
@@ -2657,7 +2657,23 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   <div class="wrap">
     <a class="logo" href="#/about" aria-label="МосМесто — о нас"><span class="logo-mark" aria-hidden="true"></span><span class="logo-name">МосМесто</span></a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
-    <nav class="main-nav"><a href="#/index">Главная</a><a href="#/offers">Спецпредложения</a><a href="#/map">Карта</a><a href="#/articles">Статьи</a><a href="#/business">Для бизнеса</a><a href="#/terms">Условия аренды</a><a href="#/landlords">Арендодателям</a><a href="#/subscriptions">Подписки</a><a href="#/app">Приложение</a><a href="#/about">О нас</a></nav>
+    <nav class="main-nav">
+      <a href="#/index">Главная</a>
+      <a href="#/map">Карта</a>
+      <a href="#/business">Для бизнеса</a>
+      <a href="#/landlords">Арендодателям</a>
+      <a href="#/app">Приложение</a>
+      <details class="more-nav">
+        <summary>Ещё</summary>
+        <div>
+          <a href="#/offers">Спецпредложения</a>
+          <a href="#/articles">Статьи</a>
+          <a href="#/terms">Условия аренды</a>
+          <a href="#/subscriptions">Подписки</a>
+          <a href="#/about">О нас</a>
+        </div>
+      </details>
+    </nav>
     <div class="header-contacts">
       <div><a class="phone" href="tel:89998094567">8 999 809-45-67</a><br><a href="mailto:mosmesto@mail.ru">mosmesto@mail.ru</a></div>
       <a class="fav-link hidden" href="#/favorites" aria-label="Избранное" title="Избранное"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg><span class="fav-count">0</span></a>
@@ -2699,6 +2715,13 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   <hr>
   <button type="button" class="ms-themerow" id="ms-themerow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg> Тёмная тема<span class="ms-sw"></span></button>
 </div>
+<button class="ms-spaceik-trigger spaceik-mini" data-spaceik-mini type="button" aria-label="Открыть чат с помощником Spaceik" title="Открыть чат с помощником Spaceik" aria-haspopup="dialog" aria-controls="concierge" aria-expanded="false">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="spaceik-mos-still.webp?v=smooth-helmet">
+    <img src="spaceik-mos-idle.webp?v=smooth-helmet" alt="" width="58" height="58" decoding="async">
+  </picture>
+  <canvas class="spaceik-live-face" width="260" height="260" aria-hidden="true"></canvas>
+</button>
 <div class="contact-fab" id="contact-fab">
   <div class="fab-menu" id="fab-menu">
     <a class="fab-item" href="tel:89998094567"><svg class="i-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></svg><span>Позвонить</span></a>
@@ -2774,6 +2797,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
     <div class="ms-company-heading"><div><h1>Кабинет компании</h1><p class="muted hidden" id="company-profile-label"></p></div><button class="btn outline hidden" type="button" id="company-logout">Выйти</button></div>
     <article class="glass-card ms-business-card hidden" id="company-guest"><p>Для входа понадобится рабочая почта.</p><div class="btn-row"><a class="btn black" href="#/business-account" data-auth="company-login">Войти в кабинет компании</a><a class="btn outline" href="#/business-account" data-auth="company-register">Зарегистрировать компанию</a></div></article>
     <div class="hidden" id="company-body">
+      <div data-spaceik-tour-slot></div>
       <dl class="ms-company-metrics" aria-label="Сводка заказов">
         <div class="glass-card"><dt>Активные брони</dt><dd id="company-active-count">0</dd></div>
         <div class="glass-card"><dt>Выставленные счета</dt><dd id="company-invoice-count">0</dd></div>
@@ -2821,6 +2845,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
     </div>
     <div id="account" class="hidden">
       <div class="ms-account-head"><div><h1>Личный кабинет</h1></div><button type="button" class="ms-settings-icon account-gear" data-ms-settings aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.4 2 .9 2.3-1.1 2 3.5-1.8 1.8v2.8l1.8 1.8-2 3.5-2.3-1.1-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.6l-2-3.5 1.8-1.8v-2.8L3 8.7l2-3.5 2.3 1.1 2-.9z"/></svg></button></div>
+      <div data-spaceik-tour-slot></div>
       <div class="smart-widget glass-card" id="smart-widget" aria-live="polite"></div>
       <div class="ms-account-top">
         <div class="glass-card profile" id="profile"></div>
@@ -2845,7 +2870,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <div class="dash-center">
           <div class="quick-actions" role="group" aria-label="Быстрые действия">
             <button type="button" class="qa" data-qa="lock"><span><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/><circle cx="12" cy="15.5" r="1.4"/></svg></span>Открыть замок</button>
-            <button type="button" class="qa" data-qa="chat"><span><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></span>AI-помощник</button>
+            <button type="button" class="qa" data-qa="chat" aria-haspopup="dialog" aria-controls="concierge" aria-expanded="false"><span><img src="spaceik-mos-still.webp?v=smooth-helmet" alt="" width="36" height="36" decoding="async"></span>Помощник Spaceik</button>
             <button type="button" class="qa" data-qa="renew"><span><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></span>Продлить</button>
             <button type="button" class="qa" data-qa="docs"><span><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/><path d="M3 7V5h6l2 2"/></svg></span>Документы</button>
           </div>
@@ -2877,17 +2902,63 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   </div>
 </section>
 </template>
-<div class="concierge hidden" id="concierge" role="dialog" aria-label="Поддержка">
-  <div class="concierge-head"><span class="bot-ava" aria-hidden="true">MS</span><div><b id="cc-title">Поддержка</b><span class="online" id="cc-sub"></span></div><button type="button" class="modal-close" data-cc-close aria-label="Закрыть">×</button></div>
-  <div class="ms-support-tabs" role="group" aria-label="Раздел поддержки"><button class="chip active" type="button" data-support-tab="chat" aria-pressed="true">Поддержка</button><button class="chip" type="button" data-support-tab="faq" aria-pressed="false">FAQ · Вопросы</button></div>
-  <div id="ms-support-faq" class="ms-support-faq hidden"><h3>Частые вопросы</h3>
-    <details><summary>Как выбрать помещение?</summary><p>Отметьте тип, бюджет, площадь и метро в фильтрах или напишите запрос умному подбору.</p></details>
-    <details><summary>Как забронировать и оплатить?</summary><p>Выберите помещение, укажите часы или месяцы и оплатите онлайн. При помесячной аренде от 6 месяцев действует скидка 20%.</p></details>
-    <details><summary>Как получить доступ к помещению?</summary><p>После бронирования договор, акт и цифровой ключ от двери появятся в личном кабинете. Откройте раздел «Цифровой ключ» для доступа.</p></details>
-    <button type="button" class="btn outline full" data-support-tab="chat">Задать другой вопрос</button>
+<div class="concierge hidden" id="concierge" data-mode="assistant" role="dialog" aria-labelledby="cc-title">
+  <div class="concierge-head">
+    <span class="bot-ava" aria-hidden="true"></span>
+    <div><b id="cc-title">Spaceik</b><span class="online" id="cc-sub">Помощник МосМесто</span></div>
+    <button type="button" class="ms-settings-icon spaceik-chat-gear" data-spaceik-settings
+      aria-label="Настройки Spaceik" aria-haspopup="dialog" aria-controls="spaceik-preferences">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.4 2 .9 2.3-1.1 2 3.5-1.8 1.8v2.8l1.8 1.8-2 3.5-2.3-1.1-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.6l-2-3.5 1.8-1.8v-2.8L3 8.7l2-3.5 2.3 1.1 2-.9z"/></svg>
+    </button>
+    <button type="button" class="modal-close" data-cc-close aria-label="Закрыть">×</button>
   </div>
-  <div class="chat" id="cc-chat"></div>
-  <form class="chat-form" id="cc-form"><input class="input" name="q" placeholder="Сообщение…" autocomplete="off" aria-label="Сообщение поддержке"><button class="send-btn" type="submit" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg></button></form>
+  <div class="chat" id="cc-chat" role="log" aria-label="Переписка"></div>
+  <form class="chat-form" id="cc-form"><input class="input" name="q" maxlength="600" placeholder="Спросите об аренде, подписках или сайте" autocomplete="off" aria-label="Сообщение Spaceik"><button class="send-btn" type="submit" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg></button></form>
+  <dialog id="spaceik-preferences" aria-labelledby="spaceik-settings-title">
+    <div class="ms-pref-head">
+      <h2 id="spaceik-settings-title">Настройки Spaceik</h2>
+      <button type="button" class="ms-settings-icon" data-spaceik-settings-close aria-label="Закрыть настройки Spaceik">×</button>
+    </div>
+  <section class="spaceik-preferences" aria-labelledby="spaceik-pref-title">
+    <h3 class="spaceik-field-label">Стиль общения</h3>
+    <div class="spaceik-tone-options" role="group" aria-label="Стиль общения Spaceik">
+      <button type="button" class="ms-pref-choice" data-pref="spaceikStyle:friendly">Дружелюбный</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikStyle:warm">Заботливый</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikStyle:playful">С юмором</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikStyle:brief">Краткий</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikStyle:formal">Деловой</button>
+    </div>
+    <div class="spaceik-style-example" aria-live="polite">
+      <span>Пример ответа</span>
+      <p data-spaceik-style-example></p>
+    </div>
+    <div class="spaceik-wardrobe-head">
+      <div id="spaceik-wardrobe-preview" class="spaceik-mini" aria-hidden="true">
+        <img src="spaceik-mos-still.webp?v=smooth-helmet" alt="" width="96" height="96">
+        <canvas class="spaceik-live-face" width="260" height="260"></canvas>
+      </div>
+      <div><h3 id="spaceik-pref-title">Внешность</h3><p class="small muted">Скин и цвет глаз</p></div>
+    </div>
+    <div class="spaceik-choices" role="group" aria-label="Скины Spaceik">
+      <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:classic"><img src="spaceik-mos-still.webp?v=smooth-helmet" alt="">Классический</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:office"><img src="spaceik-skin-office-thumb.webp" alt="">Деловой</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:weekend"><img src="spaceik-skin-weekend-thumb.webp" alt="">Повседневный</button>
+    </div>
+    <p class="spaceik-field-label">Цвет глаз</p>
+    <div class="ms-pref-options" role="group" aria-label="Цвет глаз Spaceik">
+      <button type="button" class="ms-pref-choice" data-pref="spaceikEyes:auto"><i class="spaceik-auto-swatch"></i>По теме</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikEyes:blue"><i style="--swatch:#79cfff"></i>Голубой</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikEyes:violet"><i style="--swatch:#c193ff"></i>Сиреневый</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikEyes:mint"><i style="--swatch:#62e9b9"></i>Мятный</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikEyes:amber"><i style="--swatch:#ffd58b"></i>Янтарный</button>
+    </div>
+    <label class="spaceik-reaction-setting"><span>Реплики при нажатии на Spaceik на главной</span><input type="checkbox" data-spaceik-reactions checked></label>
+  </section>
+    <div class="ms-pref-footer">
+      <button type="button" class="btn outline" data-spaceik-settings-reset>Сбросить</button>
+      <button type="button" class="btn black" data-spaceik-settings-close>Готово</button>
+    </div>
+  </dialog>
 </div>
 <template data-page="article-engineering" data-title="Чек-лист: инженерные сети производственного помещения — МосМесто">
 <section class="art-hero cover-eng"><svg class="deco" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0z"/></svg><div class="wrap narrow"><a class="art-back" href="#/articles"><span class="art-back-circle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></span>Все статьи</a><div><span class="art-tag">Чек-лист</span></div><h1>Чек-лист: проверяем инженерные сети производственного помещения перед запуском</h1><p class="art-sub">Электричество, вентиляция, вода, отопление и безопасность: что проверить до подписания договора аренды.</p><p class="art-meta"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/></svg><b class="art-read"></b></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/></svg>МосМесто, 2026</span></p></div></section>
@@ -3123,23 +3194,21 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
 </section>
 </template>
 <template data-page="index" data-title="МосМесто — единый сервис аренды помещений в Москве">
-<section class="hero bg-moscow first-screen ms-hero-layout">
-  <picture class="ms-hero-picture" aria-hidden="true"><source media="(min-width:1024px) and (hover:hover) and (pointer:fine)" srcset="hero-desktop.webp"><img src="hero-mobile.webp" alt="" loading="eager" fetchpriority="high" decoding="async"></picture>
-  <div class="wrap ms-hero-copy">
-    <h1 class="ms-hero-title">Найдите своё пространство в Москве</h1>
-    <div class="btn-row"><a class="btn no-glow" href="#search">Подобрать помещение</a></div>
-  </div>
-  <div class="ms-hero-search">
-    <div class="ms-smart-panel" id="ms-smart-panel">
-      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6m0 6v6M3 12h6m6 0h6M5.5 5.5l4.3 4.3m4.4 4.4 4.3 4.3m0-13-4.3 4.3m-4.4 4.4-4.3 4.3"/></svg>Умный подбор пространства</h2>
-      <form class="ms-smart-form" id="ms-smart-form"><input class="input" type="search" name="q" maxlength="600" placeholder="Опишите, что ищете…" aria-label="Опишите нужное помещение" required><button class="btn black" type="submit">Подобрать</button></form>
-    </div>
-  </div>
-</section>
-
+<div class="wrap horizon">
+<section class="skyline">
+<picture class="ms-hero-picture"><source media="(max-width:760px)" srcset="moscow-panorama-city.webp"><img src="moscow-panorama-wide.webp" fetchpriority="high" alt=""></picture>
+<div class="sky-copy"><h1>Найдите помещение в&nbsp;Москве</h1></div>
+<div class="sky-bot" data-spaceik-mascot tabindex="0" role="group" aria-label="Spaceik. Потяните в сторону или используйте стрелки, чтобы повернуть. Нажмите пробел для реакции. Home возвращает взгляд вперёд.">
+  <span class="spaceik-art" aria-hidden="true">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="spaceik-mos-still.webp?v=smooth-helmet"><img src="spaceik-mos-hero.webp?v=smooth-helmet" alt="" fetchpriority="high" width="384" height="384"></picture>
+    <canvas class="spaceik-live-face" width="260" height="260"></canvas>
+  </span>
+  <span class="spaceik-reaction" aria-live="polite"></span>
+</div>
+<form id="ms-smart-form" class="sky-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6"/></svg><input name="q" aria-label="Опишите нужное помещение" placeholder="Что ищете или хотите узнать?" type="search" maxlength="600" required><button type="submit">Подобрать</button></form>
+</section></div>
 <section class="section light" id="search">
   <div class="wrap">
-    <div class="ms-smart-results ms-smart-result-panel" id="ms-smart-results" aria-live="polite"></div>
     <h2 class="center">Подберите помещение</h2>
     <form class="filters" id="search-form">
       <div class="field"><label for="f-type">Тип помещения</label><select class="input" id="f-type" name="type"><option value="">Любой</option></select></div>
@@ -3459,7 +3528,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
 <template data-page="terms" data-title="Условия аренды — МосМесто">
 <section class="section ms-terms">
 <div class="wrap"><div class="ms-page-intro center"><span class="ms-eyebrow">МосМесто · Аренда</span><h1>Условия аренды</h1><p class="lead">От первого поиска до получения ключей — понятный процесс, гибкие сроки и прозрачная оплата.</p></div>
-<div class="ms-term-grid ms-term-steps"><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span><span class="ms-term-label">Шаг 01</span><h3>Выберите помещение</h3><p>Найдите подходящий вариант по площади, расположению, бюджету и назначению.</p><a class="btn black" href="#/index/search">Подобрать помещение</a></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h5"/></svg></span><span class="ms-term-label">Шаг 02</span><h3>Уточните условия</h3><p>Согласуйте даты, стоимость и дополнительные услуги. При необходимости обратитесь к помощнику.</p><a class="btn black" href="#/map">Спросить помощника</a></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg></span><span class="ms-term-label">Шаг 03</span><h3>Оформите договор</h3><p>Проверьте детали аренды, условия оплаты и документы перед подтверждением бронирования.</p><a class="btn black" href="#/account">Личный кабинет</a></article></div>
+<div class="ms-term-grid ms-term-steps"><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span><span class="ms-term-label">Шаг 01</span><h3>Выберите помещение</h3><p>Найдите подходящий вариант по площади, расположению, бюджету и назначению.</p><a class="btn black" href="#/index/search">Подобрать помещение</a></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h5"/></svg></span><span class="ms-term-label">Шаг 02</span><h3>Уточните условия</h3><p>Согласуйте даты, стоимость и дополнительные услуги. При необходимости обратитесь к помощнику.</p><button class="btn black" type="button" data-ms-support aria-haspopup="dialog" aria-controls="concierge" aria-expanded="false">Спросить помощника</button></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg></span><span class="ms-term-label">Шаг 03</span><h3>Оформите договор</h3><p>Проверьте детали аренды, условия оплаты и документы перед подтверждением бронирования.</p><a class="btn black" href="#/account">Личный кабинет</a></article></div>
 <div class="ms-term-heading"><span class="ms-eyebrow">Условия и тарифы</span><h2>Сроки и оплата</h2><p class="muted">Выберите формат аренды, который подходит вашей задаче.</p></div><div class="ms-term-grid ms-term-details"><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="ms-term-label">От 1 часа</span><h3>Почасовая аренда</h3><p>Офисы, переговорные и студии подкастов. Подходит для встреч, записей и краткосрочной работы.</p></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3M14 15h2"/></svg></span><span class="ms-term-label">От 1 месяца</span><h3>Помесячная аренда</h3><p>Офисы, склады и торговые помещения. При помесячной аренде от 6 месяцев действует скидка 20%.</p></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><span class="ms-term-label">Удобная оплата</span><h3>Способы оплаты</h3><p>Банковская карта, счёт для юридических лиц или оплата по договору.</p></article><article class="ms-term-card"><span class="ms-refresh-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7zM8 12l3 3 5-6"/></svg></span><span class="ms-term-label">Прозрачные условия</span><h3>Гарантийный депозит</h3><p>При долгосрочной аренде — платёж в размере одного месяца. Возврат определяется условиями договора.</p></article></div><div class="ms-term-banner"><div><h3>Остались вопросы?</h3><p>Поможем разобраться с условиями и подобрать подходящий вариант.</p></div><button class="btn black" type="button" data-ms-support>Связаться с поддержкой</button></div></div></section>
 </template>
 <template data-page="warehouses" data-title="Аренда складских помещений — МосМесто">
@@ -5952,7 +6021,7 @@ var qrcode = function() {
   function norm(s) { return String(s).toLowerCase().replace(/ё/g, "е"); }
 
   // данные каждого аккаунта хранятся отдельно (ключ + e-mail), у гостя — общий ключ
-  var PER_USER = { bookings: 1, favorites: 1, plan: 1, contact: 1, mylist: 1, bonus: 1 };
+  var PER_USER = { bookings: 1, favorites: 1, plan: 1, contact: 1, mylist: 1, bonus: 1, spaceikTourWelcome: 1 };
   function nsKey(k) {
     if (!PER_USER[k]) return k;
     try { var u = JSON.parse(localStorage.getItem("ms_user")); if (u && u.email) return k + "@" + (isCompany(u) ? "company@" : "") + String(u.email).toLowerCase(); } catch (e) {}
@@ -7320,13 +7389,17 @@ function msIdSuccess(isNew){
  document.body.appendChild(overlay);setTimeout(function(){overlay.classList.add('leaving');setTimeout(function(){overlay.remove()},230)},1550);
 }
 
-  function signIn(u, message) {
+  function signIn(u, isNew) {
     store.set("user", u);
+    if (isNew) store.set("spaceikTourWelcome", true);
+    else store.del("spaceikTourWelcome");
     favCache = null;
     closeAuth();
     initHeader();
-    msIdSuccess(message === "Демо-аккаунт создан");
-    var next = isCompany(u) && !/^#\/pay(?:\?|$)/.test(authNext || "") ? "#/business-account" : authNext;
+    msIdSuccess(isNew);
+    var accountPath = isCompany(u) ? "#/business-account" : "#/account";
+    var next = isCompany(u) && !/^#\/pay(?:\?|$)/.test(authNext || "") ? accountPath : authNext;
+    if (isNew && !next) next = accountPath;
     authNext = null;
     if (next && location.hash === next && SPA) render();
     else if (next) go(next);
@@ -7360,7 +7433,7 @@ function msIdSuccess(isNew){
         pin.disabled=submit.disabled=resend.disabled=false;
       },1100);
     }
-    prepare();el.querySelector("form").addEventListener("submit",function(e){e.preventDefault();var q=msSitePending,err=el.querySelector(".error-text");if(q!==pending||!q.code)return;if(Date.now()>q.until){err.textContent="Код истёк. Запросите новый.";return}if(el.querySelector("#ms-id-pin").value.trim()!==q.code){err.textContent="Неверный код";return}msSitePending=null;if(q.isNew){var list=accounts();if(!list.some(function(a){return sameProfile(a,q.u)}))list.push(q.u);store.set("accounts",list)}signIn(q.u,q.isNew?"Демо-аккаунт создан":"Вы вошли в демо-аккаунт")});
+    prepare();el.querySelector("form").addEventListener("submit",function(e){e.preventDefault();var q=msSitePending,err=el.querySelector(".error-text");if(q!==pending||!q.code)return;if(Date.now()>q.until){err.textContent="Код истёк. Запросите новый.";return}if(el.querySelector("#ms-id-pin").value.trim()!==q.code){err.textContent="Неверный код";return}msSitePending=null;if(q.isNew){var list=accounts();if(!list.some(function(a){return sameProfile(a,q.u)}))list.push(q.u);store.set("accounts",list)}signIn(q.u,q.isNew)});
     resend.onclick=prepare;
     el.querySelector("[data-code-back]").onclick=function(){msSiteReset();switchTab(pending.pane)};
 
@@ -7833,6 +7906,21 @@ function msIdSuccess(isNew){
     if (!b.until || b.viewAt) return "request";
     return new Date(b.until).getTime() > now ? "active" : "done";
   }
+  function initAccountTour() {
+    var slot = document.querySelector("[data-spaceik-tour-slot]");
+    if (!slot || slot.hasChildNodes()) return;
+    var card = document.querySelector("#spaceik-account-tour").content.firstElementChild.cloneNode(true);
+    if (store.get("spaceikTourWelcome", false)) {
+      card.classList.add("spaceik-account-welcome");
+      card.querySelector("[data-spaceik-account-title]").textContent = "Добро пожаловать! Я Spaceik";
+      card.querySelector("[data-spaceik-account-tip]").textContent = "Хочешь, покажу, как работает сайт?";
+      card.querySelector("[data-spaceik-tour]").className = "btn black";
+      card.querySelector("[data-spaceik-tour]").textContent = "Начать обучение";
+      store.del("spaceikTourWelcome");
+    }
+    slot.appendChild(card);
+  }
+
   function initCompanyAccount() {
     var guest=$("#company-guest"),u=user();
     if(!guest)return;
@@ -7840,6 +7928,7 @@ function msIdSuccess(isNew){
     guest.classList.toggle("hidden",signedIn);
     ["#company-body","#company-profile-label","#company-logout"].forEach(function (id) { $(id).classList.toggle("hidden",!signedIn); });
     if(!signedIn)return;
+    initAccountTour();
 
     var record=companyRequisites(u);
     var representative=companyRepresentative(u);
@@ -7928,6 +8017,7 @@ function msIdSuccess(isNew){
     var u = user();
     if (!u || isCompany(u)) { $("#account-guest").classList.remove("hidden"); return; }
     box.classList.remove("hidden");
+    initAccountTour();
     msAppApproval();
     var ap = activePlan(), pk = ap ? ap.key : "free", p = PLANS[pk], now = Date.now();
     $("#ms-bonus-balance").textContent=bonusBalance().toLocaleString("ru-RU")+" баллов";
@@ -7959,8 +8049,11 @@ function msIdSuccess(isNew){
     }
 
     // профиль
-    var initials = u.name.split(" ").map(function (x) { return x.charAt(0); }).slice(0, 2).join("").toUpperCase();
-    $("#profile").innerHTML = "<div class='ava'>" + esc(initials) + "</div><h3>" + esc(u.name) + "</h3><p class='small muted'>" + esc(u.email) + "<br>" + esc(u.phone) + "<br>С нами с " + fmtDate(u.since) + "</p>" +
+    var profileName = String(u.name || "").trim() || "Профиль";
+    var initials = profileName.split(/\s+/).slice(0, 2).map(function (part) { return part.charAt(0); }).join("").toUpperCase();
+    var details = [u.email, u.phone].filter(function (value) { return typeof value === "string" && value.trim(); }).map(esc);
+    if (u.since && Number.isFinite(Date.parse(u.since))) details.push("С нами с " + esc(fmtDate(u.since)));
+    $("#profile").innerHTML = "<div class='ava'>" + esc(initials) + "</div><h3>" + esc(profileName) + "</h3><p class='small muted'>" + details.join("<br>") + "</p>" +
       "<div class='plan-pill pill-" + pk + "'>" + (ap ? "Тариф «" + esc(p.name) + "» до " + shortDate(ap.until) : "Без подписки") + "</div>" +
       (ap ? "<p class='small muted'>Комиссия " + Math.round(p.fee * 100) + "% · " + planLimitText(pk) + " одновременно</p>" :
         "<p class='small muted'>Для новых бронирований нужна активная подписка.</p>") +
@@ -8074,7 +8167,7 @@ function msIdSuccess(isNew){
         if (current) { q.classList.add("done"); toast("Замок открыт: " + current.title + ". Дверь закроется сама через 30 секунд."); setTimeout(function () { q.classList.remove("done"); }, 3000); }
         else if (upcoming) toast("Замок откроется в начале аренды — " + new Date(upcoming.start).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }));
         else toast("Нет активной брони — открывать нечего");
-      } else if (a === "chat") openConcierge(pk, true);
+      } else if (a === "chat") openConcierge(q);
       else if (a === "docs") { $("#docs").classList.add("open"); docsBtn.setAttribute("aria-expanded", true); $("#ms-doc-dialog").showModal(); }
       else if (a === "renew") {
         if (!focus) { toast("Продлевать пока нечего — сначала забронируйте помещение"); return; }
@@ -8103,43 +8196,154 @@ function msIdSuccess(isNew){
     };
   }
 
-  // Умный подбор: на «Премиум» — личный менеджер, на «Оптимальном» — быстрый бот
-  function openConcierge(pk, assistantMode) {
-    var box = $("#concierge"), chat = $("#cc-chat"), form = $("#cc-form");
-    var mode=assistantMode?"assistant":"support";
-    var who = assistantMode?["AI-помощник МосМесто", "Персональная поддержка"]:["Поддержка МосМесто", "Справка по сервису и бронированию"];
-    if(box.dataset.mode!==mode){chat.replaceChildren();box.dataset.mode=mode;}
-    box.setAttribute("aria-label",who[0]);form.q.setAttribute("aria-label",assistantMode?"Сообщение AI-помощнику":"Сообщение поддержке");
-    box.querySelector('.ms-support-tabs').classList.toggle('hidden',!!assistantMode);
-    box.querySelector('[data-support-tab="chat"]').textContent="Поддержка";
-    function supportTab(tab){var faq=tab==="faq";$("#ms-support-faq").classList.toggle("hidden",!faq);chat.classList.toggle("hidden",faq);form.classList.toggle("hidden",faq);box.querySelectorAll(".ms-support-tabs [data-support-tab]").forEach(function(b){var on=b.dataset.supportTab===tab;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});}
-    supportTab("chat");
-    $("#cc-title").textContent = who[0];
-    $("#cc-sub").textContent = who[1];
-    function say(cls, text) {
-      var d = document.createElement("div");
-      d.className = "msg " + cls;
-      d.innerHTML = esc(text) + "<span class='msg-time'>" + pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()) + "</span>";
-      chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
-      return d;
+  var conciergeTrigger = null;
+
+  function setConciergeAvatar(box) {
+    var avatar = box.querySelector(".bot-ava");
+    var picture = document.createElement("picture"), still = document.createElement("source");
+    still.media = "(prefers-reduced-motion: reduce)";
+    still.srcset = "spaceik-mos-still.webp?v=smooth-helmet";
+    var image = document.createElement("img");
+    image.src = "spaceik-mos-chat.webp?v=smooth-helmet";
+    image.alt = "";
+    image.width = image.height = 54;
+    picture.append(still, image);
+    var canvas = document.createElement("canvas");
+    canvas.className = "spaceik-live-face";
+    canvas.width = canvas.height = 260;
+    avatar.removeAttribute("data-live-face");
+    avatar.replaceChildren(picture, canvas);
+  }
+
+  function closeConcierge(restoreFocus) {
+    var box = $("#concierge");
+    if (box.classList.contains("hidden")) return;
+    box.classList.add("hidden");
+    if (conciergeTrigger) {
+      conciergeTrigger.setAttribute("aria-expanded", "false");
+      if (restoreFocus && conciergeTrigger.isConnected) conciergeTrigger.focus();
+      conciergeTrigger = null;
     }
-    if (!chat.children.length) say("bot", assistantMode?"Здравствуйте! Я помогу с вашим аккаунтом, бронированием, оплатой, документами и цифровым ключом. Расскажите, что произошло.":"Здравствуйте! Помогу разобраться с тарифами, бронированием, документами и оплатой. Не отправляйте пароли и данные карт.");
-    box.classList.remove("hidden");
-    form.q.focus();
-    form.onsubmit = function (e) {
-      e.preventDefault();
-      var q = form.q.value.trim();
-      if (!q) return;
-      form.q.value = "";
-      say("user", q);
-      var t = say("bot", "");
-      t.innerHTML = "<span class='typing'><span></span><span></span><span></span></span>";
-      setTimeout(function () {
-        var ans=MosSupport.reply(q,{plan:planKey(),requiresSubscription:true,signedIn:!!user(),company:isCompany(user()),bookings:bookings()});
-        t.innerHTML=fmtAI(ans)+"<span class='msg-time'>"+pad(new Date().getHours())+":"+pad(new Date().getMinutes())+"</span>";chat.scrollTop=chat.scrollHeight;
-      }, pk === "premium" || pk === "optimal" ? 700 : 1300);
+  }
+
+  function guideAnswer(q) {
+    var tone = document.documentElement.dataset.spaceikStyle;
+    var conversation = SpaceikConversation;
+    var social = conversation.social(q, tone);
+    if (social) return {text:social, matches:[]};
+    var normalized = norm(q).trim();
+    var context = {
+      plan:planKey(), requiresSubscription:true, signedIn:!!user(),
+      company:isCompany(user()), bookings:bookings(), matchedOnly:true
     };
-    box.onclick = function (e) { if (e.target.closest("[data-cc-close]")) box.classList.add("hidden"); var tab=e.target.closest("[data-support-tab]");if(tab&&!assistantMode)supportTab(tab.dataset.supportTab); };
+    var supportIntent = /^(?:как|где).{0,35}(?:оформ|оплат|отмен|продл|заброни|войти|скач|получ|откры)|договор|документ|тариф|подписк|сервисн.*комисси|цифров.{0,8}ключ|(?:мои|активные|моя|мою|свою|статус)\s+брон|списал[ио]|парол|возврат|платеж|платёж|оплатить картой|способ.?.{0,7}оплат|по счету|по счёту|поддержк|связаться|контакты|(?:номер|телефон) компании/.test(normalized);
+    var support = supportIntent ? MosSupport.reply(q, context) : null;
+    if (support) return {text:conversation.adapt(support, tone, 'support'), matches:[]};
+    var result = assistantAnswer(q);
+    if (!result.general) {
+      var hasMatches = result.matches?.length || result.items?.length;
+      return {
+        text:conversation.adapt(result.text, tone, hasMatches ? 'matches' : 'guidance'),
+        matches:result.matches || [], items:result.items || []
+      };
+    }
+    support = MosSupport.reply(q, context);
+    return {text:support ? conversation.adapt(support, tone, 'support') : conversation.fallback(tone), matches:[]};
+  }
+
+  function openConcierge(trigger, initialQuery) {
+    if (conciergeTrigger) conciergeTrigger.setAttribute("aria-expanded", "false");
+    conciergeTrigger = trigger || null;
+    if (conciergeTrigger?.hasAttribute("aria-expanded")) conciergeTrigger.setAttribute("aria-expanded", "true");
+    var box = $("#concierge"), chat = $("#cc-chat"), form = $("#cc-form");
+    if (box.classList.contains("hidden")) setConciergeAvatar(box);
+    box.classList.remove("hidden");
+    var avatar = box.querySelector(".bot-ava");
+    function animateReply(text) {
+      if (!box.classList.contains("hidden")) {
+        window.SpaceikMascot?.chat(avatar, SpaceikConversation.mood(text), text);
+      }
+    }
+    function setMessageText(message, text) {
+      message.innerHTML = fmtAI(text);
+      var time = document.createElement("span");
+      var now = new Date();
+      time.className = "msg-time";
+      time.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+      message.appendChild(time);
+    }
+    function say(role, text) {
+      var message = document.createElement("div");
+      message.className = "msg " + role;
+      setMessageText(message, text);
+      chat.appendChild(message);
+      if (role === "bot" && text) animateReply(text);
+      chat.scrollTop = chat.scrollHeight;
+      return message;
+    }
+    function showTyping(message) {
+      var dots = document.createElement("span");
+      dots.className = "typing spaceik-typing";
+      dots.setAttribute("role", "status");
+      dots.setAttribute("aria-label", "Spaceik печатает");
+      for (var i = 0; i < 3; i++) {
+        var dot = document.createElement("span");
+        dot.setAttribute("aria-hidden", "true");
+        dots.appendChild(dot);
+      }
+      message.classList.add("is-typing");
+      message.replaceChildren(dots);
+      window.SpaceikMascot?.chat(avatar, "thinking");
+      chat.scrollTop = chat.scrollHeight;
+    }
+    function finishTyping(message, text) {
+      message.classList.remove("is-typing");
+      setMessageText(message, text);
+      animateReply(text);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    function typingPause() {
+      return new Promise(function (resolve) { setTimeout(resolve, 940); });
+    }
+    if (!chat.children.length) {
+      say("bot", SpaceikConversation.greeting(document.documentElement.dataset.spaceikStyle));
+    } else {
+      window.SpaceikMascot?.chat(avatar, "neutral");
+    }
+    async function ask(question) {
+      var q = question.trim();
+      if (!q) return;
+      say("user", q);
+      var message = say("bot", "");
+      var answer = guideAnswer(q);
+      showTyping(message);
+      await typingPause();
+      finishTyping(message, answer.text);
+      var links = answer.items || [];
+      if (answer.matches.length || links.length) {
+        var cards = document.createElement("div");
+        cards.className = "ms-spaceik-matches";
+        if (answer.matches.length) cards.append(...answer.matches.map(showSmartMatch));
+        else links.forEach(function (item) {
+          var link = document.createElement("a");
+          link.href = "#/item?id=" + encodeURIComponent(item.id);
+          link.textContent = item.title;
+          cards.appendChild(link);
+        });
+        message.insertBefore(cards, message.querySelector(".msg-time"));
+      }
+      chat.scrollTop = chat.scrollHeight;
+    }
+    form.onsubmit = function (event) {
+      event.preventDefault();
+      ask(form.q.value);
+      form.q.value = "";
+    };
+    box.onclick = function (event) {
+      if (event.target.closest("[data-cc-close]")) closeConcierge(true);
+    };
+    if (initialQuery) ask(initialQuery);
+    box.querySelector("[data-cc-close]").focus({preventScroll:true});
   }
 
   // ---------- поиск ----------
@@ -8439,106 +8643,45 @@ function msIdSuccess(isNew){
     if(/свобод|занят|доступн|когда освобод|характерист|сколько стоит|оборудован|где наход/.test(norm(q))&&!/подбер|найди|ищу/.test(norm(q)))return msSmartAssistant.answer(q);
     return msFinder.answer(q);
   }
-  function initSmartSearch(){
-    var form=$("#ms-smart-form");if(!form)return;
-    var output=$("#ms-smart-results"), finder=MosSmartSearch.create(LISTINGS,money);
-    function run(q){var a=finder.answer(q);output.replaceChildren();var p=document.createElement('p');p.textContent=a.text;output.appendChild(p);(a.matches||[]).forEach(function(m){var l=m.listing,d=document.createElement('article');d.className='ms-smart-card';var photo=MS_LIST_PHOTOS[l.pic||TYPE_PICS[l.type]];if(photo){var im=document.createElement('img');im.srcset=MosPhotos.srcset(photo);im.sizes='112px';im.src=photo;im.alt='';im.loading='lazy';im.decoding='async';d.appendChild(im);}var info=document.createElement('div'),link=document.createElement('a');link.href='#/item?id='+encodeURIComponent(l.id);link.textContent=l.title;info.appendChild(link);var price=document.createElement('strong');price.textContent=m.priceText;info.appendChild(price);var details=document.createElement('small');details.textContent='Подходит: '+m.reasons.join(' · ')+' · м. '+l.metro;info.appendChild(details);d.appendChild(info);output.appendChild(d);});}
-    form.addEventListener('submit',function(e){e.preventDefault();run(form.q.value);output.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
+  function showSmartMatch(match) {
+    var listing = match.listing, card = document.createElement("article");
+    card.className = "ms-smart-card";
+    var photo = MS_LIST_PHOTOS[listing.pic || TYPE_PICS[listing.type]];
+    if (photo) {
+      var image = document.createElement("img");
+      image.srcset = MosPhotos.srcset(photo);
+      image.sizes = "112px";
+      image.src = photo;
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      card.appendChild(image);
+    }
+    var info = document.createElement("div");
+    var link = document.createElement("a");
+    link.href = "#/item?id=" + encodeURIComponent(listing.id);
+    link.textContent = listing.title;
+    var price = document.createElement("strong");
+    price.textContent = match.priceText;
+    var detail = document.createElement("small");
+    detail.textContent = match.reasons.join(" · ") + " · м. " + listing.metro;
+    info.append(link, price, detail);
+    card.appendChild(info);
+    return card;
   }
 
-  // ---------- ответы на любые вопросы (бесплатный сервис нейросети) ----------
-  var aiHistory = [];
-  function aiSystem() {
-    var d = new Date();
-    return "Ты — дружелюбный Умный подбор сервиса аренды коммерческих помещений «МосМесто» в Москве. Отвечай по-русски, понятно и по делу, обычно в 2–6 предложениях; можно списки. " +
-      "Ты можешь отвечать на любые вопросы (учёба, расчёты, советы, знания, творчество), не только про аренду. Не выдумывай факты: если не уверен — так и скажи. " +
-      "Факты о сервисе: типы помещений — офисы, склады, магазины, кафе, переговорные, коворкинги, студии подкастов, производство. Скидка 20% при помесячной аренде от 6 месяцев. " +
-      "Тарифы: Базовый 499 ₽/мес (5%, 2 брони), Оптимальный 899 ₽/мес (2%, 4 брони), Премиум 1 499 ₽/мес (1%, безлимит, договоры для юрлиц). " +
-      "Оплата — банковской картой или по счёту для организаций (в учебном проекте оплата демонстрационная). Телефон 8 999 809-45-67. Сегодня " + d.toLocaleDateString("ru-RU") + ", время " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + ". " +
-      "Телефон МосМесто только 8 999 809-45-67, email mosmesto@mail.ru, г. Москва. Не придумывай адреса, номера, занятость или характеристики. Общая база занятости отсутствует; локальные даты проверяются отдельным механизмом. При отсутствии данных предложи уточнить доступность. Каталог: " + LISTINGS.map(msSmartAssistant.detail).join(" | ");
+  function initSmartSearch() {
+    var form = $("#ms-smart-form");
+    if (!form) return;
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (form.q.value.trim()) openConcierge(form.querySelector("button"), form.q.value);
+    });
   }
-  function askLLM(q) {
-    aiHistory.push({ role: "user", content: q });
-    var msgs = [{ role: "system", content: aiSystem() }].concat(aiHistory.slice(-10));
-    var ctl = typeof AbortController === "function" ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
-    return fetch("https://text.pollinations.ai/openai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "openai", messages: msgs }), signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-      .then(function (j) {
-        clearTimeout(to);
-        var t = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-        if (!t) throw new Error("empty");
-        aiHistory.push({ role: "assistant", content: t }); return t;
-      }, function (e) { clearTimeout(to); aiHistory.pop(); throw e; });
-  }
+
   function fmtAI(t) {
     return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#{1,3}\s*(.+)$/gm, "<b>$1</b>").replace(/\n/g, "<br>");
   }
-  function offlineAnswer(q, a) {
-    var t = norm(q).trim(), d = new Date();
-    if (/^(привет|здравствуй|добрый|хай|hello|hi)/.test(t)) return "Здравствуйте! Чем могу помочь? Могу подобрать помещение или ответить на другой вопрос.";
-    if (/спасибо|благодар/.test(t)) return "Пожалуйста! Обращайтесь ещё.";
-    if (/который час|сколько времени|время сейчас/.test(t)) return "Сейчас " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + ".";
-    if (/какое сегодня число|какой сегодня день|какая сегодня дата|сегодняшн\w+ дат/.test(t)) return "Сегодня " + d.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".";
-    var m = t.replace(/,/g, ".").match(/^[\sа-я]*?(-?[\d.]+(?:\s*[-+*\/x×÷:]\s*-?[\d.]+)+)\s*[=?]?\s*$/);
-    if (m) {
-      try {
-        var ex = m[1].replace(/[x×]/g, "*").replace(/[÷:]/g, "/");
-        if (/^[\d.\s+\-*\/]+$/.test(ex)) { var v = Function('"use strict";return (' + ex + ")")(); if (isFinite(v)) return m[1] + " = " + (Math.round(v * 1e6) / 1e6).toString().replace(".", ","); }
-      } catch (e) {}
-    }
-    if (/тариф|подписк/.test(t)) return "Тарифы: Базовый 499 ₽/мес (5%), Оптимальный 899 ₽/мес (2%), Премиум 1 499 ₽/мес (безлимит и договоры для юрлиц). Подробнее — в разделе «Подписки».";
-    if (/скидк/.test(t)) return "Скидка 20% действует на помещения с помесячной арендой при бронировании от 6 месяцев.";
-    if (/оплат|карт|счёт|счет/.test(t)) return "Оплатить можно банковской картой или по счёту для организации. Карту можно сохранить в личном кабинете, чтобы не вводить каждый раз.";
-    if (/контакт|телефон|позвонить|связаться/.test(t)) return "Телефон: 8 999 809-45-67, почта: mosmesto@mail.ru. Поддержка доступна через плавающее меню связи.";
-    return "Сейчас не получается связаться с сервисом нейросети — похоже, нет подключения к интернету или сервис временно недоступен. Попробуйте отправить вопрос ещё раз чуть позже. А помещения я по-прежнему подберу: напишите тип, площадь, бюджет и метро.";
-  }
-
-  function initAssistant() {
-    var form = $("#chat-form");
-    if (!form) return;
-    var chat = $("#chat");
-    function time() { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
-    $$(".msg-time", chat).forEach(function (t) { t.textContent = time(); });
-    function add(cls, html) {
-      var d = document.createElement("div");
-      d.className = "msg " + cls;
-      d.innerHTML = html + "<span class='msg-time'>" + time() + "</span>";
-      chat.appendChild(d);
-      chat.scrollTop = chat.scrollHeight;
-      return d;
-    }
-    function miniCard(l) {
-      return "<div class='mini-card'><div class='mini-pic " + (l.pic || TYPE_PICS[l.type]) + "'></div><div><b>" + esc(l.title) + "</b>" +
-        "<div class='mini-meta'>" + money(l.price) + " / " + l.unit + " · м. " + esc(l.metro) + " · " + l.area + " м²</div>" +
-        "<div class='mini-actions'><button type='button' class='mini-btn' data-show='" + l.id + "'>Показать на карте</button><a class='mini-btn ghost' href='booking.html?item=" + l.id + "'>Забронировать</a></div></div></div>";
-    }
-    function ask(q) {
-      q = q.trim();
-      if (!q) return;
-      add("user", esc(q));
-      // нейросеть «печатает»: бегущие точки, потом плавно появляется ответ
-      var wait = add("bot", "<span class='typing' aria-label='Печатает'><span></span><span></span><span></span></span>");
-      var a = assistantAnswer(q);
-
-      function show(html, items, delay) {
-        setTimeout(function () {
-          wait.innerHTML = "<div class='fade-in'>" + html + "</div>" + (items || []).map(miniCard).join("") + "<span class='msg-time'>" + time() + "</span>";
-          chat.scrollTop = chat.scrollHeight;
-          if (items && items[0] && window.MS_showOnMap) window.MS_showOnMap(items[0].id);
-        }, delay);
-      }
-      if (!a.general) { var explanation=(a.matches||[]).map(function(m){return esc(m.listing.title)+': '+esc(m.priceText)+' — '+esc(m.reasons.join(', '));}).join('<br>');show(fmtAI(a.text)+(explanation?'<br>'+explanation:''), a.items, 350 + Math.min(a.items.length, 3) * 120); return; }
-      if (/^(привет|здравствуй|добрый|спасибо|благодар)|который час|сколько времени|какое сегодня число|тариф|подписк|скидк|оплат|контакт|телефон|позвонить|связаться/.test(norm(q)) || /^\s*(?:(?:сколько будет|посчитай)\s+)?-?\d+(?:[.,]\d+)?(?:\s*[-+*\/x×÷:]\s*-?\d+(?:[.,]\d+)?)+\s*[=?]?\s*$/.test(norm(q))) { show(fmtAI(offlineAnswer(q,a)), [], 250); return; }
-      show(esc(a.text || "Уточните, какое помещение вам нужно. Например: для переговоров на 6 человек на 2 часа."), [], 200);
-    }
-    form.addEventListener("submit", function (e) { e.preventDefault(); ask(form.q.value); form.q.value = ""; });
-    chat.addEventListener("click", function (e) {
-      var r = e.target.closest("[data-show]");
-      if (r && window.MS_showOnMap) { window.MS_showOnMap(r.dataset.show); if (innerWidth < 900) $("#map-box").scrollIntoView({ behavior: "smooth" }); }
-    });
-    $$(".assistant .chip").forEach(function (c) { c.addEventListener("click", function () { ask(c.textContent); }); });
-  }
-
   // ---------- слайдер ----------
   function initSliders() {
     $$(".slider").forEach(function (sl) {
@@ -8581,7 +8724,6 @@ function msIdSuccess(isNew){
     initItem();
     initArticles();
     initMap();
-    initAssistant();
     initSliders();
     initAccordions();
   }
@@ -8600,6 +8742,7 @@ function msIdSuccess(isNew){
   document.addEventListener('load',photoEvent,true);document.addEventListener('error',photoEvent,true);
   // показать страницу из шаблона (однофайловая версия)
   function render() {
+    closeConcierge(false);
     route = parseHash();
     var tpl = $("template[data-page='" + route.page + "']") || $("template[data-page='index']");
     if (tpl.dataset.page !== route.page) route = { page: "index", anchor: route.anchor, query: route.query };
@@ -8628,8 +8771,14 @@ function msIdSuccess(isNew){
 
   document.addEventListener("DOMContentLoaded", function () {
     setInterval(function(){var a=$("#account");if(a&&user()&&!a.classList.contains("hidden")&&a.dataset.activeBookings!==String(activeBookings().length))initAccount();},15000);
-    document.addEventListener("click",function(e){var b=e.target.closest("[data-ms-support]");if(b){e.preventDefault();openConcierge(planKey());}var op=e.target.closest("[data-account-open]");if(op){var d=document.getElementById(op.dataset.accountOpen);if(d){if(d.id==="ms-doc-dialog"){$("#docs").classList.add("open");$("#docs-btn").setAttribute("aria-expanded","true");}d.showModal();}}var cl=e.target.closest("[data-account-close]");if(cl)cl.closest("dialog").close();});
-    document.addEventListener("keydown",function(e){if(e.key==="Escape"){var c=$("#concierge");if(c)c.classList.add("hidden");}});
+    document.addEventListener("click",function(e){var b=e.target.closest("[data-ms-support]");if(b){e.preventDefault();openConcierge(b);}var op=e.target.closest("[data-account-open]");if(op){var d=document.getElementById(op.dataset.accountOpen);if(d){if(d.id==="ms-doc-dialog"){$("#docs").classList.add("open");$("#docs-btn").setAttribute("aria-expanded","true");}d.showModal();}}var cl=e.target.closest("[data-account-close]");if(cl)cl.closest("dialog").close();});
+    document.addEventListener("click", function (e) {
+      var spaceik = e.target.closest(".ms-spaceik-trigger");
+      if (spaceik) openConcierge(spaceik);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) closeConcierge(true);
+    });
     initBurger();
     initTheme();
     initAuth();
@@ -8751,17 +8900,73 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
   <section class="ms-pref-section"><h3>Стиль фона</h3><p class="small muted">Единое мягкое свечение или спокойный однотонный фон.</p><div class="ms-pref-options"><button class="ms-pref-choice" data-pref="ambient:aurora">Аврора</button><button class="ms-pref-choice" data-pref="ambient:soft">Мягкий</button><button class="ms-pref-choice" data-pref="ambient:plain">Однотонный</button></div></section>
 <section class="ms-pref-section"><h3>Анимации</h3><div class="ms-pref-options"><button class="ms-pref-choice" data-pref="motion:on">Плавные</button><button class="ms-pref-choice" data-pref="motion:off">Без анимаций</button></div></section>
 <section class="ms-pref-section"><h3>Карточки</h3><div class="ms-pref-options"><button class="ms-pref-choice" data-pref="density:roomy">Просторные</button><button class="ms-pref-choice" data-pref="density:compact">Компактные</button></div></section><div class="ms-pref-footer"><button type="button" class="btn outline" id="ms-pref-reset">Сбросить</button><button type="button" class="btn black" data-ms-close>Готово</button></div>
+
 </dialog>
 <script>
 (function(){
   var root=document.documentElement, dialog=document.getElementById('ms-preferences'), key='ms_appearance_v1';
-  var defaults={glow:'original',pattern:'none',font:'100',ambient:'aurora',motion:'on',density:'roomy'}, colors={blue:['#3975dc','57,117,220','#78a7ff','120,167,255'],violet:['#8051bf','128,81,191','#b18afb','177,138,251'],teal:['#238f86','35,143,134','#58c6b7','88,198,183'],amber:['#a5762e','165,118,46','#e3b769','227,183,105'],rose:['#b14f75','177,79,117','#e38cad','227,140,173']};
-  var state=Object.assign({},defaults);try{var saved=JSON.parse(localStorage.getItem(key)||'{}');Object.keys(defaults).forEach(function(k){if(saved&&dialog.querySelector('[data-pref="'+k+':'+String(saved[k]).replace(/[^a-z0-9]/gi,'')+'"]'))state[k]=saved[k]})}catch(e){}
-  function apply(){root.dataset.msGlow=state.glow;root.dataset.msPattern=state.pattern;root.dataset.msAmbient=state.ambient;root.dataset.msMotion=state.motion;root.dataset.msDensity=state.density;root.style.setProperty('--ms-font-scale',Number(state.font)/100);var c=colors[state.glow];if(c){var n=root.dataset.theme==='dark'?2:0;root.style.setProperty('--acc',c[n]);root.style.setProperty('--acc-rgb',c[n+1]);root.style.setProperty('--neon',c[n])}else{['--acc','--acc-rgb','--neon'].forEach(function(p){root.style.removeProperty(p)})}dialog.querySelectorAll('[data-pref]').forEach(function(b){var p=b.dataset.pref.split(':');b.setAttribute('aria-pressed',String(state[p[0]]===p[1]))});try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
+  var spaceik=document.getElementById('spaceik-preferences');
+  var spaceikGear=document.querySelector('[data-spaceik-settings]');
+  var reactions=spaceik.querySelector('[data-spaceik-reactions]');
+  var prefButtons=[...dialog.querySelectorAll('[data-pref]'),...spaceik.querySelectorAll('[data-pref]')];
+  var defaults={glow:'original',pattern:'none',font:'100',ambient:'aurora',motion:'on',density:'roomy',spaceikStyle:'friendly',spaceikEyes:'auto',spaceikSkin:'classic',spaceikReactions:'on'}, colors={blue:['#3975dc','57,117,220','#78a7ff','120,167,255'],violet:['#8051bf','128,81,191','#b18afb','177,138,251'],teal:['#238f86','35,143,134','#58c6b7','88,198,183'],amber:['#a5762e','165,118,46','#e3b769','227,183,105'],rose:['#b14f75','177,79,117','#e38cad','227,140,173']};
+  var state=Object.assign({},defaults);
+  try {
+    var saved=JSON.parse(localStorage.getItem(key)||'{}');
+    prefButtons.forEach(function(button){
+      var parts=button.dataset.pref.split(':');
+      if(saved[parts[0]]===parts[1])state[parts[0]]=parts[1];
+    });
+    if(!saved.spaceikEyes&&['mint','violet'].includes(saved.spaceikColor))state.spaceikEyes=saved.spaceikColor;
+    if(saved.spaceikReactions==='off')state.spaceikReactions='off';
+  }catch(e){}
+  function apply(){root.dataset.msGlow=state.glow;root.dataset.msPattern=state.pattern;root.dataset.msAmbient=state.ambient;root.dataset.msMotion=state.motion;root.dataset.msDensity=state.density;root.dataset.spaceikStyle=state.spaceikStyle;root.dataset.spaceikEyes=state.spaceikEyes;root.dataset.spaceikSkin=state.spaceikSkin;root.dataset.spaceikReactions=state.spaceikReactions;reactions.checked=state.spaceikReactions!=='off';root.style.setProperty('--ms-font-scale',Number(state.font)/100);var c=colors[state.glow];if(c){var n=root.dataset.theme==='dark'?2:0;root.style.setProperty('--acc',c[n]);root.style.setProperty('--acc-rgb',c[n+1]);root.style.setProperty('--neon',c[n])}else{['--acc','--acc-rgb','--neon'].forEach(function(p){root.style.removeProperty(p)})}prefButtons.forEach(function(b){var p=b.dataset.pref.split(':');b.setAttribute('aria-pressed',String(state[p[0]]===p[1]))});try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
   var gear=document.createElement('button');gear.type='button';gear.className='ms-settings-icon';gear.setAttribute('data-ms-settings','');gear.setAttribute('aria-label','Настройки внешнего вида');gear.title='Настройки';gear.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.2 2.2m9.8 9.8 2.2 2.2m0-14.2-2.2 2.2m-9.8 9.8-2.2 2.2"/><circle cx="12" cy="12" r="8"/></svg>';var theme=document.querySelector('.theme-toggle');if(theme)theme.insertAdjacentElement('afterend',gear);
   var row=document.createElement('button');row.type='button';row.className='ms-themerow';row.setAttribute('data-ms-settings','');row.innerHTML=gear.innerHTML+' Настройки внешнего вида';var tr=document.getElementById('ms-themerow');if(tr)tr.insertAdjacentElement('afterend',row);
-  document.addEventListener('click',function(e){var b=e.target.closest('[data-ms-settings]');if(b){var dim=document.getElementById('ms-dim');if(dim&&dim.classList.contains('on'))dim.click();if(!dialog.open)dialog.showModal();return}var j=e.target.closest('[data-ms-jump]');if(j){var target=document.getElementById(j.dataset.msJump);if(target){if(j.dataset.msJump==='docs'&&!target.classList.contains('open'))document.getElementById('docs-btn').click();(target.closest('.glass-card')||target).scrollIntoView({behavior:'smooth',block:'start'})}}});
-  dialog.addEventListener('click',function(e){var b=e.target.closest('[data-pref]');if(b){var p=b.dataset.pref.split(':');state[p[0]]=p[1];apply()}else if(e.target.closest('[data-ms-close]')||e.target===dialog)dialog.close();else if(e.target.closest('#ms-pref-reset')){state=Object.assign({},defaults);apply()}});
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-ms-settings]');if(b){var dim=document.getElementById('ms-dim');if(dim&&dim.classList.contains('on'))dim.click();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;return}var j=e.target.closest('[data-ms-jump]');if(j){var target=document.getElementById(j.dataset.msJump);if(target){if(j.dataset.msJump==='docs'&&!target.classList.contains('open'))document.getElementById('docs-btn').click();(target.closest('.glass-card')||target).scrollIntoView({behavior:'smooth',block:'start'})}}});
+  function updateExample() {
+    var example = window.SpaceikConversation?.example(state.spaceikStyle);
+    if (example) spaceik.querySelector('[data-spaceik-style-example]').textContent=example;
+  }
+  function choose(button) {
+    var parts=button.dataset.pref.split(':');
+    state[parts[0]]=parts[1];
+    apply();
+  }
+  function reset(spaceikOnly) {
+    Object.keys(defaults).forEach(function(key){
+      if(key.startsWith('spaceik')===spaceikOnly)state[key]=defaults[key];
+    });
+    apply();
+    updateExample();
+  }
+  dialog.addEventListener('click',function(e){
+    var button=e.target.closest('[data-pref]');
+    if(button)choose(button);
+    else if(e.target.closest('[data-ms-close]')||e.target===dialog)dialog.close();
+    else if(e.target.closest('#ms-pref-reset'))reset(false);
+  });
+  spaceikGear.addEventListener('click',function(){
+    if(!spaceik.open)spaceik.showModal();
+    spaceik.scrollTop=0;
+    updateExample();
+    document.dispatchEvent(new Event('spaceik:preview'));
+  });
+  spaceik.addEventListener('click',function(e){
+    var button=e.target.closest('[data-pref]');
+    if(button){
+      choose(button);
+      updateExample();
+    }else if(e.target.closest('[data-spaceik-settings-close]')||e.target===spaceik)spaceik.close();
+    else if(e.target.closest('[data-spaceik-settings-reset]'))reset(true);
+  });
+  reactions.addEventListener('change',function(){
+    state.spaceikReactions=reactions.checked?'on':'off';
+    apply();
+  });
+  spaceik.addEventListener('close',function(){
+    if(spaceikGear.getClientRects().length)spaceikGear.focus({preventScroll:true});
+  });
   new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-theme']});apply();
 })();
 </script>
@@ -9207,5 +9412,58 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
   window.addEventListener("load",function(){if("requestIdleCallback" in window)requestIdleCallback(warm,{timeout:3500});else setTimeout(warm,1800);},{once:true});
 })();
 </script><script src="site-choice-v2.js"></script>
+<template id="spaceik-account-tour">
+  <article class="spaceik-account-tour" aria-label="Обучение с Spaceik">
+    <img src="spaceik-mos-still.webp?v=smooth-helmet" width="72" height="72" alt="">
+    <div>
+      <h2 data-spaceik-account-title>Обучение с Spaceik</h2>
+      <p data-spaceik-account-tip>Короткий обзор поиска, бронирования и личного кабинета.</p>
+    </div>
+    <button type="button" class="btn outline" data-spaceik-tour>Смотреть обучение</button>
+  </article>
+</template>
+<dialog id="spaceik-tour-player" aria-labelledby="spaceik-guide-title">
+  <header class="spaceik-player-head">
+    <h2 id="spaceik-guide-title">Обзор «МосМесто»</h2>
+    <button class="ms-settings-icon" type="button" data-spaceik-player-close aria-label="Закрыть обучение" autofocus>×</button>
+  </header>
+  <div class="spaceik-tour-layout">
+    <div class="spaceik-tour-guide">
+      <div class="spaceik-tour-bubble">
+        <div class="spaceik-tour-copy" aria-live="polite" aria-atomic="true">
+          <h3 id="spaceik-tour-step">Главная</h3>
+          <p id="spaceik-tour-tip">Опиши, что ищешь, и нажми «Подобрать». Я помогу начать поиск.</p>
+        </div>
+      </div>
+      <div class="spaceik-mini spaceik-tour-model" data-spaceik-mini aria-hidden="true">
+        <img src="spaceik-mos-still.webp?v=smooth-helmet" alt="" width="148" height="148">
+        <canvas class="spaceik-live-face" width="260" height="260"></canvas>
+      </div>
+    </div>
+    <div class="spaceik-tour-screen">
+      <video playsinline muted preload="none" width="1280" height="880"
+        poster="spaceik-full-site-tour-poster.webp" data-src="spaceik-full-site-tour.mp4"
+        aria-label="Беззвучный показ разделов сайта"></video>
+      <div class="spaceik-tour-playback">
+        <progress value="0" max="1" aria-label="Ход обучения"></progress>
+        <button type="button" class="btn outline" data-spaceik-tour-play>Пуск</button>
+      </div>
+      <p class="spaceik-tour-error" role="status" hidden>Не удалось загрузить видео. Попробуй запустить ещё раз.</p>
+    </div>
+  </div>
+</dialog>
+<link rel="stylesheet" href="spaceik-mos.css?v=full-site-tour">
+<link rel="stylesheet" href="spaceik-tour-layout.css">
+<link rel="stylesheet" href="spaceik-account.css">
+<link rel="stylesheet" href="mosmesto-panorama.css?v=guide">
+<script>
+document.addEventListener("click",e=>{if(!e.target.closest(".more-nav summary"))document.querySelector(".more-nav").open=false});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".more-nav").open=false});
+</script>
+<script src="spaceik-conversation.js"></script>
+<script src="spaceik-wardrobe.js?v=lesson"></script>
+<script src="spaceik-face-renderer.js"></script>
+<script src="spaceik-mascot-gaze.js"></script>
+<script src="spaceik-account-tour.js"></script>
 </body>
 </html>
