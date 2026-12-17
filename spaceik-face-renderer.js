@@ -18,7 +18,7 @@
     curious: {width:.88, height:.82, brow:'raised', mouth:'curious'},
     thinking: {width:.9, height:.7, brow:'furrow', mouth:'line'},
     caring: {width:1, height:.76, brow:'soft', mouth:'gentle'},
-    sad: {width:.9, height:.6, brow:'sad', mouth:'frown'}
+    sad: {width:1, height:1, mouth:'frown'}
   };
 
   function project(x, y, z, angle) {
@@ -107,7 +107,7 @@
       }
       if (pose.brow) {
         const rise = pose.brow === 'high' ? -23 : pose.brow === 'raised' && sign>0 ? -23 : -17;
-        const slant = pose.brow === 'furrow' ? sign*4 : pose.brow === 'sad' ? -sign*4 : 0;
+        const slant = pose.brow === 'furrow' ? sign*4 : 0;
         ctx.globalAlpha *= .76;
         ctx.shadowBlur = 4;
         roundedStroke(ctx, c => {
