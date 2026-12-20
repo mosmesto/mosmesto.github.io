@@ -8,7 +8,9 @@
     blue:['#dbf4ff','#c9efff','#52baff'],
     mint:['#d6ffed','#baf8de','#4eeab2'],
     violet:['#f0e2ff','#decaff','#ae78ff'],
-    amber:['#fff0c8','#ffe6ab','#ffb74d']
+    amber:['#fff0c8','#ffe6ab','#ffb74d'],
+    rose:['#ffe0e4','#ffc0ca','#fa8298'],
+    steel:['#f0f3f5','#dce6ee','#9db5c8']
   };
   const expressions = {
     neutral: {width:1, height:1, mouth:'gentle'},

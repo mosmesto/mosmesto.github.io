@@ -8,10 +8,19 @@
   const data = document.documentElement.dataset;
 
   function settings() {
+    const looks = {
+      river: {skin:'classic', dark:'blue', light:'blue'},
+      park: {skin:'weekend', dark:'mint', light:'mint'},
+      brick: {skin:'weekend', dark:'rose', light:'rose'},
+      paper: {skin:'office', dark:'amber', light:'amber'},
+      graphite: {skin:'office', dark:'steel', light:'steel'}
+    };
+    const look = looks[data.msPageColor];
+    const appearance = data.theme === 'dark' ? 'dark' : 'light';
     return {
-      skin: data.spaceikSkin || 'classic',
+      skin: data.spaceikSkin && data.spaceikSkin !== 'classic' ? data.spaceikSkin : look?.skin || 'classic',
       color: data.spaceikEyes && data.spaceikEyes !== 'auto' ? data.spaceikEyes
-        : data.theme === 'dark' ? 'violet' : 'blue'
+        : look?.[appearance] || (appearance === 'dark' ? 'violet' : 'blue')
     };
   }
 

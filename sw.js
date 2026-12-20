@@ -1,13 +1,15 @@
 /* Обновление только по кнопке: новая версия скачивается в фоне и ждёт, пока пользователь нажмёт «Обновить».
    При каждом выпуске меняйте номер в V (иначе браузер не увидит, что sw.js изменился). */
-var V="mosmesto-v37",SHELL=["app.html","smart-search-v27.js","support-engine-v31.js","map-markers.js","map-markers.css","hero-desktop.webp","hero-mobile.webp","manifest.webmanifest","manifest-graphite.webmanifest","manifest-violet.webmanifest","manifest-teal.webmanifest","manifest-red.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","favicon-64.png","icon-round-256.png"];
+var V="mosmesto-v45",SHELL=["app.html","smart-search-v27.js","support-engine-v31.js","map-markers.js","map-markers.css","hero-desktop.webp","hero-mobile.webp","manifest.webmanifest","manifest-graphite.webmanifest","manifest-violet.webmanifest","manifest-teal.webmanifest","manifest-red.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","favicon-64.png","icon-round-256.png"];
 ["blue","graphite","violet","teal","red"].forEach(function(i){SHELL.push(""+i+"-192.png",""+i+"-512.png")});
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(new Request(u,{cache:"reload"})).catch(function(){})}))}))});
 self.addEventListener("message",function(e){if(e.data&&e.data.type==="SKIP_WAITING")self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V&&x.indexOf("mosmesto-")===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){var r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.origin!==location.origin||/\/(MosMesto\.apk|android-version\.json)$/.test(u.pathname))return;
- // Проверяем свежие файлы меню при загрузке страницы и используем кэш без сети.
- if(/\/site-choice(?:-v\d+)?\.(?:css|js)$/.test(u.pathname)){
+ // Запросы к частям видео должны доходить до сервера без подмены из кэша.
+ if(r.headers.has("range")||r.destination==="video"||/\.mp4$/.test(u.pathname))return;
+ // Проверяем свежие стили и файлы меню при загрузке, сохраняем копию для офлайна.
+ if(/\/(?:site-choice(?:-v\d+)?\.(?:css|js)|mosmesto-(?:site-design|workspaces|appearance)\.css|android-apk-review\.html)$/.test(u.pathname)){
   e.respondWith(fetch(r,{cache:"no-cache"}).then(function(response){
    if(response.ok){var copy=response.clone();e.waitUntil(caches.open(V).then(function(cache){return cache.put(r,copy)}).catch(function(){}))}
    return response

@@ -1,0 +1,139 @@
+.ms-service-intro {
+  box-sizing: border-box;
+  padding-block: clamp(24px, 4vw, 48px);
+  color: var(--fg);
+}
+.ms-service-intro h1 {
+  margin: 0;
+  max-width: 22ch;
+  font-size: calc(clamp(29px, 4vw, 51px) * var(--ms-font-scale, 1));
+  line-height: 1.08;
+  letter-spacing: -.038em;
+  overflow-wrap: anywhere;
+}
+.ms-service-intro p {
+  margin: 12px 0 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: calc(1rem * var(--ms-font-scale, 1));
+  line-height: 1.55;
+}
+@layer mosmesto-design {
+  main .ms-service-secondary {
+    background: var(--ms-design-card) !important;
+    border: 1px solid var(--ms-design-edge) !important;
+    color: var(--fg) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  main .ms-service-secondary:hover { background: var(--ms-tint) !important; }
+}
+main .ms-service-secondary,
+.ms-service-app .ap-cta .btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 9px 16px;
+  line-height: 1.3;
+  font-size: calc(.9rem * var(--ms-font-scale, 1));
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+}
+main .ms-service-secondary:focus-visible { outline: 2px solid var(--ms-ink-accent); outline-offset: 3px; }
+
+.ms-service-business {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 26px;
+}
+.ms-service-business > div { min-width: 0; }
+.ms-service-business + .wrap .ms-b2b-section {
+  margin-top: 0;
+  padding-top: clamp(14px, 2.2vw, 24px);
+  border-top: 1px solid var(--ms-design-edge);
+}
+.ms-service-business + .wrap .ms-b2b-heading { margin-bottom: 12px; }
+.ms-service-business + .wrap .ms-b2b-heading h2 {
+  font-size: calc(clamp(20px, 2.5vw, 30px) * var(--ms-font-scale, 1));
+}
+
+.ms-service-app > .wrap {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, .75fr);
+  gap: clamp(20px, 4vw, 56px);
+  padding-block: clamp(18px, 3.2vw, 42px);
+}
+.ms-service-app .ms-service-intro { padding-block: 0; }
+.ms-service-app .ap-cta {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.ms-service-app .ap-cta .ap-dl:hover { transform: none; }
+.ms-service-app .ap-cta .ap-dl svg { width: 18px; height: 18px; }
+.ms-service-app .ap-cta .ap-pwa[hidden] { display: none; }
+.ms-service-app .ap-chips { margin-top: 16px; }
+.ms-service-app .ap-chips span {
+  color: var(--fg);
+  background: var(--ms-tint);
+  border: 1px solid var(--ms-design-edge);
+  border-radius: 9px;
+}
+.ms-service-app .ap-stage { min-width: 0; min-height: 0; }
+.ms-service-app .ap-phone {
+  --s: .54;
+  border-radius: 34px;
+  box-shadow: 0 18px 48px rgb(15 14 29 / 23%), inset 0 0 0 2px rgb(255 255 255 / 13%);
+}
+.ms-service-app .ap-phone .scr {
+  border-radius: 24px;
+  aspect-ratio: 384 / 800;
+}
+.ms-service-app .ap-phone img { display: block; width: 100%; height: auto; }
+.ms-service-app + .ap-steps > .wrap { padding-top: 20px; border-top: 1px solid var(--ms-design-edge); }
+
+.ms-service-landlords-form { padding-top: 0; }
+.ms-service-landlords-form .ll-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+.ms-service-landlords-form .ll-form,
+.ms-service-landlords-form #ll-mine {
+  padding: clamp(14px, 2.6vw, 27px);
+  border: 1px solid var(--ms-design-edge);
+  border-radius: var(--ms-radius-panel);
+  background: var(--ms-design-card);
+  box-shadow: var(--ms-design-shadow);
+}
+.ms-service-landlords-side { min-width: 0; display: grid; align-content: start; gap: 16px; }
+.ms-landlord-conditions {
+  padding: 4px 0 4px 15px;
+  border-left: 2px solid var(--ms-action);
+}
+.ms-landlord-conditions h2 {
+  margin: 0 0 10px;
+  font-size: calc(1.2rem * var(--ms-font-scale, 1));
+  letter-spacing: -.02em;
+}
+.ms-landlord-conditions dl { margin: 0; }
+.ms-landlord-conditions dl > div + div { margin-top: 10px; }
+.ms-landlord-conditions dt { font-weight: 650; }
+.ms-landlord-conditions dd { margin: 3px 0 0; color: var(--muted); line-height: 1.45; }
+.ms-service-landlords-form .ll-form,
+.ms-service-business + .wrap .ms-b2b-section { scroll-margin-top: 100px; }
+
+body[data-page="partners"] .ms-partners { padding-top: 0; }
+.ms-partners .ms-service-intro h1 { margin: 0; }
+.ms-partners .ms-partner-card { max-width: 750px; gap: clamp(12px, 2.4vw, 22px); }
+.ms-partners .ms-partner-icon { border-radius: var(--ms-radius-control); }
+
+@media (max-width: 760px) {
+  .ms-service-business { align-items: start; }
+  .ms-service-app > .wrap,
+  .ms-service-landlords-form .ll-grid { grid-template-columns: minmax(0, 1fr); }
+  .ms-service-app .ap-phone { --s: .48; }
+  .ms-service-app .ap-stage { justify-content: center; }
+}

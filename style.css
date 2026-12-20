@@ -1,4 +1,5 @@
 /* MoscSpace — общий стиль всех страниц */
+@import url("account-button.css") screen and (min-width: 961px);
 :root {
   --dark: #262626;
   --darker: #1b1b1b;

@@ -132,16 +132,3 @@
 .pic-business-faktura { background: #37323c url("business-photos/business-faktura.webp") center / cover no-repeat; }
 .pic-business-prospekt { background: #37323c url("business-photos/business-prospekt.webp") center / cover no-repeat; }
 .pic-business-studio { background: #37323c url("business-photos/business-studio.webp") center / cover no-repeat; }
-
-.ms-card-pending:not(:focus-within) { opacity: .35; translate: 0 24px; }
-.ms-card-entering { animation: ms-card-arrival .54s cubic-bezier(.22, .61, .36, 1); }
-@keyframes ms-card-arrival {
-  from { opacity: .35; translate: 0 24px; }
-  to { opacity: 1; translate: 0 0; }
-}
-:root[data-ms-motion="off"] .ms-card-pending:not(:focus-within) { opacity: 1; translate: none; }
-:root[data-ms-motion="off"] .ms-card-entering { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .ms-card-pending:not(:focus-within) { opacity: 1; translate: none; }
-  .ms-card-entering { animation: none; }
-}

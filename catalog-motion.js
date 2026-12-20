@@ -10,7 +10,6 @@
   function forget(card) {
     observer.unobserve(card);
     waiting.delete(card);
-    card.classList.remove("ms-card-pending");
   }
 
   function scan(list) {
@@ -37,7 +36,6 @@
     list.querySelectorAll(".listing[data-id]").forEach(card => {
       const id = list.id + ":" + card.dataset.id;
       if (seen.has(id) || waiting.has(card)) return;
-      card.classList.add("ms-card-pending");
       waiting.set(card, id);
       observer.observe(card);
     });

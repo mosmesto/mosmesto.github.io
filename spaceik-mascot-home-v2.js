@@ -361,7 +361,7 @@
     schedule();
   });
   new MutationObserver(schedule).observe(document.documentElement,{
-    attributes: true, attributeFilter:['data-theme', 'data-spaceik-eyes', 'data-spaceik-skin', 'data-ms-motion']
+    attributes: true, attributeFilter:['data-theme', 'data-spaceik-eyes', 'data-spaceik-skin', 'data-ms-motion', 'data-ms-page-color']
   });
   document.addEventListener('visibilitychange', () => {
     resetCursor();
