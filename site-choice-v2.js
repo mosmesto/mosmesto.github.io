@@ -17,9 +17,31 @@
   dialog.setAttribute("aria-labelledby", "ms-choice-title");
   dialog.innerHTML = '<header class="ms-choice-head"><h2 id="ms-choice-title">Выберите вариант</h2>' +
     '<button class="ms-choice-close" type="button" aria-label="Закрыть меню">×</button></header>' +
+    '<div class="ms-choice-search" hidden><input type="search" autocomplete="off"></div>' +
+    '<p class="ms-choice-empty" role="status" hidden></p>' +
     '<div class="ms-choice-list" role="listbox" aria-labelledby="ms-choice-title"></div>';
   const list = dialog.querySelector(".ms-choice-list");
   const title = dialog.querySelector("h2");
+  const search = dialog.querySelector('input[type="search"]');
+  const empty = dialog.querySelector(".ms-choice-empty");
+  const normalize = value => value.toLocaleLowerCase("ru").replace(/ё/g, "е").trim();
+
+  search.addEventListener("input", () => {
+    const query = normalize(search.value);
+    const options = [...list.querySelectorAll(".ms-choice-option")];
+    options.forEach(row => {
+      const index = Number(row.dataset.index);
+      const option = select.options[index];
+      row.hidden = Boolean(query) && (!option.value || !normalize(row.textContent).includes(query));
+      row.tabIndex = -1;
+    });
+    rows = options.filter(row => !row.hidden && !row.disabled);
+    if (rows[0]) rows[0].tabIndex = 0;
+    activeIndex = -1;
+    empty.hidden = rows.length > 0;
+    empty.textContent = rows.length ? "" : "Станции не найдены";
+    list.scrollTop = 0;
+  });
 
   function fieldFrom(event) {
     const field = event.target.closest("select");
@@ -106,6 +128,13 @@
       if (!button.disabled) rows.push(button);
     }
     list.replaceChildren(entries);
+    const searchLabel = field.dataset.optionSearch;
+    search.parentElement.hidden = !searchLabel || rows.length < 8;
+    search.value = "";
+    search.placeholder = searchLabel || "";
+    search.setAttribute("aria-label", searchLabel || "Поиск");
+    empty.hidden = true;
+    empty.textContent = "";
     field.setAttribute("aria-expanded", "true");
     field.setAttribute("aria-controls", list.id || (list.id = "ms-choice-list"));
     position();
@@ -154,9 +183,23 @@
   });
   dialog.addEventListener("keydown", event => {
     if (!rows.length) return;
+    if (event.target === search) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        focusRow(event.key === "ArrowDown" ? 0 : rows.length - 1);
+      } else if (event.key === "Enter" && search.value.trim()) {
+        event.preventDefault();
+        rows[0].click();
+      }
+      return;
+    }
     const direction = {ArrowDown: 1, ArrowUp: -1}[event.key];
     if (direction || event.key === "Home" || event.key === "End") {
       event.preventDefault();
+      if (event.key === "ArrowUp" && activeIndex <= 0 && !search.parentElement.hidden) {
+        search.focus({preventScroll: true});
+        return;
+      }
       const last = rows.length - 1;
       const next = event.key === "Home" ? 0 : event.key === "End" ? last
         : Math.max(0, Math.min(last, activeIndex + direction));

@@ -89,3 +89,29 @@
   .ms-choice-close { width: 36px; height: 36px; }
   .ms-choice-option { min-height: 44px; }
 }
+
+.ms-choice-search {
+  padding: 3px 4px 8px;
+  flex: none;
+}
+.ms-choice-search input {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+  padding: 7px 12px;
+}
+.ms-choice-search input:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+}
+.ms-choice-empty {
+  padding: 12px;
+  margin: 0;
+  color: var(--muted);
+}
+.ms-choice [hidden] { display: none; }

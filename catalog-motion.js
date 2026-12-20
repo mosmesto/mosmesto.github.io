@@ -34,8 +34,8 @@
     });
     if (motionOff() || !list.getClientRects().length) return;
 
-    list.querySelectorAll(".listing[data-id], .ms-b2b-venue[data-business-id]").forEach(card => {
-      const id = list.id + ":" + (card.dataset.id || card.dataset.businessId);
+    list.querySelectorAll(".listing[data-id]").forEach(card => {
+      const id = list.id + ":" + card.dataset.id;
       if (seen.has(id) || waiting.has(card)) return;
       card.classList.add("ms-card-pending");
       waiting.set(card, id);

@@ -29,7 +29,6 @@
     business: true
   }));
 
-  const formatPrice = n => n.toLocaleString("ru-RU") + " ₽";
   const priceFor = (room, period) => period === "month"
     ? (room.unit === "мес" ? room.price : null)
     : (room.unit === "час" ? room.price : room.hourPrice ?? null);
@@ -45,28 +44,21 @@
     });
   }
 
-  function card(room) {
-    const link = document.createElement("a");
-    link.className = "ms-b2b-venue";
-    link.dataset.businessId = room.id;
-    link.href = "#/item?id=" + room.id;
-    link.innerHTML = `<img src="${room.photo}" srcset="${MosPhotos.srcset(room.photo)}" sizes="(max-width: 590px) calc(100vw - 32px), (max-width: 1250px) 31vw, 390px" alt="" loading="lazy" decoding="async" width="640" height="360">
-      <div class="ms-b2b-venue-copy">
-        <p class="ms-b2b-category">${categories[room.category]}</p>
-        <h3>${room.title}</h3>
-        <p>м. ${room.metro} · до ${room.people} чел. · ${room.area} м²</p>
-        <strong>${formatPrice(room.price)} / ${room.unit}</strong>
-      </div>`;
-    return link;
-  }
-
-  function init(onRender) {
+  function init(renderCard, onRender) {
     const form = document.getElementById("business-filters");
     if (!form) return;
     const fields = form.elements;
     const list = document.getElementById("business-results");
     const count = document.getElementById("business-result-count");
     const empty = document.getElementById("business-empty");
+    const number = new Intl.NumberFormat("ru-RU");
+    const filterUI = MosFilterUI.create(form, {
+      category: MosFilterUI.option,
+      metro: MosFilterUI.option,
+      people: value => "От " + number.format(value) + " чел.",
+      rate: value => value === "month" && !fields.budget.value ? "За месяц" : "",
+      budget: value => "До " + number.format(value) + " ₽ / " + (fields.rate.value === "month" ? "мес." : "час")
+    });
     Object.entries(categories).forEach(([value, name]) => fields.category.add(new Option(name, value)));
     [...new Set(rooms.map(room => room.metro))].sort((a,b) => a.localeCompare(b,"ru"))
       .forEach(metro => fields.metro.add(new Option(metro, metro)));
@@ -82,10 +74,11 @@
     function update(save) {
       const filters = Object.fromEntries(new FormData(form));
       const matches = filterRooms(filters);
-      list.replaceChildren(...matches.map(card));
+      list.innerHTML = matches.map(renderCard).join("");
       requestAnimationFrame(() => { if (list.isConnected) onRender(list); });
       count.textContent = "Найдено: " + matches.length + " из " + rooms.length;
       empty.hidden = matches.length > 0;
+      filterUI.render(matches.length);
       if (!save) return;
       const next = new URLSearchParams();
       names.forEach(name => {
@@ -94,10 +87,25 @@
       history.replaceState(null, "", "#/business/venues" + (next.size ? "?" + next : ""));
     }
 
-    form.addEventListener("submit", event => { event.preventDefault(); update(true); });
-    form.addEventListener("change", () => { if (form.checkValidity()) update(true); });
+    let typing;
+    form.addEventListener("input", event => {
+      if (event.target.type !== "number") return;
+      clearTimeout(typing);
+      typing = setTimeout(() => { if (form.isConnected && form.checkValidity()) update(true); }, 280);
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      clearTimeout(typing);
+      update(true);
+      (list.firstElementChild || empty).scrollIntoView({block: "start", behavior: MosFilterUI.scrollBehavior()});
+    });
+    form.addEventListener("change", () => {
+      clearTimeout(typing);
+      if (form.checkValidity()) update(true);
+    });
     form.addEventListener("reset", event => {
       event.preventDefault();
+      clearTimeout(typing);
       names.forEach(name => { fields[name].value = name === "rate" ? "hour" : ""; });
       update(true);
     });
