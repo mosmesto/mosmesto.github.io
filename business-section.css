@@ -54,20 +54,9 @@
 .ms-b2b-budget-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(106px, .7fr); gap: 7px; }
 .ms-b2b-filter-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
 .ms-b2b .ms-b2b-filter-actions .btn { min-height: 42px; padding: 8px 17px; }
-.ms-b2b-venue-copy .ms-b2b-category { margin: 0 0 5px; font-size: calc(13px * var(--ms-font-scale, 1)); font-weight: 650; }
 .ms-b2b-empty { border: 1px solid var(--b2b-border); border-radius: 20px; padding: 20px; }
 .ms-b2b-empty p { margin: 5px 0 0; color: var(--muted); }
 .ms-b2b-empty[hidden] { display: none; }
-.ms-b2b-venues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 22px); }
-.ms-b2b-venue { border: 1px solid var(--b2b-border); border-radius: 22px; background: var(--ms-card-fill, var(--surface)); }
-.ms-b2b-venue { overflow: hidden; color: inherit; text-decoration: none; display: flex; flex-direction: column; transition: translate .18s ease; }
-.ms-b2b-venue:hover { translate: 0 -3px; }
-.ms-b2b-venue:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.ms-b2b-venue img { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; display: block; background: #756875; }
-.ms-b2b-venue-copy { padding: clamp(15px, 2vw, 23px); flex: 1; display: flex; flex-direction: column; }
-.ms-b2b h3 { margin: 0; font-size: calc(18px * var(--ms-font-scale, 1)); line-height: 1.3; }
-.ms-b2b-venue-copy p { margin: 7px 0 12px; color: var(--muted); }
-.ms-b2b-venue-copy strong { margin-top: auto; }
 .ms-company-heading, .ms-company-card-head {
   display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;
 }
@@ -126,8 +115,6 @@
   .ms-b2b-hero-photo::after { background: linear-gradient(0deg, #101222ed, #171a2a76 70%, #171a2a32); }
 }
 @media (max-width: 590px) {
-  .ms-b2b-venues { grid-template-columns: 1fr; }
-  .ms-b2b-venue img { aspect-ratio: 2.1; }
   .ms-b2b-actions { display: grid; max-width: 345px; }
   .ms-b2b-filters .field:has(#business-people) { grid-column: 1 / -1; }
   .ms-b2b-filter-actions { display: grid; grid-template-columns: 1fr 1fr; }
@@ -135,7 +122,6 @@
 @media (max-width: 760px) {
   .ms-sheet { max-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 }
-@media (prefers-reduced-motion: reduce) { .ms-b2b-venue { transition: none; } }
 
 .pic-business-meridian { background: #37323c url("business-photos/business-meridian.webp") center / cover no-repeat; }
 .pic-business-sreda { background: #37323c url("business-photos/business-sreda.webp") center / cover no-repeat; }
