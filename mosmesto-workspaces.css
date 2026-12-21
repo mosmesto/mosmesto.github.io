@@ -27,9 +27,6 @@
 :root[data-theme="dark"][data-ms-button-color="brick"] { --ms-action: #984c52; --ms-action-hover: #a35259; }
 :root[data-theme="dark"][data-ms-button-color="paper"] { --ms-action: #896239; --ms-action-hover: #936c44; }
 :root[data-theme="dark"][data-ms-button-color="graphite"] { --ms-action: #525c6c; --ms-action-hover: #5a6576; }
-:root[data-ms-button-shape="square"] { --ms-radius-control: 6px; }
-:root[data-ms-button-shape="round"] { --ms-radius-control: 17px; }
-:root[data-ms-button-shape="pill"] { --ms-radius-control: 999px; }
 
 :root[data-ms-page-color="river"] { --ms-page-base:#e8eff0; --ms-page-panel:#f6faf9; --ms-page-a1:#bfd6e099; --ms-page-a2:#dce7dc99; }
 :root[data-ms-page-color="park"] { --ms-page-base:#edf0e7; --ms-page-panel:#f9faf3; --ms-page-a1:#d2dfc099; --ms-page-a2:#d9e7da99; }
@@ -55,9 +52,6 @@
   :root[data-ms-button-color]:not([data-ms-button-color="original"]) :is(.site-header .account-link, #ms-preferences .btn.black) {
     background: var(--ms-action) !important;
     color: var(--ms-paper) !important;
-  }
-  :root[data-ms-button-shape]:not([data-ms-button-shape="original"]) :is(.site-header .account-link, #ms-preferences .btn, .ms-service-secondary) {
-    border-radius: var(--ms-radius-control) !important;
   }
 }
 

@@ -545,17 +545,6 @@ body .rv-go { animation: ms-design-arrive .36s var(--ms-ease) backwards; }
 }
 .ms-price-alternative { margin: 0; }
 
-html.ms-item-transition #item-modal .modal-panel {
-  transform: none;
-  transition: none;
-}
-:root.ms-item-transition::view-transition { pointer-events: none; }
-::view-transition-group(mosmesto-item-photo) {
-  animation-duration: .44s;
-  animation-timing-function: cubic-bezier(.27,.75,.22,1);
-}
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .31s; }
-
 .ms-spaceik-expand {
   display: block;
   width: fit-content;

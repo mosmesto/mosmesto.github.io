@@ -1852,6 +1852,8 @@ body[data-page=map] .contact-fab, body.modal-lock .contact-fab, body:has(.concie
 .ip-x:hover { background: rgba(127,127,140,.28); transform: rotate(90deg); }
 #view-modal { z-index: 1100; }
 #item-modal .modal-panel { max-width: 1000px; padding: 16px 22px 24px; background: rgba(255,255,255,.78); }
+/* Keep the gallery controls stationary while the listing opens. */
+#item-modal .item-panel { transform: none; transition: opacity .18s ease-out; }
 [data-theme="dark"] #item-modal .modal-panel { background: rgba(22,23,28,.76); }
 #item-modal .ip { padding: 0; }
 #item-modal .ip-card { box-shadow: none; background: rgba(255,255,255,.5); }
@@ -3030,9 +3032,15 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       <div><h3 id="spaceik-pref-title">Внешность</h3><p class="small muted">Скин и цвет глаз</p></div>
     </div>
     <div class="spaceik-choices" role="group" aria-label="Скины Spaceik">
+      <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:auto"><img src="spaceik-mos-still.webp?v=smooth-helmet" alt="">По стилю</button>
       <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:classic"><img src="spaceik-mos-still.webp?v=smooth-helmet" alt="">Классический</button>
       <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:office"><img src="spaceik-skin-office-thumb.webp" alt="">Деловой</button>
       <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:weekend"><img src="spaceik-skin-weekend-thumb.webp" alt="">Повседневный</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:azure"><img src="spaceik-theme-skins/azure-thumb.webp" alt="" loading="lazy">Синяя эмаль</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:sage"><img src="spaceik-theme-skins/sage-thumb.webp" alt="" loading="lazy">Шалфей</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:wine"><img src="spaceik-theme-skins/wine-thumb.webp" alt="" loading="lazy">Винная эмаль</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:terracotta"><img src="spaceik-theme-skins/terracotta-thumb.webp" alt="" loading="lazy">Терракота</button>
+      <button type="button" class="ms-pref-choice" data-pref="spaceikSkin:nickel"><img src="spaceik-theme-skins/nickel-thumb.webp" alt="" loading="lazy">Дымчатый никель</button>
     </div>
     <p class="spaceik-field-label">Цвет глаз</p>
     <div class="ms-pref-options" role="group" aria-label="Цвет глаз Spaceik">
@@ -7330,60 +7338,16 @@ var qrcode = function() {
 
   // окно с карточкой помещения поверх текущей страницы
   function unlockScroll() { if (!$(".modal.open")) document.body.classList.remove("modal-lock"); }
-  var itemOrigin = null, itemPhotoTransition = null;
+  var itemTrigger = null;
 
-  function itemPhotoVisible(photo) {
-    if (!photo || !photo.isConnected) return false;
-    var box = photo.getBoundingClientRect();
-    return box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < window.innerHeight;
-  }
-
-  function itemPhotoChange(before, update) {
-    if (!document.startViewTransition || reduceMotion() ||
-        document.documentElement.dataset.msMotion === "off" || !itemPhotoVisible(before)) {
-      update();
-      return;
-    }
-    var root = document.documentElement, after;
-    root.classList.add("ms-item-transition");
-    before.style.viewTransitionName = "mosmesto-item-photo";
-    var transition = document.startViewTransition(function () {
-      before.style.removeProperty("view-transition-name");
-      after = update();
-      if (itemPhotoVisible(after)) after.style.viewTransitionName = "mosmesto-item-photo";
-    });
-    itemPhotoTransition = transition;
-    function cleanup() {
-      before.style.removeProperty("view-transition-name");
-      if (after) after.style.removeProperty("view-transition-name");
-      if (itemPhotoTransition === transition) {
-        root.classList.remove("ms-item-transition");
-        itemPhotoTransition = null;
-      }
-    }
-    transition.finished.then(cleanup, cleanup);
-  }
-
-  function currentItemPhoto(modal) {
-    var slides = $(".ip-slides", modal);
-    return slides ? slides.children[galleryIndex(slides)] : $(".ip-hero .pic", modal);
-  }
-
-  function closeItem(animate) {
-    var m = $("#item-modal");
-    if (!m || !m.classList.contains("open")) return;
-    if (itemPhotoTransition) itemPhotoTransition.skipTransition();
-    var origin = itemOrigin;
-    itemOrigin = null;
-    function hide() {
-      m.classList.remove("open");
-      unlockScroll();
-      if (animate !== false && origin && origin.trigger && origin.trigger.isConnected)
-        origin.trigger.focus({preventScroll: true});
-      return origin && origin.photo;
-    }
-    if (animate !== false && origin && itemPhotoVisible(origin.photo)) itemPhotoChange(currentItemPhoto(m), hide);
-    else hide();
+  function closeItem(restoreFocus) {
+    var modal = $("#item-modal");
+    if (!modal || !modal.classList.contains("open")) return;
+    var trigger = itemTrigger;
+    itemTrigger = null;
+    modal.classList.remove("open");
+    unlockScroll();
+    if (restoreFocus !== false && trigger && trigger.isConnected) trigger.focus({preventScroll: true});
   }
 
   function openItem(id, trigger) {
@@ -7403,18 +7367,14 @@ var qrcode = function() {
         var link = e.target.closest("[data-open-item]");
         if (link) {
           e.preventDefault();
-          itemOrigin = null;
+          itemTrigger = null;
           showItem(link.dataset.openItem);
         }
       });
     }
-    if (m.classList.contains("open") || itemPhotoTransition) return;
+    if (m.classList.contains("open")) return;
     var card = trigger && trigger.closest(".listing[data-id]");
-    var photo = card && $(".ms-list-photo", card);
-    itemOrigin = {
-      photo: photo && photo.complete && photo.naturalWidth ? photo : card && $(".pic", card),
-      trigger: trigger && trigger.matches("a, button") ? trigger : card && $(".card-open", card)
-    };
+    itemTrigger = trigger && trigger.matches("a, button") ? trigger : card && $(".card-open", card);
     showItem(id);
     m.classList.add("open");
     document.body.classList.add("modal-lock");
@@ -9555,11 +9515,6 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
         <summary class="input"><span class="ms-color-dot"></span><span class="ms-color-value">Цвет стиля</span></summary>
         <div class="ms-color-menu">
           <div class="ms-color-options"></div>
-          <div class="ms-color-custom">
-            <label>Свой цвет <input class="input" type="text" placeholder="#586570" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
-            <button type="button" class="ms-color-apply">Применить</button>
-            <small class="ms-color-error" role="status" hidden>Введите цвет в формате #586570.</small>
-          </div>
         </div>
       </details>
     </template>
@@ -9578,15 +9533,22 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
       <label>Свечение фона<select class="input" id="ms-ambient-type"><option value="aurora">Выраженное</option><option value="soft">Мягкое</option><option value="plain">Однотонный фон</option></select></label>
   </details>
   <details class="ms-appearance-group ms-manual-appearance">
-    <summary>Кнопки, карточки и анимация</summary>
+    <summary>Карточки и текст</summary>
     <div class="ms-custom-controls">
-      <label>Форма кнопок<select class="input" id="ms-button-shape"><option value="original">Как в стиле</option><option value="square">Прямые углы</option><option value="round">Округлая</option><option value="pill">Капсула</option></select></label>
-      <label>Движение<select class="input" id="ms-motion-type"><option value="style">Как в стиле</option><option value="calm">Мягкое появление</option><option value="slide">Сдвиг</option><option value="snap">Быстрое появление</option><option value="still">Без анимаций</option></select></label>
       <label>Карточки<select class="input" id="ms-density-type"><option value="roomy">Просторные</option><option value="compact">Компактные</option></select></label>
       <label>Размер текста<select class="input" id="ms-font-size"><option value="100">100%</option><option value="110">110%</option><option value="120">120%</option><option value="130">130%</option></select></label>
 
     </div>
   </details>
+  <label class="ms-motion-setting">
+    <span>Анимации</span>
+    <input id="ms-motion-enabled" type="checkbox" checked>
+  </label>
+  <div class="ms-theme-spaceik">
+    <img id="ms-theme-skin-thumb" src="spaceik-mos-still.webp?v=smooth-helmet" alt="" width="44" height="44">
+    <div><strong>Скин Спейсика</strong><span id="ms-theme-skin-label"></span></div>
+    <button type="button" class="link-btn" data-pref="spaceikSkin:auto">По стилю</button>
+  </div>
   <div class="ms-pref-footer"><button type="button" class="link-btn" id="ms-pref-reset">Сбросить</button><button type="button" class="btn black" data-ms-close>Готово</button></div>
 </dialog>
 <script>
@@ -9598,43 +9560,41 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
   var address=spaceik.querySelector('#spaceik-address');
   var prefButtons=[...dialog.querySelectorAll('[data-pref]'),...spaceik.querySelectorAll('[data-pref]')];
   var defaults={
-    preset:"original",style:"original",buttonColor:"original",buttonShape:"original",pageColor:"original",
-    glow:"original",pattern:"none",strength:40,motionType:"style",font:"100",ambient:"aurora",density:"roomy",
-    spaceikStyle:"friendly",spaceikEyes:"auto",spaceikSkin:"classic",spaceikReactions:"on"
+    preset:"original",style:"original",buttonColor:"original",pageColor:"original",
+    glow:"original",pattern:"none",strength:40,motion:"on",font:"100",ambient:"aurora",density:"roomy",
+    spaceikStyle:"friendly",spaceikEyes:"auto",spaceikSkin:"auto",spaceikReactions:"on"
   };
   var presets={
     original:{glow:"original",pattern:"none",ambient:"aurora",strength:40},
-    river:{glow:"blue",pattern:"waves",ambient:"soft",strength:20},
-    park:{glow:"teal",pattern:"dots",ambient:"soft",strength:20},
-    brick:{glow:"rose",pattern:"diagonal",ambient:"soft",strength:20},
+    river:{glow:"blue",pattern:"none",ambient:"soft",strength:20},
+    park:{glow:"teal",pattern:"none",ambient:"soft",strength:20},
+    brick:{glow:"rose",pattern:"none",ambient:"soft",strength:20},
     paper:{glow:"amber",pattern:"none",ambient:"soft",strength:25},
-    graphite:{glow:"silver",pattern:"grid",ambient:"soft",strength:25}
+    graphite:{glow:"silver",pattern:"none",ambient:"soft",strength:25}
   };
   // Background, surface, ink, primary action, highlight, sky, reflected light.
   var palettes={
     original:["f2f2ef faf9f6 242622 2857b0 2f66f0 e4e6df e3e7ed","15161b 22242b efeff2 654acb 8a5cf5 5b679e 4e6f71"],
-    river:["edf1f2 f9faf9 243744 3e6078 386f70 b1c4cd d6bdab","172027 222e37 e8eef0 456781 91b5b3 496574 665653"],
-    park:["eff1eb fafaf4 2e3b32 446452 825646 bed0bf d9c3aa","1b2420 26312b e8eee7 486954 c3a696 4e6958 64554a"],
-    brick:["f3eef0 fbf8f6 423138 7b4858 735984 d2b2b5 c6bdd2","251e24 352b33 f2e9ed 874d62 c7ada1 714e60 5f526c"],
-    paper:["f1ede5 fbf8f1 3e352d 805139 416a68 d6c0a3 b3c7c1","24211d 322d27 f2eae0 87563d 9fbeba 725b46 4e6361"],
-    graphite:["eceff0 f7f8f8 29353e 3d4d5a 42627d b7c3ca c2c9ad","1b2024 272e34 ecf0f3 506476 b7c4a0 4b5c6e 5e6550"]
+    river:["edf1f2 f9faf9 243744 3e6078 386f70 b1c4cd d6bdab","111b25 1c2a37 e8eef4 52799b c0dbea 28465a 35475a"],
+    park:["eff1eb fafaf4 2e3b32 446452 825646 bed0bf d9c3aa","151e19 232f28 e8eee7 577963 c9ddbd 293e34 414833"],
+    brick:["f3eef0 fbf8f6 423138 7b4858 735984 d2b2b5 c6bdd2","211821 30242d f2e9ed 8c576c ecd1d4 4b2c3b 594049"],
+    paper:["f1ede5 fbf8f1 3e352d 805139 416a68 d6c0a3 b3c7c1","211d19 302a23 f2eae0 946246 f0d4ad 483527 534237"],
+    graphite:["eceff0 f7f8f8 29353e 3d4d5a 42627d b7c3ca c2c9ad","171c22 262d34 ecf0f3 64788e cdd9e7 313b47 46515e"]
   };
   function palette(id,mode){return palettes[id][mode==="dark"?1:0].split(" ").map(function(c){return "#"+c;});}
   dialog.querySelectorAll("[data-mode]").forEach(function(btn){
     btn.onclick=function(){if(currentMode()!==btn.dataset.mode)document.querySelector(".theme-toggle").click();};
   });
+  var motionToggle=dialog.querySelector("#ms-motion-enabled");
   var manualFields={
-    buttonShape:dialog.querySelector("#ms-button-shape"),
-    motionType:dialog.querySelector("#ms-motion-type"),
     density:dialog.querySelector("#ms-density-type"),
     font:dialog.querySelector("#ms-font-size"),
     ambient:dialog.querySelector("#ms-ambient-type")
   };
   var pickerVars={bg:"--bg",surface:"--surface",fg:"--fg",action:"--ms-action",accent:"--acc"};
-  var themeColors={light:{},dark:{}};
-  var validHex=/^#[0-9a-f]{6}$/i;
+  var colorChoices={light:{},dark:{}};
+  var choiceLabels={default:"Цвет стиля",soft:"Приглушённый",contrast:"Контрастный"};
   var paletteFields={bg:0,surface:1,fg:2,action:3,accent:4};
-  var paletteLabels={original:"Классика",river:"Лазурь",park:"Мята",brick:"Бордо",paper:"Песок",graphite:"Графит"};
   var pickerTemplate=dialog.querySelector("#ms-color-picker");
   var pickers=Array.from(dialog.querySelectorAll("[data-style-color]"), function(row){
     var prop=row.dataset.styleColor, label=row.textContent.trim();
@@ -9645,14 +9605,11 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
     var value=menu.querySelector(".ms-color-value");
     var dot=menu.querySelector(".ms-color-dot");
     var options=menu.querySelector(".ms-color-options");
-    var input=menu.querySelector("input");
-    var error=menu.querySelector(".ms-color-error");
     row.replaceChildren(caption,menu);
-    return {prop:prop,label:label,menu:menu,trigger:trigger,value:value,dot:dot,options:options,input:input,error:error};
+    return {prop:prop,label:label,menu:menu,trigger:trigger,value:value,dot:dot,options:options};
   });
   var strength=dialog.querySelector("#ms-pattern-strength");
   var state=Object.assign({},defaults);
-  var probe=document.createElement("canvas").getContext("2d");
   try {
     var saved=JSON.parse(localStorage.getItem(key)||"{}");
     var previous=Object.hasOwn(presets,saved.preset)?saved.preset:"original";
@@ -9665,15 +9622,17 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
       if(parts[0]!=="preset" && !(parts[0]==="pattern" && previous!=="original" && !saved.style) && saved[parts[0]]===parts[1])state[parts[0]]=parts[1];
     });
     Object.keys(manualFields).forEach(function(prop){
-      if(Array.from(manualFields[prop].options).some(function(option){return option.value===saved[prop];}) && !(prop==="buttonShape" && previous!=="original" && !saved.style))state[prop]=saved[prop];
+      if(Array.from(manualFields[prop].options).some(function(option){return option.value===saved[prop];}))state[prop]=saved[prop];
     });
-    if(!saved.motionType && saved.motion==="off")state.motionType="still";
+    if(!saved.colorChoices && saved.spaceikSkin==="classic")state.spaceikSkin="auto";
+    if(!saved.colorChoices && saved.pattern===({river:"waves",park:"dots",brick:"diagonal",graphite:"grid"})[state.style])state.pattern="none";
+    if(saved.motionType==="still" || (!saved.motionType && saved.motion==="off"))state.motion="off";
     if(saved.preset==="custom")state.preset="custom";
     if(Number.isFinite(saved.strength))state.strength=Math.min(100,Math.max(0,saved.strength));
     if(!saved.spaceikEyes && ["mint","violet"].includes(saved.spaceikColor))state.spaceikEyes=saved.spaceikColor;
     if(saved.spaceikReactions==="off")state.spaceikReactions="off";
     for(var mode of ["light","dark"])for(var prop of Object.keys(pickerVars)){
-      if(validHex.test(saved.themeColors?.[mode]?.[prop]))themeColors[mode][prop]=saved.themeColors[mode][prop];
+      if(["soft","contrast"].includes(saved.colorChoices?.[mode]?.[prop]))colorChoices[mode][prop]=saved.colorChoices[mode][prop];
     }
   }catch(e){}
   function currentMode(){return root.dataset.theme==="dark"?"dark":"light";}
@@ -9682,21 +9641,37 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
     return rgb(hex).map(function(value){var n=value/255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);})
       .reduce(function(sum,n,i){return sum+n*[.2126,.7152,.0722][i];},0);
   }
+  function mixColor(from,to,amount){
+    var target=rgb(to);
+    return "#"+rgb(from).map(function(channel,index){
+      return Math.round(channel+(target[index]-channel)*amount).toString(16).padStart(2,"0");
+    }).join("");
+  }
+  function shadeFor(prop,choice,scheme,mode){
+    var shade=scheme[paletteFields[prop]];
+    if(choice==="default")return shade;
+    var dark=mode==="dark";
+    if(prop==="fg")return mixColor(shade,choice==="contrast" ? (dark?"#ffffff":"#000000") : scheme[1],choice==="contrast"?.66:.18);
+    if(prop==="bg" || prop==="surface")return mixColor(shade,choice==="contrast" ? scheme[2] : scheme[5],choice==="contrast"?.12:.15);
+    if(prop==="action")return mixColor(shade,choice==="contrast" ? "#000000" : scheme[1],choice==="contrast"?.23:.25);
+    return mixColor(shade,choice==="contrast" ? (dark?"#ffffff":"#000000") : scheme[1],choice==="contrast"?.28:.15);
+  }
   function apply(){
-    var mode=currentMode(), selected=themeColors[mode];
+    var mode=currentMode(), scheme=palette(state.style,mode);
+    var choices=colorChoices[mode], selected={};
+    Object.entries(choices).forEach(function([prop,choice]){selected[prop]=shadeFor(prop,choice,scheme,mode);});
     Object.entries(state).forEach(function([prop,value]){
       if(prop.startsWith("spaceik"))root.dataset[prop]=value;
     });
     root.dataset.msPreset=state.preset;
     root.dataset.msStyle=state.style;
     root.dataset.msButtonColor=state.buttonColor;
-    root.dataset.msButtonShape=state.buttonShape;
     root.dataset.msPageColor=state.pageColor;
     root.dataset.msGlow=selected.accent?"custom":state.glow;
     root.dataset.msPattern=state.pattern;
     root.dataset.msAmbient=state.ambient;
-    root.dataset.msMotion=state.motionType==="still"?"off":"on";
-    root.dataset.msMotionType=state.motionType;
+    root.dataset.msMotion=state.motion;
+    motionToggle.checked=state.motion==="on";
     root.dataset.msDensity=state.density;
     Object.keys(manualFields).forEach(function(prop){manualFields[prop].value=state[prop];});
     strength.value=state.strength;
@@ -9704,7 +9679,6 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
     reactions.checked=state.spaceikReactions!=="off";
     root.style.setProperty("--ms-font-scale",Number(state.font)/100);
     root.style.setProperty("--ms-pattern-strength",state.strength/100);
-    var scheme=palette(state.style,mode);
     dialog.querySelectorAll("[data-mode]").forEach(function(btn){btn.setAttribute("aria-pressed",String(btn.dataset.mode===mode));});
     dialog.querySelectorAll("[data-palette]").forEach(function(btn){
       var sample=palette(btn.dataset.palette,mode);
@@ -9725,33 +9699,34 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
       if(selected[prop])root.style.setProperty(cssVar,selected[prop]);
       else root.style.removeProperty(cssVar);
     }
-    if(selected.action)root.style.setProperty("--ms-action-ink",luminance(selected.action)>.179?"#000000":"#ffffff");
-    else root.style.removeProperty("--ms-action-ink");
-    var computed=getComputedStyle(root);
+    var action=selected.action || scheme[3];
+    var darkInk=luminance(action)>.179;
+    root.style.setProperty("--ms-action-ink",darkInk?"#000000":"#ffffff");
+    root.style.setProperty("--ms-action-hover-tint",darkInk?"#ffffff":"#000000");
     pickers.forEach(function(picker){
       var prop=picker.prop;
-      var fallback=scheme[paletteFields[prop]];
-      probe.fillStyle=fallback;
-      probe.fillStyle=computed.getPropertyValue(pickerVars[prop]).trim();
-      var current=selected[prop] || probe.fillStyle;
-      var matching=Object.keys(palettes).find(function(id){return palette(id,mode)[paletteFields[prop]]===current;});
-      var title=selected[prop] ? (matching ? paletteLabels[matching] : current.toUpperCase()) : "Цвет стиля";
+      var active=choices[prop] || "default";
+      var title=choiceLabels[active];
       picker.value.textContent=title;
       picker.trigger.setAttribute("aria-label",picker.label+". "+title);
-      picker.dot.style.setProperty("--chip-color",current);
-      if(document.activeElement!==picker.input)picker.input.value=selected[prop] || "";
+      picker.dot.style.setProperty("--chip-color",shadeFor(prop,active,scheme,mode));
       picker.options.querySelectorAll("button").forEach(function(option){
         var id=option.dataset.paletteChoice;
-        var shade=id==="default" ? scheme[paletteFields[prop]] : palette(id,mode)[paletteFields[prop]];
-        option.style.setProperty("--chip-color",shade);
-        option.setAttribute("aria-pressed",String(id==="default" ? !selected[prop] : selected[prop]===shade));
+        option.style.setProperty("--chip-color",shadeFor(prop,id,scheme,mode));
+        option.setAttribute("aria-pressed",String(id===active));
       });
     });
+    if(window.SpaceikWardrobe){
+      var look=SpaceikWardrobe.settings(), thumb=dialog.querySelector("#ms-theme-skin-thumb");
+      thumb.src=SpaceikWardrobe.thumbnail(look.skin);
+      dialog.querySelector("#ms-theme-skin-label").textContent=
+        (state.spaceikSkin==="auto" ? "Авто по стилю · " : "")+SpaceikWardrobe.label(look.skin);
+    }
     prefButtons.forEach(function(button){
       var parts=button.dataset.pref.split(":");
       button.setAttribute("aria-pressed",String((parts[0]==="preset"?state.style:state[parts[0]])===parts[1]));
     });
-    try{localStorage.setItem(key,JSON.stringify(Object.assign({themeColors:themeColors},state)));}catch(e){}
+    try{localStorage.setItem(key,JSON.stringify(Object.assign({colorChoices:colorChoices},state)));}catch(e){}
   }
   var gear=document.createElement('button');gear.type='button';gear.className='ms-settings-icon';gear.setAttribute('data-ms-settings','');gear.setAttribute('aria-label','Настройки внешнего вида');gear.title='Настройки';gear.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.2 2.2m9.8 9.8 2.2 2.2m0-14.2-2.2 2.2m-9.8 9.8-2.2 2.2"/><circle cx="12" cy="12" r="8"/></svg>';var theme=document.querySelector('.theme-toggle');if(theme)theme.insertAdjacentElement('afterend',gear);
   var row=document.createElement('button');row.type='button';row.className='ms-themerow';row.setAttribute('data-ms-settings','');row.innerHTML=gear.innerHTML+' Настройки внешнего вида';var tr=document.getElementById('ms-themerow');if(tr)tr.insertAdjacentElement('afterend',row);
@@ -9763,8 +9738,8 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
   function choose(button) {
     var parts=button.dataset.pref.split(":"), prop=parts[0],value=parts[1];
     if(prop==="preset"){
-      Object.assign(state,presets[value],{preset:value,style:value,buttonColor:value,pageColor:value,buttonShape:"original",motionType:"style",density:"roomy"});
-      themeColors={light:{},dark:{}};
+      Object.assign(state,presets[value],{preset:value,style:value,buttonColor:value,pageColor:value,density:"roomy"});
+      colorChoices={light:{},dark:{}};
     }else{
       state[prop]=value;
       if(prop==="pattern")state.preset="custom";
@@ -9778,14 +9753,18 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
       apply();
     });
   });
+  motionToggle.addEventListener("change",function(){
+    state.motion=motionToggle.checked?"on":"off";
+    apply();
+  });
   strength.addEventListener("input",function(){
     state.strength=Number(strength.value);
     state.preset="custom";
     apply();
   });
-  function setColor(picker, shade) {
-    var selected=themeColors[currentMode()];
-    if(shade)selected[picker.prop]=shade;
+  function setColor(picker, choice) {
+    var selected=colorChoices[currentMode()];
+    if(choice!=="default")selected[picker.prop]=choice;
     else delete selected[picker.prop];
     state.preset="custom";
     picker.menu.open=false;
@@ -9793,9 +9772,7 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
     apply();
   }
   pickers.forEach(function(picker){
-    var prop=picker.prop;
-    var options=Object.assign({default:"Цвет стиля"},paletteLabels);
-    Object.entries(options).forEach(function([id,label]){
+    Object.entries(choiceLabels).forEach(function([id,label]){
       var button=document.createElement("button");
       button.type="button";
       button.dataset.paletteChoice=id;
@@ -9804,34 +9781,13 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
       button.append(dot,label);
       picker.options.append(button);
       button.addEventListener("click",function(){
-        setColor(picker,id==="default" ? "" : palette(id,currentMode())[paletteFields[prop]]);
+        setColor(picker,id);
       });
-    });
-    function applyCustom() {
-      var shade=picker.input.value.trim().toLowerCase();
-      if(/^[0-9a-f]{6}$/.test(shade))shade="#"+shade;
-      if(!validHex.test(shade)){
-        picker.error.hidden=false;
-        picker.input.setAttribute("aria-invalid","true");
-        picker.input.focus();
-        return;
-      }
-      setColor(picker,shade);
-    }
-    picker.menu.querySelector(".ms-color-apply").addEventListener("click",applyCustom);
-    picker.input.addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();applyCustom();}});
-    picker.input.addEventListener("input",function(){
-      picker.error.hidden=true;
-      picker.input.removeAttribute("aria-invalid");
     });
     picker.menu.addEventListener("toggle",function(){
       if(picker.menu.open){
         pickers.forEach(function(other){if(other!==picker)other.menu.open=false;});
         picker.menu.scrollIntoView({block:"nearest"});
-      }else{
-        picker.error.hidden=true;
-        picker.input.removeAttribute("aria-invalid");
-        picker.input.value=themeColors[currentMode()][prop] || "";
       }
     });
     picker.menu.addEventListener("keydown",function(event){
@@ -9853,7 +9809,7 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
     Object.keys(defaults).forEach(function(prop){
       if(prop.startsWith("spaceik")===spaceikOnly)state[prop]=defaults[prop];
     });
-    if(!spaceikOnly)themeColors={light:{},dark:{}};
+    if(!spaceikOnly)colorChoices={light:{},dark:{}};
     apply();
     updateExample();
   }
@@ -9861,7 +9817,7 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
     var button=e.target.closest('[data-pref]');
     if(button)choose(button);
     else if(e.target.closest('[data-palette-reset]')){
-      themeColors[currentMode()]={};
+      colorChoices[currentMode()]={};
       apply();
     }
     else if(e.target.closest('[data-ms-close]')||e.target===dialog)dialog.close();
@@ -9899,6 +9855,7 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
     saveAddress();
     if(spaceikGear.getClientRects().length)spaceikGear.focus({preventScroll:true});
   });
+  document.addEventListener("spaceik:wardrobe-ready",apply,{once:true});
   new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-theme']});apply();
 })();
 </script>
@@ -10414,7 +10371,8 @@ document.addEventListener("click",e=>{if(!e.target.closest(".more-nav summary"))
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".more-nav").open=false});
 </script>
 <script src="spaceik-conversation.js"></script>
-<script src="spaceik-wardrobe.js?v=styles"></script>
+<script src="spaceik-wardrobe.js?v=theme-skins"></script>
+<script>document.dispatchEvent(new Event("spaceik:wardrobe-ready"));</script>
 <script src="spaceik-face-renderer.js?v=styles"></script>
 <script src="spaceik-mascot-home-v2.js?v=styles"></script>
 <script src="spaceik-tour-player-v2.js"></script>

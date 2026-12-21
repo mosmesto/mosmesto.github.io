@@ -56,11 +56,8 @@
   --ms-style-duration: .2s;
   --ms-card-rule-width: 2px;
 }
-:root[data-ms-motion-type="calm"] { --ms-style-entry: ms-style-fade; --ms-style-duration: .55s; }
-:root[data-ms-motion-type="slide"] { --ms-style-entry: ms-style-slide; --ms-style-duration: .36s; }
-:root[data-ms-motion-type="snap"] { --ms-style-entry: ms-style-bloom; --ms-style-duration: .21s; }
 :root[data-ms-style] { --ms-radius-panel: var(--ms-style-radius); }
-:root[data-ms-style][data-ms-button-shape="original"] { --ms-radius-control: var(--ms-style-button); }
+:root[data-ms-style] { --ms-radius-control: var(--ms-style-button); }
 :root:is([data-ms-style],[data-ms-page-color]:not([data-ms-page-color="original"])) {
   --bg: var(--ms-custom-bg,var(--ms-page-base,var(--ms-light-base)));
   --surface: var(--ms-custom-surface,var(--ms-page-panel,var(--ms-light-surface)));
@@ -82,11 +79,7 @@
   --ms-card-fill: var(--surface);
   --ms-design-shadow: var(--ms-card-depth);
 }
-:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient]:not([data-ms-ambient="plain"]) {
-  --ms-a1: color-mix(in srgb,var(--acc) 20%,transparent);
-  --ms-a2: color-mix(in srgb,var(--surface) 62%,transparent);
-  --ms-a3: color-mix(in srgb,var(--acc) 10%,transparent);
-}
+
 
 @layer mosmesto-design {
   :root[data-ms-style] body .listing[data-id] {
@@ -119,7 +112,7 @@
     border-radius: var(--ms-radius-control) !important;
   }
   :root[data-ms-style] body :is(main .btn:not(.outline,.no-glow,:where(.tariff .btn)),.site-header .account-link,.sky-search button,.concierge .send-btn,#ms-preferences .btn.black):hover {
-    background: color-mix(in srgb,var(--ms-custom-action,var(--ms-action-hover)) 91%,var(--acc)) !important;
+    background: color-mix(in srgb,var(--ms-custom-action,var(--ms-action)) 91%,var(--ms-action-hover-tint,#000)) !important;
   }
 }
 :root[data-ms-style]:not([data-ms-style="original"]) body :is(.offer-card,.art-card,.ms-company .ms-business-card) {
@@ -199,10 +192,10 @@
 }
 .ms-color-options {
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:minmax(0,1fr);
   gap:2px;
 }
-.ms-color-options button, .ms-color-apply {
+.ms-color-options button {
   min-height:40px;
   display:flex;
   align-items:center;
@@ -217,28 +210,10 @@
   text-align:left;
   cursor:pointer;
 }
-.ms-color-options button[aria-pressed="true"], .ms-color-options button:hover, .ms-color-apply {
+.ms-color-options button[aria-pressed="true"], .ms-color-options button:hover {
   border-color:var(--border);
   background:var(--bg);
 }
-.ms-color-custom {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:end;
-  gap:6px;
-  margin-top:5px;
-  padding:7px 3px 3px;
-  border-top:1px solid var(--border);
-}
-.ms-color-custom label { display:grid; gap:5px; font-size:12px; }
-#ms-preferences .ms-color-custom input {
-  min-width:0;
-  width:100%;
-  min-height:40px;
-  padding:5px 6px;
-  font:14px ui-monospace, monospace;
-}
-.ms-color-error { grid-column:1/-1; color:var(--fg); }
 @media (max-width:460px) {
   #ms-preferences .ms-color-row { grid-template-columns:minmax(78px, .75fr) minmax(0, 2fr); gap:5px; }
   .ms-color-options button { font-size:12px; padding-inline:4px; }
@@ -279,15 +254,9 @@
   --ms-ambient-base:var(--bg);
   --ms-design-edge:color-mix(in srgb,var(--fg) 14%,transparent);
   --border:var(--ms-design-edge);
-  --mist:23%;
-  --ms-a1:color-mix(in srgb,var(--scheme-sky) var(--mist), transparent);
-  --ms-a2:color-mix(in srgb,var(--scheme-sun) var(--mist), transparent);
-  --ms-a3:color-mix(in srgb,var(--scheme-accent) calc(var(--mist)*.24), transparent);
   --button-fill:var(--ms-action);
   --ms-pattern-ink:rgba(var(--acc-rgb),calc(var(--ms-pattern-strength)*.108));
 }
-:root[data-ms-style][data-ms-page-color][data-ms-ambient=aurora]{--mist:37%}
-:root[data-ms-style][data-ms-page-color][data-ms-ambient=plain]{--mist:0%}
 :root[data-ms-style=river][data-ms-page-color][data-ms-ambient]{--button-fill:linear-gradient(112deg,var(--ms-action),#3e6269)}
 :root[data-ms-style=brick][data-ms-page-color][data-ms-ambient]{--button-fill:linear-gradient(112deg,var(--ms-action),#68465f)}
 :root[data-ms-style=park][data-ms-page-color][data-ms-ambient]{--button-fill:linear-gradient(165deg,var(--ms-action),#405b4e)}
@@ -428,4 +397,75 @@
     background:var(--ms-custom-action,var(--button-fill))!important;
     color:var(--ms-action-ink,#fff)!important;
   }
+}
+
+/* Each alternate style paints its own background. Classic keeps the existing ambient layers. */
+:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient] body::before {
+  inset:0;
+  animation:none;
+  transform:none;
+  will-change:auto;
+  background:var(--ms-style-backdrop, none);
+  opacity:.75;
+}
+:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient="aurora"] body::before { opacity:1; }
+:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient="plain"] body::before { opacity:0; }
+
+:root[data-ms-style="river"] {
+  --ms-style-backdrop:
+    repeating-radial-gradient(ellipse at 13% -55%, transparent 0 42px, color-mix(in srgb,var(--scheme-sun) 31%,transparent) 43px 44px, transparent 45px 56px),
+    linear-gradient(149deg,var(--scheme-sky),transparent 74%);
+}
+:root[data-ms-style="park"] {
+  --ms-style-backdrop:
+    repeating-radial-gradient(ellipse at 104% 39%, transparent 0 50px, color-mix(in srgb,var(--scheme-sun) 41%,transparent) 51px 52px, transparent 53px 77px),
+    linear-gradient(111deg,transparent 11%,var(--scheme-sky) 99%);
+}
+:root[data-ms-style="brick"] {
+  --ms-style-backdrop:
+    linear-gradient(51deg,transparent 39%,color-mix(in srgb,var(--scheme-sun) 46%,transparent) 39.1%,transparent 84%),
+    linear-gradient(152deg,var(--scheme-sky),transparent 77%);
+}
+:root[data-ms-style="paper"] {
+  --ms-style-backdrop:
+    repeating-radial-gradient(ellipse at 55% 151%,transparent 0 34px,color-mix(in srgb,var(--scheme-sun) 44%,transparent) 35px 36px,transparent 37px 63px),
+    linear-gradient(157deg,var(--scheme-sky),transparent 67%);
+}
+:root[data-ms-style="graphite"] {
+  --ms-style-backdrop:
+    repeating-linear-gradient(90deg,transparent 0 29px,color-mix(in srgb,var(--scheme-sun) 31%,transparent) 30px 31px),
+    repeating-linear-gradient(0deg,transparent 0 29px,color-mix(in srgb,var(--scheme-sun) 31%,transparent) 30px 31px),
+    linear-gradient(140deg,var(--scheme-sky),transparent 79%);
+}
+#ms-preferences .ms-theme-spaceik {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 var(--pad);
+  padding:12px 0;
+  border-top:1px solid var(--border);
+}
+.ms-theme-spaceik img { object-fit:contain; flex:none; }
+.ms-theme-spaceik div { display:grid; gap:3px; flex:1; min-width:0; }
+.ms-theme-spaceik span { color:var(--muted); font-size:.8rem; }
+#ms-preferences .ms-theme-spaceik [aria-pressed="true"] { display:none; }
+
+
+#ms-preferences .ms-motion-setting {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:50px;
+  margin:0 var(--pad);
+  border-top:1px solid var(--border);
+  font-size:15px;
+  font-weight:570;
+  cursor:pointer;
+}
+#ms-preferences .ms-motion-setting input {
+  width:18px;
+  height:18px;
+  margin:0 2px 0 0;
+  accent-color:var(--acc);
 }
