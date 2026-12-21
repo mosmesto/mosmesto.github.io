@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://router.project-osrm.org https://mosmesto.github.io; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://router.project-osrm.org https://mosmesto.github.io; form-action 'none'; base-uri 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html { touch-action: pan-x pan-y; }</style>
@@ -185,6 +185,7 @@ select{width:100%;padding:13px 14px;border-radius:14px;background:var(--surface)
 :root:not([data-theme="light"]) .leaflet-tile-pane{filter:invert(1) hue-rotate(188deg) brightness(.92) contrast(.88) saturate(.6)}
 .leaflet-control-attribution{background:rgba(10,18,25,.55)!important;color:#c9d9e6!important;font-size:9.5px!important;border-radius:8px 0 0 0}
 .leaflet-control-attribution a{color:#bfddff!important}
+#mapc .leaflet-bottom{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .mtop{position:absolute;left:0;right:0;top:0;z-index:6;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 0;pointer-events:none}
 .msearch{pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--tab);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:18px;padding:11px 14px;box-shadow:var(--shadow);font-weight:700;font-size:15px}
 .msearch svg{width:22px;height:22px;flex:none;color:var(--acc)}.msearch span{flex:1}.msearch small{color:var(--muted);font-weight:600}
@@ -266,7 +267,8 @@ select{width:100%;padding:13px 14px;border-radius:14px;background:var(--surface)
 .ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.ph-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
 .dice{font-size:64px;text-align:center;animation:spop .7s cubic-bezier(.2,.9,.3,1.4)}
 
-.leaflet-container#mapc,.rmap.leaflet-container{background:var(--surface2)}
+.leaflet-container#mapc,.rmap.leaflet-container{background:#242729}
+:root[data-theme="light"] :is(#mapc.leaflet-container,.rmap.leaflet-container){background:#edf0e9}
 .rmap{height:236px;border-radius:20px;overflow:hidden;border:1px solid var(--line);isolation:isolate;background:var(--surface2)}
 .rinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rinfo div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.rinfo b{display:block;font-size:17px}.rinfo small{color:var(--muted);font-size:11.5px}
 .cal{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px;margin:10px 0}
@@ -1666,8 +1668,16 @@ function doSearch(txt){q=(txt||"").trim().toLowerCase();if(!q){return}var w=q.sp
  h+=res.length?res.map(function(l){return rrow(l)}).join(""):'<div class="empty"><div class="ico">'+svg("search")+'</div><p>Попробуйте станцию метро или тип помещения, например «склад» или «Тверская».</p></div>';
  openSheet(h)}
 /* ---------- карта ---------- */
-var pos=null,posNote="",map=null,pins={},mapPinLayer=null,sel=null,mType="all",meMk=null,tileWarned=false,carList=[],carTimer=null;
+var pos=null,posNote="",map=null,pins={},mapPinLayer=null,sel=null,mType="all",meMk=null,carList=[],carTimer=null;
 var TCOL=MosMapPins.colors;
+function addReviewBasemap(target) {
+  target.attributionControl.setPrefix(false);
+  return L.imageOverlay("android-preview-moscow.webp", [[55.47, 37.17], [56.06, 38.07]], {
+    pane: "tilePane",
+    alt: "",
+    attribution: "© <a href='https://www.openstreetmap.org/copyright'>участники OpenStreetMap</a>"
+  }).addTo(target);
+}
 function msMapPlace(l){return l.address?(l.address+' · адрес в объявлении, требует подтверждения'):('Район метро '+l.metro+' · точный адрес уточняется')}
 function msMapRoute(l,p){var dest=l.address||[l.lat,l.lng].join(',');var start=p?[p.lat,p.lng].join(','):'';return 'https://yandex.ru/maps/?rtext='+encodeURIComponent(start+'~'+dest)+'&rtt=mt'}
 function pinTxt(l){return l.unit==="час"?l.price+" ₽/ч":(l.price>=1000?Math.round(l.price/1000)+" тыс":l.price)+" ₽"}
@@ -1676,10 +1686,9 @@ function rNear(){
  var el=$("#s-near");
  if(!map){
   var chips='<button class="mchip on" data-mtype="all">Все</button>'+Object.keys(TYPES).map(function(k){return '<button class="mchip" data-mtype="'+k+'" style="--c:'+TCOL[k]+'"><i></i>'+TYPES[k]+'</button>'}).join("");
-  el.innerHTML='<div id="mapc"></div><div class="mtop"><div class="msearch">'+svg("map")+'<span id="mcount">Москва</span><small>МосМесто</small></div><div class="mchips">'+chips+'</div></div><div class="mnote" id="mnote">Подложка карты загружается из интернета. Без сети видны только метки.</div><button class="mfab" data-act="fit" aria-label="Показать все">'+svg("web")+'</button><button class="mfab acc" id="locb" data-act="locate" aria-label="Где я">'+svg("near")+'</button><div class="mcar" id="mcar"></div>';
+  el.innerHTML='<div id="mapc"></div><div class="mtop"><div class="msearch">'+svg("map")+'<span id="mcount">Москва</span><small>МосМесто</small></div><div class="mchips">'+chips+'</div></div><div class="mnote" id="mnote">Не удалось загрузить подложку карты. Метки помещений доступны.</div><button class="mfab" data-act="fit" aria-label="Показать все">'+svg("web")+'</button><button class="mfab acc" id="locb" data-act="locate" aria-label="Где я">'+svg("near")+'</button><div class="mcar" id="mcar"></div>';
   map=L.map("mapc",{zoomControl:false,tap:true,zoomSnap:.5,preferCanvas:true,fadeAnimation:false,markerZoomAnimation:false}).setView([55.751,37.618],10.5);
-  map.attributionControl.setPrefix(false);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:1,referrerPolicy:"origin",attribution:"© OpenStreetMap"}).on("tileerror",function(){if(!tileWarned){tileWarned=true;var n=$("#mnote");if(n)n.classList.add("on")}}).addTo(map);
+  addReviewBasemap(map).on("error", function () { $("#mnote").classList.add("on"); });
   mapPinLayer=MosMapPins.create(map,LISTINGS,{onSelect:function(l){select(l.id,false);itemSheet(l.id);}});
   $("#mcar").addEventListener("scroll",function(){clearTimeout(carTimer);carTimer=setTimeout(function(){var c=$("#mcar"),w=c.firstChild?c.firstChild.getBoundingClientRect().width+12:1,i=Math.round(c.scrollLeft/w);if(carList[i]&&carList[i].id!==sel)select(carList[i].id,true)},140)});
   setTimeout(fitAll,120)
@@ -2003,8 +2012,8 @@ function routeOpen(id){var b=bookById(id),l=b&&item(b.itemId);if(!l||!l.lat){toa
   var d=km(P.lat,P.lng,l.lat,l.lng),car=Math.round(d*1.35/24*60+3),walk=Math.round(d*1.3/5*60);
   function info(c,w,dd,note){var x;if(x=$("#rt1"))x.textContent=c+" мин";if(x=$("#rt2"))x.textContent=w<90?w+" мин":(Math.round(w/6)/10)+" ч";if(x=$("#rt3"))x.textContent=dtxt(dd);if(x=$("#rnote")){var when=new Date(b.start||b.viewAt),lv=new Date(when.getTime()-(c+5)*60000);x.textContent=note+(when>new Date()?(lv<new Date()?" Выезжайте прямо сейчас, чтобы успеть к "+pad(when.getHours())+":"+pad(when.getMinutes())+".":" Выезжайте в "+pad(lv.getHours())+":"+pad(lv.getMinutes())+", чтобы успеть к "+pad(when.getHours())+":"+pad(when.getMinutes())+" (на машине)."):"")}}
   info(car,walk,d,"Время ориентировочное.");
-  var m=L.map("rmap",{zoomControl:false,attributionControl:false});T.map=m;
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,referrerPolicy:"origin"}).addTo(m);
+  var m=L.map("rmap",{zoomControl:false});T.map=m;
+  addReviewBasemap(m);
   L.marker([P.lat,P.lng],{icon:L.divIcon({className:"",html:'<div class="me-dot"></div>',iconSize:[0,0]}),interactive:false}).addTo(m);
   L.marker([l.lat,l.lng],{icon:L.divIcon({className:"",html:'<div class="pin" style="--c:#2f8bff">Здесь</div>',iconSize:[0,0]}),interactive:false}).addTo(m);
   var line=L.polyline([[P.lat,P.lng],[l.lat,l.lng]],{color:"#2f8bff",weight:4,dashArray:"2 9",opacity:.9}).addTo(m);
