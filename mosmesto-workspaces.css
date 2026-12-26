@@ -143,7 +143,37 @@ body:is([data-page="business"],[data-page="landlords"],[data-page="app"]) .ms-se
 .ms-document-head h2 { margin:0; font-size:clamp(1rem,3vw,1.25rem); }
 .ms-document-footer { position:sticky; bottom:0; justify-content:flex-end; border-top:1px solid var(--ms-design-edge); }
 .ms-document-sheet { padding:12px; background:var(--surface-2); }
-.ms-document-sheet canvas { display:block; width:100%; height:auto; background:var(--ms-paper); }
+#ms-rental-status { flex:1; color:var(--muted); font-size:.84rem; }
+.ms-document-paper {
+  padding:clamp(16px,5vw,36px);
+  background:#fff;
+  color:#1c3029;
+  border-top:5px solid #285947;
+  overflow-wrap:anywhere;
+}
+.ms-paper-brand { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px 12px; padding-bottom:12px; border-bottom:1px solid #d5e0d9; color:#285947; }
+.ms-paper-brand strong { font-size:1.13rem; }
+.ms-paper-brand span { font-size:.68rem; font-weight:750; text-transform:uppercase; }
+.ms-document-paper h3 { margin:18px 0 5px; font-size:clamp(1.25rem,4vw,1.8rem); line-height:1.16; }
+.ms-document-paper .ms-paper-meta { margin:0; color:#51665c; }
+.ms-document-paper section { margin-top:17px; }
+.ms-document-paper h4 { margin:0 0 6px; color:#285947; font-size:1rem; }
+.ms-document-paper p { margin:6px 0 0; font-size:.88rem; line-height:1.42; }
+.ms-document-paper dl { margin:0; }
+.ms-document-paper dl div { display:grid; grid-template-columns:minmax(90px,31%) minmax(0,1fr); gap:8px; padding:5px 0; border-bottom:1px solid #e1ebe4; font-size:.86rem; }
+.ms-document-paper dt { color:#51665c; }
+.ms-document-paper dd { margin:0; font-weight:620; }
+.ms-document-paper table { width:100%; border-collapse:collapse; font-size:.86rem; }
+.ms-document-paper :is(th,td) { text-align:left; padding:7px; border-bottom:1px solid #e1ebe4; }
+.ms-document-paper :is(thead,tfoot) { background:#edf4ee; }
+.ms-document-paper :not(thead) th { font-weight:750; }
+.ms-document-paper table:has(tfoot) :is(td,th):last-child { text-align:right; }
+.ms-document-paper tfoot td { font-weight:750; }
+.ms-paper-line { height:18px; border-bottom:1px solid #b5c8bb; }
+.ms-document-paper .ms-paper-notice { padding:9px; margin-top:16px; background:#edf4ee; color:#285947; font-weight:650; }
+.ms-paper-signatures { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:35px; }
+.ms-paper-signatures span { border-top:1px solid #769286; padding-top:5px; font-size:.78rem; }
+.ms-document-paper footer { margin-top:27px; padding-top:8px; border-top:1px solid #d5e0d9; font-size:.76rem; color:#51665c; }
 
 .ll-fields .field label, .ms-area-calculator label { display:grid; gap:4px; font-size:.88rem; font-weight:620; }
 .ll-fields input, .ll-fields select { width:100%; min-width:0; }

@@ -6045,24 +6045,24 @@ var qrcode = function() {
 
   // lat, lng — координаты на карте; hourPrice — цена часа для краткосрочной аренды офисов
   var LISTINGS = [
-    { id: "office-center", cardDetail: "До 20 человек, потолки 3,2 м", hourPrice: 3500, lat: 55.7495, lng: 37.5395, pic: "pic-o-city", type: "office", title: "Офис в Москва-Сити с панорамным видом", price: 350000, unit: "мес", area: 120, people: 20, metro: "Выставочная", district: "ЦАО", metroMin: 3, highwayKm: 0.5, power: 30, ceiling: 3.2, water: 2, vent: true, heat: true },
-    { id: "office-tverskaya", cardDetail: "До 14 человек, потолки 3,4 м", hourPrice: 2800, lat: 55.7652, lng: 37.6058, pic: "pic-o-premium", type: "office", title: "Офис на Тверской, 21", price: 280000, unit: "мес", area: 85, people: 14, metro: "Пушкинская", district: "ЦАО", metroMin: 2, highwayKm: 1.2, power: 20, ceiling: 3.4, water: 1, vent: true, heat: true },
-    { id: "office-chistye", cardDetail: "До 10 человек, есть вентиляция", hourPrice: 1500, lat: 55.7642, lng: 37.6402, pic: "pic-o-classic", type: "office", title: "Офис у Чистых прудов", price: 150000, unit: "мес", area: 55, people: 10, metro: "Чистые пруды", district: "ЦАО", metroMin: 4, highwayKm: 1.5, power: 15, ceiling: 3, water: 1, vent: true, heat: true },
-    { id: "office-savelovskaya", cardDetail: "До 12 человек, есть вентиляция", hourPrice: 1200, lat: 55.793, lng: 37.5862, pic: "pic-o-green", type: "office", title: "Офис в БЦ класса B", price: 120000, unit: "мес", area: 70, people: 12, metro: "Савёловская", district: "САО", metroMin: 6, highwayKm: 0.8, power: 15, ceiling: 3, water: 1, vent: true, heat: true },
-    { id: "office-chkalovskaya", cardDetail: "Потолки 3,1 м, есть вентиляция", hourPrice: 1900, lat: 55.757, lng: 37.6615, pic: "pic-o-small", type: "office", title: "Офис на 10–15 человек у Курского вокзала", price: 190000, unit: "мес", area: 75, people: 15, metro: "Чкаловская", district: "ЦАО", metroMin: 2, highwayKm: 0.6, power: 20, ceiling: 3.1, water: 1, vent: true, heat: true },
+    { id: "office-center", cardDetail: "Есть вентиляция и отопление", hourPrice: 3500, lat: 55.7495, lng: 37.5395, pic: "pic-o-city", type: "office", title: "Офис в Москва-Сити с панорамным видом", price: 350000, unit: "мес", area: 120, people: 20, metro: "Выставочная", district: "ЦАО", metroMin: 3, highwayKm: 0.5, power: 30, ceiling: 3.2, water: 2, vent: true, heat: true },
+    { id: "office-tverskaya", cardDetail: "Есть вентиляция и отопление", hourPrice: 2800, lat: 55.7652, lng: 37.6058, pic: "pic-o-premium", type: "office", title: "Офис на Тверской, 21", price: 280000, unit: "мес", area: 85, people: 14, metro: "Пушкинская", district: "ЦАО", metroMin: 2, highwayKm: 1.2, power: 20, ceiling: 3.4, water: 1, vent: true, heat: true },
+    { id: "office-chistye", cardDetail: "Есть вентиляция", hourPrice: 1500, lat: 55.7642, lng: 37.6402, pic: "pic-o-classic", type: "office", title: "Офис у Чистых прудов", price: 150000, unit: "мес", area: 55, people: 10, metro: "Чистые пруды", district: "ЦАО", metroMin: 4, highwayKm: 1.5, power: 15, ceiling: 3, water: 1, vent: true, heat: true },
+    { id: "office-savelovskaya", cardDetail: "Есть вентиляция", hourPrice: 1200, lat: 55.793, lng: 37.5862, pic: "pic-o-green", type: "office", title: "Офис в БЦ класса B", price: 120000, unit: "мес", area: 70, people: 12, metro: "Савёловская", district: "САО", metroMin: 6, highwayKm: 0.8, power: 15, ceiling: 3, water: 1, vent: true, heat: true },
+    { id: "office-chkalovskaya", cardDetail: "Есть вентиляция", hourPrice: 1900, lat: 55.757, lng: 37.6615, pic: "pic-o-small", type: "office", title: "Офис на 10–15 человек у Курского вокзала", price: 190000, unit: "мес", area: 75, people: 15, metro: "Чкаловская", district: "ЦАО", metroMin: 2, highwayKm: 0.6, power: 20, ceiling: 3.1, water: 1, vent: true, heat: true },
     { id: "coworking", cardDetail: "Рабочее место с помесячной оплатой", lat: 55.7768, lng: 37.5845, type: "coworking", title: "Рабочее место в коворкинге", price: 18000, unit: "мес", area: 6, people: 30, metro: "Белорусская", district: "ЦАО", metroMin: 5, highwayKm: 0.3, power: 1, ceiling: 3.2, water: 0, vent: true, heat: true },
     { id: "hall-12", cardDetail: "Есть вентиляция и отопление", lat: 55.7548, lng: 37.6572, pic: "pic-h-small", type: "hall", title: "Переговорная для деловых встреч (до 12 человек)", price: 2500, unit: "час", area: 30, people: 12, metro: "Чкаловская", district: "ЦАО", metroMin: 3, highwayKm: 0.6, power: 5, ceiling: 3, water: 0, vent: true, heat: true },
-    { id: "hall-40", cardDetail: "Потолки 4 м, есть вентиляция", lat: 55.7305, lng: 37.6385, pic: "pic-h-big", type: "hall", title: "Конференц-зал для деловых мероприятий (до 40 человек)", price: 6000, unit: "час", area: 90, people: 40, metro: "Павелецкая", district: "ЦАО", metroMin: 4, highwayKm: 0.4, power: 10, ceiling: 4, water: 1, vent: true, heat: true },
-    { id: "warehouse-a", cardDetail: "Потолки 12 м, мощность 150 кВт", lat: 55.634, lng: 37.66, pic: "pic-w-a", type: "warehouse", title: "Склад класса A, 1200 м²", price: 900000, unit: "мес", area: 1200, people: 0, metro: "Кантемировская", district: "ЮАО", metroMin: 15, highwayKm: 1, power: 150, ceiling: 12, water: 2, vent: true, heat: true },
-    { id: "warehouse-b", cardDetail: "Потолки 8 м, склад без отопления", lat: 55.7565, lng: 37.755, pic: "pic-w-b", type: "warehouse", title: "Склад класса B, 400 м²", price: 260000, unit: "мес", area: 400, people: 0, metro: "Шоссе Энтузиастов", district: "ВАО", metroMin: 10, highwayKm: 0.5, power: 60, ceiling: 8, water: 1, vent: true, heat: false },
-    { id: "warehouse-c", cardDetail: "Потолки 6 м, склад без отопления", lat: 55.8885, lng: 37.664, pic: "pic-w-c", type: "warehouse", title: "Склад класса C, 250 м²", price: 110000, unit: "мес", area: 250, people: 0, metro: "Медведково", district: "СВАО", metroMin: 12, highwayKm: 0.7, power: 30, ceiling: 6, water: 0, vent: false, heat: false },
-    { id: "shop-arbat", cardDetail: "Потолки 3,6 м, есть вентиляция", lat: 55.7505, lng: 37.596, pic: "pic-s-arbat", type: "shop", title: "Торговое помещение на Арбате", price: 450000, unit: "мес", area: 90, people: 0, metro: "Арбатская", district: "ЦАО", metroMin: 3, highwayKm: 1, power: 25, ceiling: 3.6, water: 1, vent: true, heat: true },
-    { id: "shop-sokol", cardDetail: "Потолки 3,3 м, мощность 15 кВт", lat: 55.8058, lng: 37.516, pic: "pic-s-street", type: "shop", title: "Стрит-ритейл у метро Сокол", price: 210000, unit: "мес", area: 65, people: 0, metro: "Сокол", district: "САО", metroMin: 1, highwayKm: 0.2, power: 15, ceiling: 3.3, water: 1, vent: true, heat: true },
-    { id: "shop-cheremushki", cardDetail: "Потолки 3,5 м, есть вентиляция", lat: 55.6705, lng: 37.556, pic: "pic-s-mall", type: "shop", title: "Помещение в ТЦ, 60 м²", price: 140000, unit: "мес", area: 60, people: 0, metro: "Новые Черёмушки", district: "ЮЗАО", metroMin: 5, highwayKm: 1.3, power: 15, ceiling: 3.5, water: 1, vent: true, heat: true },
-    { id: "catering-novoslob", cardDetail: "Две точки воды, мощность 40 кВт", lat: 55.7805, lng: 37.6025, pic: "pic-cafe", type: "catering", title: "Помещение под кафе, 110 м²", price: 320000, unit: "мес", area: 110, people: 0, metro: "Новослободская", district: "ЦАО", metroMin: 2, highwayKm: 0.9, power: 40, ceiling: 3.8, water: 2, vent: true, heat: true },
-    { id: "production-tekst", cardDetail: "Мощность 200 кВт, потолки 6 м", lat: 55.708, lng: 37.734, pic: "pic-production", type: "production", title: "Производственное помещение, 600 м²", price: 380000, unit: "мес", area: 600, people: 0, metro: "Текстильщики", district: "ЮВАО", metroMin: 9, highwayKm: 0.6, power: 200, ceiling: 6, water: 2, vent: true, heat: true },
-    { id: "office-krylatskoe", cardDetail: "До 25 человек, потолки 3,2 м", hourPrice: 2000, lat: 55.758, lng: 37.406, pic: "pic-o-park", type: "office", title: "Офис в бизнес-парке, 140 м²", price: 210000, unit: "мес", area: 140, people: 25, metro: "Крылатское", district: "ЗАО", metroMin: 8, highwayKm: 1.1, power: 35, ceiling: 3.2, water: 1, vent: true, heat: true },
-    { id: "warehouse-szao", cardDetail: "Потолки 9 м, есть отопление", lat: 55.862, lng: 37.433, pic: "pic-w-cold", type: "warehouse", title: "Склад с рампой, 700 м²", price: 420000, unit: "мес", area: 700, people: 0, metro: "Планерная", district: "СЗАО", metroMin: 14, highwayKm: 0.4, power: 80, ceiling: 9, water: 1, vent: true, heat: true },
+    { id: "hall-40", cardDetail: "Есть вентиляция и отопление", lat: 55.7305, lng: 37.6385, pic: "pic-h-big", type: "hall", title: "Конференц-зал для деловых мероприятий (до 40 человек)", price: 6000, unit: "час", area: 90, people: 40, metro: "Павелецкая", district: "ЦАО", metroMin: 4, highwayKm: 0.4, power: 10, ceiling: 4, water: 1, vent: true, heat: true },
+    { id: "warehouse-a", cardDetail: "Отапливаемый склад", lat: 55.634, lng: 37.66, pic: "pic-w-a", type: "warehouse", title: "Склад класса A, 1200 м²", price: 900000, unit: "мес", area: 1200, people: 0, metro: "Кантемировская", district: "ЮАО", metroMin: 15, highwayKm: 1, power: 150, ceiling: 12, water: 2, vent: true, heat: true },
+    { id: "warehouse-b", cardDetail: "Склад без отопления", lat: 55.7565, lng: 37.755, pic: "pic-w-b", type: "warehouse", title: "Склад класса B, 400 м²", price: 260000, unit: "мес", area: 400, people: 0, metro: "Шоссе Энтузиастов", district: "ВАО", metroMin: 10, highwayKm: 0.5, power: 60, ceiling: 8, water: 1, vent: true, heat: false },
+    { id: "warehouse-c", cardDetail: "Склад без отопления", lat: 55.8885, lng: 37.664, pic: "pic-w-c", type: "warehouse", title: "Склад класса C, 250 м²", price: 110000, unit: "мес", area: 250, people: 0, metro: "Медведково", district: "СВАО", metroMin: 12, highwayKm: 0.7, power: 30, ceiling: 6, water: 0, vent: false, heat: false },
+    { id: "shop-arbat", cardDetail: "Есть вентиляция", lat: 55.7505, lng: 37.596, pic: "pic-s-arbat", type: "shop", title: "Торговое помещение на Арбате", price: 450000, unit: "мес", area: 90, people: 0, metro: "Арбатская", district: "ЦАО", metroMin: 3, highwayKm: 1, power: 25, ceiling: 3.6, water: 1, vent: true, heat: true },
+    { id: "shop-sokol", cardDetail: "Есть вентиляция и отопление", lat: 55.8058, lng: 37.516, pic: "pic-s-street", type: "shop", title: "Стрит-ритейл у метро Сокол", price: 210000, unit: "мес", area: 65, people: 0, metro: "Сокол", district: "САО", metroMin: 1, highwayKm: 0.2, power: 15, ceiling: 3.3, water: 1, vent: true, heat: true },
+    { id: "shop-cheremushki", cardDetail: "Есть вентиляция", lat: 55.6705, lng: 37.556, pic: "pic-s-mall", type: "shop", title: "Помещение в ТЦ, 60 м²", price: 140000, unit: "мес", area: 60, people: 0, metro: "Новые Черёмушки", district: "ЮЗАО", metroMin: 5, highwayKm: 1.3, power: 15, ceiling: 3.5, water: 1, vent: true, heat: true },
+    { id: "catering-novoslob", cardDetail: "Две точки подключения воды", lat: 55.7805, lng: 37.6025, pic: "pic-cafe", type: "catering", title: "Помещение под кафе, 110 м²", price: 320000, unit: "мес", area: 110, people: 0, metro: "Новослободская", district: "ЦАО", metroMin: 2, highwayKm: 0.9, power: 40, ceiling: 3.8, water: 2, vent: true, heat: true },
+    { id: "production-tekst", cardDetail: "Есть вентиляция и отопление", lat: 55.708, lng: 37.734, pic: "pic-production", type: "production", title: "Производственное помещение, 600 м²", price: 380000, unit: "мес", area: 600, people: 0, metro: "Текстильщики", district: "ЮВАО", metroMin: 9, highwayKm: 0.6, power: 200, ceiling: 6, water: 2, vent: true, heat: true },
+    { id: "office-krylatskoe", cardDetail: "Есть вентиляция и отопление", hourPrice: 2000, lat: 55.758, lng: 37.406, pic: "pic-o-park", type: "office", title: "Офис в бизнес-парке, 140 м²", price: 210000, unit: "мес", area: 140, people: 25, metro: "Крылатское", district: "ЗАО", metroMin: 8, highwayKm: 1.1, power: 35, ceiling: 3.2, water: 1, vent: true, heat: true },
+    { id: "warehouse-szao", cardDetail: "Рампа · есть отопление", lat: 55.862, lng: 37.433, pic: "pic-w-cold", type: "warehouse", title: "Склад с рампой, 700 м²", price: 420000, unit: "мес", area: 700, people: 0, metro: "Планерная", district: "СЗАО", metroMin: 14, highwayKm: 0.4, power: 80, ceiling: 9, water: 1, vent: true, heat: true },
     { id: "podcast-mayak", cardDetail: "Два микрофона, микшер и звукорежиссёр", pic: "pic-pc-18", lat: 55.7702, lng: 37.5948, type: "podcast", title: "Подкаст-студия на 2 голоса, 18 м²", price: 2500, unit: "час", area: 18, people: 3, metro: "Маяковская", district: "ЦАО", metroMin: 3, highwayKm: 0.3, power: 5, ceiling: 3, water: 0, vent: true, heat: true, equip: "2 студийных микрофона, микшер, мониторы, звукорежиссёр на записи" },
     { id: "podcast-bauman", cardDetail: "Четыре микрофона и три камеры 4K", pic: "pic-pc-28", lat: 55.7731, lng: 37.6802, type: "podcast", title: "Видеоподкаст-студия на 4 гостей, 28 м²", price: 3500, unit: "час", area: 28, people: 5, metro: "Бауманская", district: "ЦАО", metroMin: 4, highwayKm: 0.9, power: 8, ceiling: 3.2, water: 0, vent: true, heat: true, equip: "4 микрофона, 3 камеры 4K, студийный свет, монтаж записи" },
     { id: "podcast-dinamo", cardDetail: "Шесть микрофонов, четыре камеры и хромакей", pic: "pic-pc-45", lat: 55.7905, lng: 37.5575, type: "podcast", title: "Студия подкастов и стримов, 45 м²", price: 4500, unit: "час", area: 45, people: 8, metro: "Динамо", district: "САО", metroMin: 5, highwayKm: 0.4, power: 12, ceiling: 3.6, water: 1, vent: true, heat: true, equip: "6 микрофонов, 4 камеры, хромакей, трансляция в эфир" }
@@ -6445,7 +6445,7 @@ var qrcode = function() {
     var box = $("#fav-results");
     if (!box) return;
     var items = favs().map(function (id) { return LISTINGS.filter(function (l) { return l.id === id; })[0]; }).filter(Boolean);
-    box.innerHTML = items.map(listingCard).join("");
+    box.innerHTML = items.map(function (item, index) { return listingCard(item, index, "favorites"); }).join("");
     favPageState();
     var clear = $("#fav-clear");
     if (clear) clear.addEventListener("click", function () {
@@ -8203,121 +8203,118 @@ function msIdSuccess(isNew){
   }
   function bookingWhere(b) { var it = findItem(b.itemId); return (TYPES[b.type] || b.kind || "Помещение").toLowerCase() + (b.metro ? " у м. " + b.metro : it ? " у м. " + it.metro : ""); }
 
-  // PDF: страница рисуется на canvas (кириллица берётся из системного шрифта), затем кладётся в PDF как JPEG
-  function pdfFromCanvas(canvas) {
-    var jpeg = atob(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
-    var W = canvas.width, H = canvas.height, parts = [], offsets = [], length = 0;
-    function push(str) { var b = new Uint8Array(str.length); for (var i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 255; parts.push(b); length += b.length; }
-    function obj(n, body) { offsets[n] = length; push(n + " 0 obj\n" + body + "\nendobj\n"); }
-    push("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
-    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
-    obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-    obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
-    obj(4, "<< /Type /XObject /Subtype /Image /Width " + W + " /Height " + H + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n" + jpeg + "\nendstream");
-    var content = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
-    obj(5, "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
-    var xref = length, table = "xref\n0 6\n0000000000 65535 f \n";
-    for (var n = 1; n <= 5; n++) table += ("0000000000" + offsets[n]).slice(-10) + " 00000 n \n";
-    push(table + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF");
-    return new Blob(parts, { type: "application/pdf" });
-  }
   function rentalDocument(b, kind) {
-    var property=b.propertySnapshot || findItem(b.itemId) || {};
-    var tenant=b.tenant || {name:b.name,email:b.email,phone:b.phone};
-    var party=b.company ? companyParty(b.company) : [tenant.name,tenant.email,tenant.phone].filter(Boolean).join(" · ");
-    var object=[b.title || property.title,property.address,property.area && property.area+" м²",(b.metro||property.metro) && "м. "+(b.metro||property.metro)].filter(Boolean).join(", ");
-    var period=[b.start && new Date(b.start).toLocaleString("ru-RU"),b.until && new Date(b.until).toLocaleString("ru-RU")].filter(Boolean).join(" — ");
-    var date=b.created && Number.isFinite(Date.parse(b.created)) ? fmtDate(b.created) : "Дата оформления не указана";
-    var amount=kind==="invoice" ? b.amountDue : b.paid;
-    var payments=[
-      ["Аренда",b.rent],["Сервисный сбор",b.fee],["Оплата баллами",b.bonusSpent],
-      [kind==="invoice"?"К оплате":"Оплата по брони",amount]
-    ].filter(function(row){return row[1]!=null && (row[0]!=="Оплата баллами" || row[1]>0);});
-    var title={contract:"Договор аренды помещения",legal:"Договор аренды помещения",act:"Акт приёма-передачи",invoice:"Счёт на оплату"}[kind];
-    var sections=kind==="invoice" ? [
-      ["Получатель","МосМесто · демонстрационный поставщик","Банковские реквизиты в образце отсутствуют."],
-      ["Плательщик",party || "Реквизиты не указаны"],
-      ["Основание",object,period],
-      ["Назначение платежа","Оплата аренды по заказу № "+b.docNo+". Перевод по этому счёту не требуется."]
-    ] : [
-      ["1. Стороны","Арендодатель: собственник помещения. Реквизиты в демонстрации отсутствуют.","Арендатор: "+(party||"Данные не указаны")],
-      ["2. Помещение и срок",object,period]
-    ];
-    if (kind==="act") sections.push(
-      ["3. Комплектация и состояние","Заполняется при фактической передаче помещения."],
-      ["Замечания сторон","____________________________________________________________"]
-    );
-    if (kind==="contract" || kind==="legal") sections.push(
-      ["3. Порядок пользования","Доступ и комплектация согласуются при передаче. Арендатор возвращает помещение по завершении срока."],
-      ["4. Отмена и возврат", PLANS[b.plan]?.freeCancel ? "Бесплатная отмена не позднее чем за 24 часа до начала аренды." : "Условия отмены определяются тарифом бронирования."]
-    );
-    return {title:title, meta:"№ "+b.docNo+" · "+date+" · Москва", sections:sections, payments:kind==="act"?[]:payments, signatures:kind!=="invoice"};
-  }
-  function drawDoc(doc) {
-    var canvas=document.createElement("canvas"), width=1240, height=1754, left=84, right=width-left;
-    canvas.width=width;
-    canvas.height=height;
-    var context=canvas.getContext("2d"), y=94;
-    function text(value,font,color,x,baseline) {
-      context.font=font+" Arial, sans-serif";
-      context.fillStyle=color;
-      context.fillText(value,x,baseline);
-    }
-    function paragraph(value, font, color, lineHeight) {
-      context.font=font+" Arial, sans-serif";
-      var lines=[""];
-      Array.from(String(value || "")).forEach(function (char) {
-        var index=lines.length-1, line=lines[index];
-        if (context.measureText(line+char).width <= right-left) lines[index]+=char;
-        else {
-          var lastSpace=line.lastIndexOf(" ");
-          if(lastSpace>0) { lines[index]=line.slice(0,lastSpace); lines.push(line.slice(lastSpace+1)+char); }
-          else lines.push(char);
-        }
-      });
-      lines.forEach(function(line){if(line){text(line,font,color,left,y);y+=lineHeight;}});
-    }
-    function rule(at) {
-      context.strokeStyle="#c6ced8";
-      context.beginPath(); context.moveTo(left,at); context.lineTo(right,at); context.stroke();
-    }
-    context.fillStyle="#fff"; context.fillRect(0,0,width,height);
-    text("МосМесто","bold 32px","#152840",left,y);
-    context.textAlign="right";
-    text("ДЕМОНСТРАЦИОННЫЙ ОБРАЗЕЦ","bold 22px","#515f71",right,y);
-    context.textAlign="left";
-    rule(y+24); y+=99;
-    paragraph(doc.title,"bold 43px","#111c2c",60);
-    paragraph(doc.meta,"26px","#515f71",37); y+=35;
-    doc.sections.forEach(function(section){
-      paragraph(section[0],"bold 27px","#111c2c",38);
-      section.slice(1).forEach(function(line){paragraph(line,"24px","#263546",32);});
-      y+=24;
+    var property = b.propertySnapshot || findItem(b.itemId) || {};
+    var tenant = b.tenant || { name:b.name, email:b.email, phone:b.phone };
+    var company = b.company;
+    var docNo = b.docNo || b.id || "не указан";
+    var invoice = kind === "invoice", act = kind === "act";
+    var dateFormat = new Intl.DateTimeFormat("ru-RU", {
+      day:"numeric", month:"long", year:"numeric", timeZone:"Europe/Moscow"
     });
-    if(doc.payments.length) {
-      y+=11;
-      doc.payments.forEach(function(row,index){
-        var total=index===doc.payments.length-1;
-        if(total){rule(y-28); y+=13;}
-        var font=total?"bold 28px":"25px";
-        text(row[0],font,"#111c2c",left,y);
-        context.textAlign="right";
-        text(money(Number(row[1])),font,"#111c2c",right,y);
-        context.textAlign="left";y+=43;
+    var timeFormat = new Intl.DateTimeFormat("ru-RU", {
+      hour:"2-digit", minute:"2-digit", timeZone:"Europe/Moscow"
+    });
+    function date(value) {
+      return value && Number.isFinite(Date.parse(value)) ? dateFormat.format(new Date(value)) : "";
+    }
+    function dateTime(value) {
+      return date(value) ? date(value) + ", " + timeFormat.format(new Date(value)) + " мск" : "";
+    }
+
+    var parties = company ? [
+      [invoice ? "Плательщик" : "Арендатор", company.companyName || "Название не указано"],
+      ["Реквизиты", [company.inn && "ИНН " + company.inn, company.kpp && "КПП " + company.kpp,
+        company.ogrn && "ОГРН " + company.ogrn].filter(Boolean).join(" · ")],
+      ["Адрес организации", company.address],
+      ["Представитель", [company.name, company.position].filter(Boolean).join(", ")]
+    ] : [["Арендатор", tenant.name || "Имя не указано"]];
+    var contact = company || tenant;
+    parties.push(["Связь", [contact.email, contact.phone].filter(Boolean).join(" · ")]);
+    if (invoice) {
+      parties.unshift(["Получатель", "МосМесто · демонстрационный поставщик"]);
+    } else {
+      parties.push(["Арендодатель", "Собственник помещения · реквизиты в образце отсутствуют"]);
+    }
+
+    var period = date(b.start) && date(b.start) === date(b.until) ?
+      date(b.start) + " · " + timeFormat.format(new Date(b.start)) + "–" + timeFormat.format(new Date(b.until)) + " мск" :
+      [dateTime(b.start), dateTime(b.until)].filter(Boolean).join(" — ");
+    var blocks = [
+      { title:invoice ? "Получатель и плательщик" : "Стороны", fields:parties.filter(function(row){return row[1];}) },
+      { title:"Помещение и период", fields:[
+        ["Помещение", b.title || property.title || "Помещение не указано"],
+        ["Адрес", property.address],
+        ["Площадь и метро", [property.area && property.area + " м²", (b.metro || property.metro) && "м. " + (b.metro || property.metro)].filter(Boolean).join(" · ")],
+        ["Дата и время", period || "Не указаны"]
+      ].filter(function(row){return row[1];}) }
+    ];
+    if (act) {
+      blocks.push(
+        { title:"Состояние и комплектация", table:{ columns:["Что проверить","Отметка при передаче"],
+          rows:[["Помещение и мебель",""],["Оборудование",""],["Ключи и доступ",""]] } },
+        { title:"Замечания и время передачи", lines:2 }
+      );
+    } else {
+      var monthly = b.mode === "months" && Number(b.months) > 1;
+      var rent = monthly && b.rent != null ? Math.round(b.rent / b.months) : b.rent;
+      var rows = [[monthly ? "Аренда за первый месяц" : b.hours ? "Аренда (" + b.hours + " ч)" : "Аренда", rent],
+        [monthly ? "Сервисный сбор за первый месяц" : "Сервисный сбор", b.fee]];
+      if (b.bonusSpent > 0) rows.push(["Оплата баллами", -b.bonusSpent]);
+      rows = rows.filter(function(row){return row[1]!=null && Number.isFinite(Number(row[1]));})
+        .map(function(row){return [row[0], money(Number(row[1]))];});
+      var amount = invoice ? b.amountDue : b.paid;
+      var notes = (Array.isArray(b.discounts) ? b.discounts : []).filter(function(discount){
+        return discount && discount.label;
+      }).map(function(discount){
+        return discount.label + " учтена в стоимости аренды.";
       });
+      if (monthly && b.rent != null) notes.push("Аренда за весь срок с учётом скидок: " + money(Number(b.rent)) + ".");
+      blocks.push({title:invoice ? "Расчёт суммы" : "Стоимость бронирования",
+        table:{columns:["Наименование","Сумма"], rows:rows, total:[
+          invoice ? "Итого к оплате" : "Оплата по брони",
+          amount!=null && Number.isFinite(Number(amount)) ? money(Number(amount)) : "Сумма не указана"
+        ]}, notes:notes});
+      if (invoice) {
+        blocks.push({title:"Назначение платежа", notes:["Аренда помещения по бронированию № " + docNo + "."]});
+      } else {
+        blocks.push({title:"Доступ, отмена и возврат", notes:[
+          "Доступ и комплектация согласуются при передаче. Арендатор возвращает помещение по завершении срока.",
+          PLANS[b.plan]?.freeCancel ? "Бесплатная отмена не позднее чем за 24 часа до начала аренды." :
+            "Условия отмены определяются тарифом бронирования."
+        ]});
+      }
     }
-    if(doc.signatures){
-      var signatureY=Math.min(height-195,Math.max(1435,y+48));
-      text("Арендодатель   __________________","24px","#515f71",left,signatureY);
-      text("Арендатор   __________________","24px","#515f71",width/2+40,signatureY);
-    }
-    rule(height-139);
-    text("Образец для ознакомления. Без подписей и банковских реквизитов.","22px","#515f71",left,height-90);
-    return canvas;
+    return {
+      title:invoice ? "Счёт на оплату" : act ? "Акт приёма-передачи" : "Договор аренды помещения",
+      meta:"№ " + docNo + " · " + (date(b.created) || "Дата оформления не указана") + " · Москва",
+      blocks:blocks, signatures:!invoice,
+      notice:invoice ? "Демонстрационный счёт. Перевод по этому счёту не требуется." : ""
+    };
+  }
+  function rentalDocumentMarkup(doc) {
+    return "<article class='ms-document-paper'><div class='ms-paper-brand'><strong>МосМесто</strong>" +
+      "<span>Демонстрационный образец</span></div><h3>" + esc(doc.title) + "</h3><p class='ms-paper-meta'>" +
+      esc(doc.meta) + "</p>" + doc.blocks.map(function(block) {
+        var fields = block.fields ? "<dl>" + block.fields.map(function(row) {
+          return "<div><dt>" + esc(row[0]) + "</dt><dd>" + esc(row[1]) + "</dd></div>";
+        }).join("") + "</dl>" : "";
+        var table = block.table ? "<table><thead><tr>" + block.table.columns.map(function(column) {
+          return "<th scope='col'>" + esc(column) + "</th>";
+        }).join("") + "</tr></thead><tbody>" + block.table.rows.map(function(row) {
+          return "<tr><td>" + esc(row[0]) + "</td><td>" + esc(row[1]) + "</td></tr>";
+        }).join("") + "</tbody>" + (block.table.total ? "<tfoot><tr><th scope='row'>" +
+          esc(block.table.total[0]) + "</th><td>" + esc(block.table.total[1]) + "</td></tr></tfoot>" : "") + "</table>" : "";
+        var notes = (block.notes || []).map(function(note){return "<p>" + esc(note) + "</p>";}).join("");
+        var lines = "<div class='ms-paper-line' aria-hidden='true'></div>".repeat(block.lines || 0);
+        return "<section><h4>" + esc(block.title) + "</h4>" + fields + table + notes + lines + "</section>";
+      }).join("") + (doc.notice ? "<p class='ms-paper-notice'>" + esc(doc.notice) + "</p>" : "") +
+      (doc.signatures ? "<div class='ms-paper-signatures'><span>Арендодатель</span><span>Арендатор</span></div>" : "") +
+      "<footer>Образец для ознакомления</footer></article>";
   }
   function fileName(b, kind) {
     var names={act:"Акт_приёма-передачи",invoice:"Счёт",legal:"Договор_организации",contract:"Договор_аренды"};
-    return names[kind]+"_"+b.docNo+".pdf";
+    return names[kind]+"_"+(b.docNo || b.id || "образец")+".pdf";
   }
   function documentsFor(b) {
     if (b.invoicePending) return ["invoice"];
@@ -8332,11 +8329,25 @@ function msIdSuccess(isNew){
   }
   function openRentalDocument(b,kind) {
     var dialog=$("#ms-rental-document");
-    var doc=rentalDocument(b,kind), canvas=drawDoc(doc);
-    canvas.setAttribute("aria-label",doc.title+" "+doc.meta);
-    $("#ms-rental-title",dialog).textContent=doc.title;
-    $(".ms-document-sheet",dialog).replaceChildren(canvas);
-    $("#ms-rental-download",dialog).onclick=function(){download(pdfFromCanvas(canvas),fileName(b,kind));};
+    var doc = rentalDocument(b,kind), save = $("#ms-rental-download",dialog);
+    var status = $("#ms-rental-status",dialog);
+    $("#ms-rental-title",dialog).textContent = doc.title;
+    $(".ms-document-sheet",dialog).innerHTML = rentalDocumentMarkup(doc);
+    status.textContent = "";
+    save.disabled = false;
+    save.onclick = async function () {
+      save.disabled = true;
+      status.textContent = "Готовим PDF…";
+      try {
+        var pdf = await import("./rental-document-pdf.js?v=1");
+        download(await pdf.createRentalPdf(doc), fileName(b,kind));
+        status.textContent = "";
+      } catch (error) {
+        status.textContent = "Не удалось создать PDF. Попробуйте ещё раз.";
+      } finally {
+        save.disabled = false;
+      }
+    };
     dialog.showModal();
     dialog.scrollTop=0;
   }
@@ -8366,10 +8377,6 @@ function msIdSuccess(isNew){
     var rep=companyRepresentative(u), fallback=contact || {};
     return {companyName:u.companyName,inn:u.inn,kpp:u.kpp,ogrn:u.ogrn,address:u.address,
       name:rep.name || fallback.name,position:rep.position,email:rep.email || fallback.email || u.email,phone:rep.phone || fallback.phone};
-  }
-  function companyParty(c) {
-    var person = [c.name, c.position].filter(Boolean).join(", ");
-    return [c.companyName, "ИНН " + c.inn, c.kpp && "КПП " + c.kpp, c.ogrn && "ОГРН " + c.ogrn, c.address, person && "Представитель: " + person].filter(Boolean).join(" · ");
   }
   function companyOrderState(b, now) {
     if (b.cancelled) return "cancelled";
@@ -8852,7 +8859,7 @@ function msIdSuccess(isNew){
 
   // ---------- поиск ----------
   var MS_LIST_PHOTOS={"pic-office":"site-photo-ba13474b1e7b.webp","pic-coworking":"site-photo-ddd7a3c52d71.webp","pic-hall":"site-photo-8f22fdd292e6.webp","pic-warehouse":"site-photo-0bfdd3872e22.webp","pic-o-city":"mos-cover-modern-office-center.webp","pic-o-premium":"mos-cover-modern-office-tverskaya.webp","pic-o-classic":"mos-cover-modern-office-chistye.webp","pic-o-green":"mos-cover-modern-office-savelovskaya.webp","pic-o-small":"mos-cover-modern-office-chkalovskaya.webp","pic-w-a":"mos-cover-warehouse-kantemirovskaya.webp","pic-w-b":"mos-cover-warehouse-b.webp","pic-w-c":"mos-cover-warehouse-c.webp","pic-w-cold":"mos-cover-warehouse-szao.webp","pic-production":"mos-cover-production-tekst.webp","pic-h-small":"mos-cover-modern-hall-12.webp","pic-h-big":"mos-cover-modern-hall-40.webp","pic-s-arbat":"mos-cover-shop-arbat.webp","pic-s-street":"mos-cover-shop-sokol.webp","pic-cafe":"mos-cover-modern-catering-novoslob.webp","pic-s-mall":"mos-cover-shop-cheremushki.webp","pic-o-park":"mos-cover-modern-office-krylatskoe.webp","pic-pc-18":"site-photo-a41b0e026605.webp","pic-pc-28":"site-photo-b498400179a4.webp","pic-pc-45":"site-photo-4f9eb3283ec0.webp"};
-  function listingCard(l, index) {
+  function listingCard(l, index, layout) {
     var picClass = l.pic || TYPE_PICS[l.type];
     var photo = l.photo || MS_LIST_PHOTOS[picClass];
     var category = l.business ? MosBusinessCatalog.categories[l.category] : TYPES[l.type];
@@ -8863,11 +8870,27 @@ function msIdSuccess(isNew){
       (index < 3 ? "eager" : "lazy") + "' fetchpriority='" + (index < 3 ? "auto" : "low") + "'>" : "";
     var secondaryPrice = l.hourPrice ? "<p class='ms-price-alternative'>или " + money(l.hourPrice) + " за час</p>" : "";
     var detail = l.business ? l.equip : l.cardDetail;
+    var title = "<h4><a" + itemLink + ">" + esc(l.title) + "</a></h4>";
+    var photoPanel = "<div class='pic " + picClass + (photo ? " ms-native-photo" : "") + "'>" +
+      cover + "<span class='tag'>" + esc(category) + "</span>" + (l.business ? "" : favButton(l.id)) + "</div>";
+    if (layout !== "favorites") {
+      var nearbyMetro = l.metro && Number.isFinite(l.metroMin) ?
+        "<span class='ms-catalog-walk'>· " + l.metroMin + " мин пешком</span>" : "";
+      var capacity = l.people > 0 ?
+        "<span><svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8' r='3'/><path d='M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4'/></svg>До " + l.people.toLocaleString("ru-RU") + " чел.</span>" : "";
+      return "<div class='listing ms-catalog-card' data-id='" + l.id + "'>" + photoPanel +
+        "<div class='body'>" + title +
+        "<div class='meta ms-card-location'>" + MosMetroCardLabel(l.metro) + nearbyMetro + "</div>" +
+        "<div class='ms-catalog-spec'><div class='ms-catalog-facts'>" +
+        "<span><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5'/></svg>" + l.area.toLocaleString("ru-RU") + " м²</span>" +
+        capacity + "</div>" + (detail ? "<p class='ms-card-detail'>" + esc(detail) + "</p>" : "") + "</div>" +
+        "<div class='ms-catalog-footer'><div><div class='price'>" + money(l.price) +
+        " <span>/ " + (l.unit === "час" ? "час" : "мес.") + "</span></div>" + secondaryPrice + "</div>" +
+        "<a class='btn black card-open'" + itemLink + ">Подробнее<svg class='arr' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12h14m-6-6 6 6-6 6'/></svg></a></div></div></div>";
+    }
     var detailLine = detail ? "<p class='ms-card-detail'>" + esc(detail) + "</p>" : "";
     var meta = esc(l.district) + (l.business ? " · до " + l.people + " чел." : "");
-    return "<div class='listing' data-id='" + l.id + "'><div class='pic " + picClass + (photo ? " ms-native-photo" : "") + "'>" +
-      cover + "<span class='tag'>" + esc(category) + "</span>" + (l.business ? "" : favButton(l.id)) +
-      "</div><div class='body'><h4><a" + itemLink + ">" + esc(l.title) + "</a></h4>" +
+    return "<div class='listing' data-id='" + l.id + "'>" + photoPanel + "<div class='body'>" + title +
       detailLine + MosListingSummary(l.area, money(l.price), l.unit, l.metroMin) + secondaryPrice + "<div class='meta ms-card-location'>" + MosMetroCardLabel(l.metro) + "<span>" + meta + "</span></div>" +
       "<a class='btn black card-open'" + itemLink + "><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0'/><path d='M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6'/></svg>Посмотреть<svg class='arr' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12h14'/><path d='M13 6l6 6l-6 6'/></svg></a></div></div>";
   }
@@ -10343,7 +10366,7 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 <dialog id="ms-rental-document" aria-labelledby="ms-rental-title">
   <header class="ms-document-head"><h2 id="ms-rental-title">Документ</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></header>
   <div class="ms-document-sheet"></div>
-  <footer class="ms-document-footer"><button class="btn black" type="button" id="ms-rental-download">Скачать PDF</button></footer>
+  <footer class="ms-document-footer"><span id="ms-rental-status" role="status"></span><button class="btn black" type="button" id="ms-rental-download">Скачать PDF</button></footer>
 </dialog>
 <link rel="stylesheet" href="spaceik-mos.css?v=full-site-tour">
 <link rel="stylesheet" href="spaceik-tour-layout.css">
@@ -10352,9 +10375,112 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 <link rel="stylesheet" href="mosmesto-site-design.css?v=tariff-colors">
 <link rel="stylesheet" href="account-button.css">
 <link rel="stylesheet" href="service-sections.css">
-<link rel="stylesheet" href="mosmesto-workspaces.css">
+<link rel="stylesheet" href="mosmesto-workspaces.css?v=rental-documents">
 <link rel="stylesheet" href="business-photo-preview.css">
 <link rel="stylesheet" href="mosmesto-appearance.css">
+<style id="ms-catalog-cards">
+@layer mosmesto-design {
+  :root[data-ms-style] body main .listing[data-id].ms-catalog-card .pic {
+    aspect-ratio: 2.45 !important;
+    margin: 8px 8px 0;
+    border-radius: max(5px, calc(var(--ms-radius-panel) - 9px)) !important;
+  }
+  :root[data-ms-style] body main .listing[data-id].ms-catalog-card .tag {
+    max-width: calc(100% - 65px);
+    left: 10px;
+    top: 10px;
+    padding: 5px 10px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: var(--surface) !important;
+    color: var(--fg) !important;
+    font-weight: 700;
+  }
+}
+:root[data-ms-style="original"] .ms-catalog-card {
+  --ms-action: #235641;
+  --button-fill: var(--ms-action);
+  --ms-ink-accent: #35654f;
+}
+:root[data-ms-style="original"][data-theme="dark"] .ms-catalog-card {
+  --ms-action: #286049;
+  --ms-ink-accent: #9dc9b3;
+}
+.listing[data-id].ms-catalog-card { color: var(--fg); }
+.listing[data-id].ms-catalog-card .body { padding: 10px 15px 13px; gap: 7px; }
+.listing[data-id].ms-catalog-card h4 {
+  font-size: calc(clamp(18px, 1.65vw, 22px) * var(--ms-font-scale,1));
+  line-height: 1.19;
+  min-height: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.ms-catalog-card h4 a { color: inherit; }
+.ms-catalog-card .ms-card-location {
+  align-items: baseline;
+  flex-wrap: nowrap;
+  gap: 6px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.ms-catalog-card .ms-card-metro { align-items: baseline; line-height: inherit; }
+.ms-catalog-card .ms-catalog-walk { flex: none; white-space: nowrap; }
+.ms-catalog-card .ms-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ms-catalog-card .ms-card-metro-icon {
+  width: 8px;
+  height: 8px;
+  font-size: 0;
+  border-radius: 50%;
+  background: var(--ms-station-accent, var(--acc));
+  box-shadow: none;
+}
+.ms-catalog-spec, .ms-catalog-facts, .ms-catalog-facts span {
+  display: flex;
+  align-items: baseline;
+  gap: 5px 10px;
+}
+.ms-catalog-spec, .ms-catalog-facts { flex-wrap: wrap; }
+.ms-catalog-spec { justify-content: space-between; }
+.ms-catalog-facts { font-size: calc(13px * var(--ms-font-scale,1)); font-weight: 700; }
+.ms-catalog-facts span { align-items: center; gap: 5px; }
+.ms-catalog-facts svg { width: 15px; height: 15px; fill: none; stroke: var(--ms-ink-accent); stroke-width: 1.7; stroke-linecap: round; }
+body .listing.ms-catalog-card .ms-card-detail { margin: 0; font-size: calc(12px * var(--ms-font-scale,1)); }
+.ms-catalog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px 10px;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--ms-design-edge);
+}
+.listing[data-id].ms-catalog-card .price {
+  font-size: calc(clamp(20px, 1.8vw, 24px) * var(--ms-font-scale,1));
+  font-weight: 800;
+  line-height: 1.18;
+  min-height: 0;
+}
+.ms-catalog-card .price span { color: var(--muted); font-size: .56em; font-weight: 650; white-space: nowrap; }
+.ms-catalog-card .ms-price-alternative { padding-top: 3px; }
+.listing[data-id].ms-catalog-card .card-open { width: auto; min-height: 40px; margin: 0 0 0 auto; padding: 8px 11px; gap: 6px; }
+.ms-catalog-card .card-open .arr { width: 15px; }
+@media (min-width: 601px) {
+  .listing[data-id].ms-catalog-card h4 { min-height: 2.38em; }
+}
+@media (max-width: 600px) {
+  :root[data-ms-style] body main .listing[data-id].ms-catalog-card .pic { aspect-ratio: 2.15 !important; }
+  .listing[data-id].ms-catalog-card .card-open { min-height: 44px; }
+  .ms-catalog-card .fav-btn { width: 44px; height: 44px; }
+}
+</style>
 <style>
 .spaceik-address-field{margin:0 0 16px}
 .spaceik-address-field label,.spaceik-address-field small{display:block}
