@@ -3187,11 +3187,11 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
           </div>
           <div class="grid c2 tight-grid" data-pane="hours">
             <div class="field"><label for="b-hdate">Дата</label><input class="input" id="b-hdate" name="hdate" type="date" data-v="date"><div class="error-text"></div></div>
-            <div class="field"><label for="b-hstart">Начало</label><select class="input" id="b-hstart" name="hstart"></select></div>
+            <div class="field"><label for="b-hstart">Начало, мск</label><select class="input" id="b-hstart" name="hstart"></select></div>
             <div class="field"><label for="b-hours">Сколько часов</label><select class="input" id="b-hours" name="hours"></select></div>
           </div>
           <div class="grid c2 tight-grid" data-pane="months">
-            <div class="field"><label for="b-mdate">Дата заезда</label><input class="input" id="b-mdate" name="mdate" type="date" data-v="date"><div class="error-text"></div></div>
+            <div class="field"><label for="b-mdate">Заезд в 09:00 мск</label><input class="input" id="b-mdate" name="mdate" type="date" data-v="date"><div class="error-text"></div></div>
             <div class="field"><label for="term">Срок аренды</label><select class="input" id="term" name="term"><option value="1">1 месяц</option><option value="3">3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select></div>
           </div>
           <div class="discount-note" id="discount-note"></div>
@@ -6293,7 +6293,10 @@ var qrcode = function() {
 
   // брони и заявки; «активная» бронь — оплаченная и ещё не закончившаяся
   function bookings() { return store.get("bookings", []); }
-  function isBooking(b) { return !!b.until && !b.cancelled && !b.invoicePending; }
+  function isHallRequest(b) {
+    return b.status === "request" || (b.type === "hall" && b.paid == null && !!b.date && !!b.time);
+  }
+  function isBooking(b) { return !!b.until && !b.cancelled && !b.invoicePending && !b.viewAt && !isHallRequest(b); }
   function hasBookingOverlap(itemId, start, until, excludedId) {
     return bookings().some(function (b) {
       return (excludedId == null || b.id !== excludedId) && b.itemId === itemId && isBooking(b) &&
@@ -6515,17 +6518,20 @@ var qrcode = function() {
   var viewDay = -1, viewHour = -1;
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-  function slotDate(d, hour) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), hour, 0, 0); }
+  function slotDate(d, hour) { return moscowDate(moscowWallClock(d).toISOString().slice(0, 10), hour); }
   function viewDays() {
-    var out = [], b = new Date();
-    for (var i = 1; i <= 7; i++) out.push(new Date(b.getFullYear(), b.getMonth(), b.getDate() + i));
-    return out;
+    var firstDay = moscowDate(today(), 0).getTime();
+    return Array.from({length:7}, function(_, index) { return new Date(firstDay + (index + 1) * 86400000); });
   }
-  function dayLabel(d) { return cap(d.toLocaleDateString("ru-RU", { weekday: "short" })) + ", " + d.getDate() + " " + d.toLocaleDateString("ru-RU", { month: "short" }).replace(".", ""); }
-  function longLabel(d) { return cap(d.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" })) + ", " + pad2(d.getHours()) + ":00"; }
+  function dayLabel(d) {
+    return cap(d.toLocaleDateString("ru-RU", {weekday:"short",day:"numeric",month:"short",timeZone:"Europe/Moscow"}));
+  }
+  function longLabel(d) {
+    return cap(d.toLocaleDateString("ru-RU", {weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Moscow"})) + ", " + moscowTimeLabel(d) + " мск";
+  }
   // часть часов занята (стабильно для одного помещения и дня), плюс уже выбранные вами
   function viewBusy(itemId, d, hour) {
-    var key = itemId + "|" + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "|" + hour, h = 0;
+    var key = itemId + "|" + moscowWallClock(d).toISOString().slice(0, 10) + "|" + hour, h = 0;
     for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
     if (h % 4 === 0) return true;
     var t = slotDate(d, hour).getTime();
@@ -6539,7 +6545,7 @@ var qrcode = function() {
       "<div class='view-head'><h3 id='view-title'>Запись на просмотр</h3><p class='id-sub'>" + esc(item.title) + "<br>м. " + esc(item.metro) + "</p></div>" +
       "<form data-form='view' data-item='" + item.id + "'>" +
         "<div class='view-label'>День</div><div class='view-chips' id='view-days'>" + dayBtns + "</div>" +
-        "<div class='view-label'>Время</div><div class='view-chips' id='view-times'><span class='small muted'>Сначала выберите день</span></div>" +
+        "<div class='view-label'>Время, мск</div><div class='view-chips' id='view-times'><span class='small muted'>Сначала выберите день</span></div>" +
         "<div class='field'><input type='hidden' name='slot' data-v='viewslot'><div class='error-text'></div></div>" +
         "<div class='field'><input class='input' name='name' type='text' placeholder='Фамилия и имя' data-v='name' autocomplete='name'><div class='error-text'></div></div>" +
         "<div class='field'><div class='phone-wrap'><span class='cc'>+7</span><input class='input' name='phone' type='tel' inputmode='tel' placeholder='(000) 000-00-00' data-v='phone' data-mask='phone' autocomplete='tel-national'></div><div class='error-text'></div></div>" +
@@ -6561,8 +6567,7 @@ var qrcode = function() {
     if (el.value) { var err = el.parentNode.querySelector(".error-text"); if (err) err.textContent = ""; }
   }
   function viewIcs(item, d) {
-    function z(n) { return pad2(n); }
-    function stamp(x) { return x.getFullYear() + z(x.getMonth() + 1) + z(x.getDate()) + "T" + z(x.getHours()) + z(x.getMinutes()) + "00"; }
+    function stamp(x) { return x.toISOString().replace(/[-:]|\.\d{3}/g, ""); }
     function ics(s) { return String(s).replace(/[,;]/g, "\\$&"); }
     var end = new Date(d.getTime() + 3600000);
     var text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//МосМесто//RU", "BEGIN:VEVENT", "UID:" + Date.now() + "@mosspace",
@@ -6783,27 +6788,24 @@ var qrcode = function() {
   var CAL_MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
   var CAL_DOW = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
   function p2(n) { return n < 10 ? "0" + n : "" + n; }
-  function dayKey(d) { return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
   function hashStr(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function dayState(l, d) {
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-    if (d < today) return "past";
-    var nextDay = new Date(d);
-    nextDay.setDate(nextDay.getDate() + 1);
+    if (d < moscowDate(today(), 0)) return "past";
+    var nextDay = new Date(d.getTime() + 86400000);
     return hasBookingOverlap(l.id, d, nextDay) ? "mine" : "free";
   }
   function calGrid(l, y, m) {
-    var first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), h = "";
+    var first = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), h = "";
     CAL_DOW.forEach(function (x) { h += "<div class='ip-cal-dow'>" + x + "</div>"; });
     for (var i = 0; i < first; i++) h += "<div class='ip-day empty'></div>";
     for (var d = 1; d <= days; d++) {
-      var dt = new Date(y, m, d), st = dayState(l, dt);
-      h += "<button type='button' class='ip-day " + st + "' data-d='" + dayKey(dt) + "' data-st='" + st + "'>" + d + "</button>";
+      var key = y + "-" + p2(m + 1) + "-" + p2(d), st = dayState(l, moscowDate(key, 0));
+      h += "<button type='button' class='ip-day " + st + "' data-d='" + key + "' data-st='" + st + "'>" + d + "</button>";
     }
     return h;
   }
   function calMarkup(l) {
-    var n = new Date(), y = n.getFullYear(), m = n.getMonth();
+    var n = moscowWallClock(new Date()), y = n.getUTCFullYear(), m = n.getUTCMonth();
     return "<h2 class='ip-h'>Календарь бронирования</h2><div class='ip-card ip-cal' data-item='" + l.id + "' data-y='" + y + "' data-m='" + m + "' data-y0='" + y + "' data-m0='" + m + "'>" +
       "<div class='ip-cal-head'><button type='button' class='ip-cal-nav' data-cal='-1' aria-label='Предыдущий месяц' disabled>" + GAL_ICO.prev + "</button><b>" + CAL_MONTHS[m] + " " + y + "</b><button type='button' class='ip-cal-nav' data-cal='1' aria-label='Следующий месяц'>" + GAL_ICO.next + "</button></div>" +
       "<div class='ip-cal-grid'>" + calGrid(l, y, m) + "</div>" +
@@ -6839,7 +6841,7 @@ var qrcode = function() {
       var c2 = day.closest(".ip-cal"), l2 = findItem(c2.dataset.item), st = day.dataset.st;
       [].forEach.call(c2.querySelectorAll(".ip-day.sel"), function (x) { x.classList.remove("sel"); });
       day.classList.add("sel");
-      var dt = new Date(day.dataset.d + "T12:00:00"), label = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long", weekday: "long" });
+      var dt = moscowDate(day.dataset.d, 12), label = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long", weekday: "long", timeZone:"Europe/Moscow" });
       var inModal = !!c2.closest("#item-modal"), info = c2.querySelector(".ip-cal-info"), txt;
       if (st === "busy") txt = "<span><b>" + label + "</b> — занято</span>";
       else if (st === "mine") txt = "<span><b>" + label + "</b> — у вас есть бронь</span>";
@@ -7519,8 +7521,7 @@ var qrcode = function() {
     cvc: function (v) { return /^\d{3}$/.test(v.trim()) || "3 цифры с обратной стороны карты"; },
     date: function (v) {
       if (!v) return "Выберите дату";
-      var d = new Date(v + "T23:59:59");
-      return d >= new Date() || "Дата уже прошла";
+      return v >= today() || "Дата уже прошла";
     },
     consent: function (v, el) { return el.checked || "Нужно согласие"; },
     viewslot: function (v) { return !!v || "Выберите день и время"; }
@@ -7698,8 +7699,8 @@ var qrcode = function() {
     list.forEach(function (b) { if (b.id === id) for (var k in patch) b[k] = patch[k]; });
     store.set("bookings", list);
   }
-  function addMonths(n) { var d = new Date(); d.setMonth(d.getMonth() + n); return d.toISOString(); }
-  function fmtDate(iso) { return new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }); }
+  function addMonths(n) { return rentalEndMonth(new Date(), n).toISOString(); }
+  function fmtDate(iso) { return new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone:"Europe/Moscow" }); }
 
   // ---------- формы ----------
   var handlers = {
@@ -7749,23 +7750,26 @@ var qrcode = function() {
     // бронирование зала
     hall: function (form) {
       if (!requireBookingSubscription(form)) return;
-      if (limitReached()) { toast(limitMessage()); showLimit(form); return; }
       var slot = $(".slot.picked", form), item = findItem(form.hall.value);
       var h0 = slot ? parseInt(slot.textContent, 10) : 9, h1 = slot ? h0 + 1 : 21;
-      var start = new Date(form.date.value + "T" + pad(h0) + ":00:00"), until = new Date(form.date.value + "T" + pad(h1) + ":00:00");
+      var start = moscowDate(form.date.value, h0), until = moscowDate(form.date.value, h1);
+      if (!item || !(until > Date.now()) || (slot && start.getTime() <= Date.now())) {
+        toast("Это время уже прошло. Выберите другой час по Москве.");
+        return;
+      }
       if (!requireFreeBookingTime(item.id, start, until)) return;
-      var b = { kind: TYPES[item.type], type: item.type, itemId: item.id, title: item.title, metro: item.metro, mode: "hours", hours: h1 - h0, start: start.toISOString(), until: until.toISOString(),
+      var b = { status: "request", kind: "Заявка на зал", type: item.type, itemId: item.id, title: item.title, metro: item.metro, mode: "hours", hours: h1 - h0, start: start.toISOString(), until: until.toISOString(),
         date: form.date.value, time: slot ? slot.textContent : "весь день, время уточнит менеджер", name: form.name.value.trim(), phone: "+7 " + form.phone.value.trim(), email: form.email.value.trim() };
       addBooking(b);
-      showSuccess(form, "<h3>Заявка принята</h3><p>" + esc(b.title) + "<br>" + new Date(b.date).toLocaleDateString("ru-RU") + ", " + esc(b.time) + "</p><p class='small'>Менеджер свяжется с вами по номеру " + esc(b.phone) + " для подтверждения.</p>");
+      showSuccess(form, "<h3>Заявка принята</h3><p>" + esc(b.title) + "<br>" + esc(periodText(b)) + "</p><p class='small'>Ожидает подтверждения. Статус заявки можно посмотреть в истории личного кабинета.</p><a class='btn black' href='#/account'>Открыть личный кабинет</a>");
     },
 
     // шаг 1 бронирования помещения — контакты
     contacts: function (form) {
       if (!requireBookingSubscription(form)) return;
       if (limitReached()) { showLimit(form); toast(limitMessage()); return; }
-      var selection = bookingSelection();
-      if (!requireFreeBookingTime(currentItem().id, selection.start, selection.until)) return;
+      var item = currentItem(), selection = bookingSelection();
+      if (!item || !requireValidBookingTime(selection) || !requireFreeBookingTime(item.id, selection.start, selection.until)) return;
       store.set("contact", { name: form.name.value.trim(), phone: "+7 " + form.phone.value.trim(), email: form.email.value.trim() });
       var pay = $("#pay-form");
       pay.classList.remove("hidden");
@@ -7780,7 +7784,11 @@ var qrcode = function() {
       if (!subscription) return;
       if (limitReached()) { showLimit(bookingForm); toast(limitMessage()); return; }
       var item = currentItem(), sel = bookingSelection();
-      if (!requireFreeBookingTime(item.id, sel.start, sel.until)) {
+      if (!item || !requireValidBookingTime(sel) || !requireFreeBookingTime(item.id, sel.start, sel.until)) {
+        form.reset();
+        form.classList.add("hidden");
+        bookingForm.querySelector("button[type=submit]").textContent = "Перейти к оплате";
+        bookingForm.dispatchEvent(new Event("change"));
         bookingForm.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
@@ -8047,15 +8055,16 @@ function msIdSuccess(isNew){
       var res = validators.date(dateEl.value);
       if (res !== true) { dateEl.classList.add("invalid"); box.innerHTML = "<p class='small'>" + res + "</p>"; return; }
       dateEl.classList.remove("invalid");
-      var isToday = dateEl.value === today(), currentHour = new Date().getHours();
+      var isToday = dateEl.value === today(), currentHour = moscowWallClock(new Date()).getUTCHours();
       var seed = 0, key = dateEl.value + form.hall.value;
       for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) % 9973;
       var html = "";
       for (var h = 9; h <= 20; h++) {
         var busy = ((seed + h * 7) % 5) === 0 || ((seed + h) % 7) === 0 || (isToday && h <= currentHour);
+        busy = busy || hasBookingOverlap(form.hall.value, moscowDate(dateEl.value, h), moscowDate(dateEl.value, h + 1));
         html += "<button type='button' class='slot" + (busy ? " busy" : "") + "'" + (busy ? " disabled" : "") + ">" + h + ":00–" + (h + 1) + ":00</button>";
       }
-      box.innerHTML = "<p class='small' style='margin:10px 0 0'>Свободные часы на " + new Date(dateEl.value + "T12:00:00").toLocaleDateString("ru-RU") + ":</p><div class='slots'>" + html + "</div>";
+      box.innerHTML = "<p class='small' style='margin:10px 0 0'>Свободные часы на " + moscowDayLabel(moscowDate(dateEl.value, 12)) + " (мск):</p><div class='slots'>" + html + "</div>";
     }
     btn.addEventListener("click", render);
     dateEl.addEventListener("change", function () { if (box.innerHTML) render(); });
@@ -8079,15 +8088,36 @@ function msIdSuccess(isNew){
     return LISTINGS.find(function (item) { return item.id === id; }) ||
       MosBusinessCatalog.rooms.find(function (item) { return item.id === id; }) || null;
   }
-  function currentItem() { return findItem(param("item")) || LISTINGS[0]; }
+  function currentItem() { return findItem(param("item") || param("id")); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function hourPrice(item) { return item.unit === "час" ? item.price : item.hourPrice || 0; }
   function modesOf(item) { return item.unit === "час" ? ["hours"] : item.hourPrice ? ["hours", "months"] : ["months"]; }
+  // Booking dates are local to the premises in Moscow. Use UTC for civil date arithmetic.
+  function moscowDate(day, hour) { return new Date(day + "T" + pad(hour) + ":00:00+03:00"); }
+  function moscowWallClock(date) { return new Date(date.getTime() + 3 * 3600000); }
+  function today() { return moscowWallClock(new Date()).toISOString().slice(0, 10); }
+  function tomorrow() { return moscowWallClock(new Date(Date.now() + 86400000)).toISOString().slice(0, 10); }
+  function moscowDayLabel(date) { return date.toLocaleDateString("ru-RU", {timeZone:"Europe/Moscow"}); }
+  function moscowTimeLabel(date) {
+    return date.toLocaleTimeString("ru-RU", {timeZone:"Europe/Moscow", hour:"2-digit", minute:"2-digit"});
+  }
+  function rentalEndMonth(start, months) {
+    var wall = moscowWallClock(start);
+    var year = wall.getUTCFullYear(), month = wall.getUTCMonth() + months;
+    var lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    var day = Math.min(wall.getUTCDate(), lastDay);
+    wall.setUTCDate(1);
+    wall.setUTCFullYear(year, month, day);
+    return new Date(wall.getTime() - 3 * 3600000);
+  }
   function periodText(b) {
     var d = new Date(b.start);
-    if (b.mode === "hours") return d.toLocaleDateString("ru-RU") + ", " + pad(d.getHours()) + ":00–" + pad(new Date(b.until).getHours()) + ":00 (" + b.hours + " ч)";
-    if (b.months) return b.months + " мес. с " + d.toLocaleDateString("ru-RU");
-    return b.time ? new Date(b.date).toLocaleDateString("ru-RU") + ", " + b.time : "";
+    var until = new Date(b.until);
+    if (!Number.isFinite(d.getTime())) return b.time && b.date ? moscowDayLabel(moscowDate(b.date, 12)) + ", " + b.time : "";
+    if (isHallRequest(b) && b.time && !/^\d{1,2}:\d{2}/.test(b.time)) return moscowDayLabel(d) + " · время уточняется";
+    if (b.mode === "hours") return moscowDayLabel(d) + ", " + moscowTimeLabel(d) + "–" + moscowTimeLabel(until) + " мск (" + b.hours + " ч)";
+    if (b.months) return b.months + " мес. · " + moscowDayLabel(d) + " — " + moscowDayLabel(until) + ", " + moscowTimeLabel(until) + " мск";
+    return b.time ? moscowDayLabel(moscowDate(b.date, 12)) + ", " + b.time : "";
   }
 
   // цена брони: скидка 20% при помесячной аренде от 6 месяцев, сбор по тарифу
@@ -8108,14 +8138,20 @@ function msIdSuccess(isNew){
     var form = $("#booking-form"), mode = form.dataset.mode;
     if (mode === "hours") {
       var h = +form.hours.value, d = form.hdate.value, st = +form.hstart.value;
-      var start = new Date((d || today()) + "T" + pad(st) + ":00:00");
+      var start = moscowDate(d, st);
       return { mode: mode, qty: h, start: start, until: new Date(start.getTime() + h * 3600000) };
     }
-    var m = +form.term.value, s = new Date((form.mdate.value || today()) + "T09:00:00"), u = new Date(s);
-    u.setMonth(u.getMonth() + m);
-    return { mode: mode, qty: m, start: s, until: u };
+    var m = +form.term.value, s = moscowDate(form.mdate.value, 9);
+    return { mode: mode, qty: m, start: s, until: rentalEndMonth(s, m) };
   }
-  function today() { var t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); return t.toISOString().slice(0, 10); }
+  function requireValidBookingTime(selection) {
+    if (validBookingTime(selection)) return true;
+    toast("Выберите дату и время начала по Москве и проверьте срок аренды.");
+    return false;
+  }
+  function validBookingTime(selection) {
+    return selection.start > Date.now() && selection.until > selection.start;
+  }
   function bookingReturnUrl() {
     var next = param("booking");
     return /^#\/(?:booking(?:\?|$)|halls(?:\/book)?(?:\?|$))/.test(next || "") ? next : "";
@@ -8159,7 +8195,15 @@ function msIdSuccess(isNew){
   function initBooking() {
     var form = $("#booking-form");
     if (!form) return;
-    var item = currentItem(), modes = modesOf(item), box = $("#booking-item");
+    var item = currentItem(), box = $("#booking-item");
+    if (!item) {
+      form.classList.add("hidden");
+      $("#pay-form").classList.add("hidden");
+      $(".booking-summary").classList.add("hidden");
+      box.innerHTML = "<div class='card'><h2>Помещение недоступно</h2><p>Проверьте ссылку или выберите другое помещение в каталоге.</p><a class='btn black' href='#/index/search'>Перейти в каталог</a></div>";
+      return;
+    }
+    var modes = modesOf(item);
     var hp = hourPrice(item);
     box.innerHTML = "<div class='listing booking-item'><div class='pic " + (item.pic || TYPE_PICS[item.type]) + "'><span class='tag'>" + TYPES[item.type] + "</span></div><div class='body'><h4>" + esc(item.title) + "</h4><div class='meta'>м. " + item.metro + " (" + item.metroMin + " мин) · " + item.district + " · " + item.area + " м²</div>" + (item.equip ? "<div class='equip'>" + esc(item.equip) + "</div>" : "") + "<div class='price'>" + (item.unit === "час" ? money(item.price) + " / час" : money(item.price) + " / мес" + (hp ? " <span class='hour-price'>или " + money(hp) + " / час</span>" : "")) + "</div></div></div>";
     if (!requireBookingSubscription(form)) return;
@@ -8172,8 +8216,10 @@ function msIdSuccess(isNew){
     form.hdate.min = form.mdate.min = minDate;
     form.hdate.value = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= minDate ? requestedDate : minDate;
     if (!form.hdate.value) form.hdate.value = minDate;
-    form.mdate.value = form.hdate.value;
-    if (param("term")) form.term.value = param("term");
+    var monthMin = Date.now() >= moscowDate(minDate, 9) ? tomorrow() : minDate;
+    form.mdate.min = monthMin;
+    form.mdate.value = form.hdate.value < monthMin ? monthMin : form.hdate.value;
+    if (["1","3","6","12"].includes(param("term"))) form.term.value = param("term");
 
     function setMode(m) {
       form.dataset.mode = m;
@@ -8186,18 +8232,29 @@ function msIdSuccess(isNew){
       if (!subscription) return;
       var p = PLANS[subscription.key];
       // сегодня нельзя начать в прошедший час; если на сегодня поздно — переносим на завтра
-      var isToday = form.hdate.value === today(), nowH = new Date().getHours();
+      var dateToday = today();
+      form.hdate.min = dateToday;
+      form.mdate.min = Date.now() >= moscowDate(dateToday, 9) ? tomorrow() : dateToday;
+      if (form.hdate.value && form.hdate.value < form.hdate.min) form.hdate.value = form.hdate.min;
+      if (form.mdate.value && form.mdate.value < form.mdate.min) form.mdate.value = form.mdate.min;
+      var isToday = form.hdate.value === dateToday, nowH = moscowWallClock(new Date()).getUTCHours();
       $$("option", hs).forEach(function (o) { o.disabled = isToday && +o.value <= nowH; });
       if (hs.selectedOptions[0] && hs.selectedOptions[0].disabled) {
         var free = $$("option", hs).filter(function (o) { return !o.disabled; })[0];
         if (free) hs.value = free.value;
-        else { var t = new Date(); t.setDate(t.getDate() + 1); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); form.hdate.value = t.toISOString().slice(0, 10); return upd(); }
+        else { form.hdate.value = tomorrow(); return upd(); }
       }
       // часы не должны выходить за 23:00
       var maxH = 23 - +hs.value;
       $$("option", hrs).forEach(function (o) { o.disabled = +o.value > maxH; });
       if (+hrs.value > maxH) hrs.value = String(maxH);
-      var sel = bookingSelection(), q = quote(item, sel.mode, sel.qty, p);
+      var sel = bookingSelection();
+      if (!validBookingTime(sel)) {
+        $("#quote").innerHTML = "<dt>Дата и время</dt><dd>Выберите период аренды</dd>";
+        $$(".pay-sum").forEach(function(el) { el.textContent = ""; });
+        return;
+      }
+      var q = quote(item, sel.mode, sel.qty, p);
       var rows = "<dt>Аренда</dt><dd>" + money(q.unitPrice) + " × " + q.qty + (sel.mode === "hours" ? " ч" : " мес") + "</dd>";
       q.discounts.forEach(function (d) { rows += "<dt>" + esc(d.label) + "</dt><dd class='minus'>−" + Math.round(d.pct * 100) + "%</dd>"; });
       rows += "<dt>Сервисный сбор " + Math.round(q.feePct * 100) + "%</dt><dd>" + (q.fee ? "+" + money(q.fee) : "0 ₽") + "</dd>";
@@ -8320,7 +8377,7 @@ function msIdSuccess(isNew){
 
   // ---------- личный кабинет ----------
   var TYPE_EMOJI = {"office": "<svg class=\"ms-line-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 21V3h14v18M3 21h18M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2\"/></svg>", "coworking": "<svg class=\"ms-line-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"12\" rx=\"1\"/><path d=\"M2 20h20M9 20l1-4M15 20l-1-4\"/></svg>", "hall": "<svg class=\"ms-line-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"9\" rx=\"2\"/><path d=\"M7 15v5M17 15v5M8 10h8\"/></svg>", "warehouse": "<svg class=\"ms-line-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 21V8l9-5 9 5v13M7 21V11h10v10M7 15h10M7 18h10\"/></svg>", "shop": "<svg class=\"ms-line-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 10v11h16V10M3 10l2-7h14l2 7zM9 21v-6h6v6\"/></svg>", "catering": "<svg class=\"ms-line-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 6h13v6a6.5 6.5 0 0 1-13 0zM17 8h2a2 2 0 0 1 0 4h-2M3 21h18\"/></svg>", "production": "<svg class=\"ms-line-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 21V10l7-4v5l7-5v5h4v10zM7 15h2M12 15h2M17 15h2\"/></svg>", "podcast": "<svg class=\"ms-line-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8\"/></svg>"};
-  function shortDate(iso) { var d = new Date(iso); return pad(d.getDate()) + "." + pad(d.getMonth() + 1); }
+  function shortDate(iso) { return new Date(iso).toLocaleDateString("ru-RU", {day:"2-digit",month:"2-digit",timeZone:"Europe/Moscow"}); }
   function leftText(ms) {
     var m = Math.round(ms / 60000);
     if (m < 60) return m + " мин";
@@ -8470,6 +8527,7 @@ function msIdSuccess(isNew){
     return names[kind]+"_"+(b.docNo || b.id || "образец")+".pdf";
   }
   function documentsFor(b) {
+    if (isHallRequest(b)) return [];
     if (b.invoicePending) return ["invoice"];
     if (!b.until || b.viewAt || (b.cancelled && b.paid == null)) return [];
     var kinds = [b.company ? "legal" : "contract","act"];
@@ -8616,7 +8674,7 @@ function msIdSuccess(isNew){
   function companyOrderState(b, now) {
     if (b.cancelled) return "cancelled";
     if (b.invoicePending) return "invoice";
-    if (!b.until || b.viewAt) return "request";
+    if (isHallRequest(b) || !b.until || b.viewAt) return "request";
     return new Date(b.until).getTime() > now ? "active" : "done";
   }
   function initAccountTour() {
@@ -8829,7 +8887,7 @@ function msIdSuccess(isNew){
     // история: прошлые и отменённые брони, заявки
     var hist = all.filter(function (b) { return active.indexOf(b) < 0 && !activeBookings().some(function (a) { return a.id === b.id; }); });
     $("#history").innerHTML = hist.length ? hist.map(function (b) {
-      return "<div class='hist-row'><b>" + esc(b.kind) + "</b><span class='small muted'>" + esc(b.title) + (b.cancelled ? " · отменена" : b.until ? " · завершена " + shortDate(b.until) : b.note ? " · " + esc(b.note) : "") + "</span><div class='ms-document-actions'>"+documentButtons(b)+"</div></div>";
+      return "<div class='hist-row'><b>" + esc(b.kind) + "</b><span class='small muted'>" + esc(b.title) + (b.cancelled ? " · отменена" : isHallRequest(b) ? " · ожидает подтверждения" : b.until ? " · завершена " + shortDate(b.until) : b.note ? " · " + esc(b.note) : "") + "</span><div class='ms-document-actions'>"+documentButtons(b)+"</div></div>";
     }).join("") : msEmpty('book', 'Пока ничего нет', 'Завершённые брони и заявки появятся здесь.', 'Подобрать помещение', '#/index/search');
 
     // калькулятор выгоды
@@ -8887,7 +8945,7 @@ function msIdSuccess(isNew){
         }
         if (!requireExtensionSubscription()) return;
         var itm = findItem(focus.itemId) || {}, hp = hourPrice(itm) || Math.round((itm.price || 0) / 160), dp = itm.unit === "час" ? hp * 8 : Math.round((itm.price || 0) / 30);
-        renew.innerHTML = "<p>Продлить «" + esc(focus.title) + "» (сейчас до " + new Date(focus.until).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "):</p>" +
+        renew.innerHTML = "<p>Продлить «" + esc(focus.title) + "» (сейчас до " + new Date(focus.until).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone:"Europe/Moscow" }) + "):</p>" +
           "<div class='btn-row'><button type='button' class='btn black' data-ext='1'>+1 час · " + money(hp) + "</button><button type='button' class='btn outline' data-ext='24'>+1 день · " + money(dp) + "</button></div>";
         renew.classList.remove("hidden");
         renew.onclick = function (ev) {
@@ -8896,7 +8954,7 @@ function msIdSuccess(isNew){
           var hrs = +x.dataset.ext, cost = hrs === 1 ? hp : dp, until = new Date(new Date(focus.until).getTime() + hrs * 3600000);
           if (!requireFreeBookingTime(focus.itemId, new Date(focus.until), until, focus.id)) return;
           updateBooking(focus.id, { until: until.toISOString(), paid: (focus.paid || 0) + cost, extended: (focus.extended || 0) + hrs });
-          toast("Аренда продлена до " + until.toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " · списано " + money(cost));
+          toast("Аренда продлена до " + until.toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone:"Europe/Moscow" }) + " · списано " + money(cost));
           initAccount();
         };
       }
@@ -8952,7 +9010,7 @@ function msIdSuccess(isNew){
     var normalized = norm(q).trim();
     var context = {
       plan:planKey(), requiresSubscription:true, signedIn:!!user(),
-      company:isCompany(user()), bookings:bookings(), matchedOnly:true
+      company:isCompany(user()), bookings:bookings().filter(isBooking), matchedOnly:true
     };
     var supportIntent = /^(?:как|где).{0,35}(?:оформ|оплат|отмен|продл|заброни|войти|скач|получ|откры)|договор|документ|тариф|подписк|сервисн.*комисси|цифров.{0,8}ключ|(?:мои|активные|моя|мою|свою|статус)\s+брон|списал[ио]|парол|возврат|платеж|платёж|оплатить картой|способ.?.{0,7}оплат|по счету|по счёту|поддержк|связаться|контакты|(?:номер|телефон) компании/.test(normalized);
     var support = supportIntent ? MosSupport.reply(q, context) : null;
@@ -9436,7 +9494,7 @@ function msIdSuccess(isNew){
   }
   return {answer,detail};
 }
-  var msSmartAssistant=msBuildAssistant(LISTINGS,bookings,norm,money);
+  var msSmartAssistant=msBuildAssistant(LISTINGS,function() { return bookings().filter(isBooking); },norm,money);
   var msFinder=MosSmartSearch.create(LISTINGS,money);
   function assistantAnswer(q) {
     if (/свобод|занят|доступн|когда освобод|характерист|сколько стоит|оборудован|где наход/.test(norm(q)) &&
