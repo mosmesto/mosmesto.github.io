@@ -456,3 +456,42 @@
   margin:0 2px 0 0;
   accent-color:var(--acc);
 }
+
+body[data-page="partners"] {
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-height:100dvh;
+}
+body[data-page="partners"] > main { flex:1 0 auto; }
+.spaceik-tour-playback [data-tour-chapter] {
+  flex:0 1 48%;
+  min-width:0;
+  padding:8px;
+  background:var(--surface);
+  color:var(--fg);
+  border:1px solid var(--border);
+  border-radius:var(--ms-radius-control);
+  font:inherit;
+  font-size:.85rem;
+}
+@layer mosmesto-design {
+  :root[data-ms-style]:not([data-ms-style="original"])[data-ms-button-color] body
+  :is(.btn:not(.outline),.account-link,.sky-search button,.send-btn,.chip.active,.mini-btn:not(.ghost),
+      .neon-btn,.fab-btn,.pm-tab.on,.mode-switch button.active,.plan-option [data-return-to-plan]) {
+    background:var(--scheme-action) !important;
+    color:var(--ms-action-ink) !important;
+    border-color:var(--scheme-action) !important;
+  }
+  :root[data-ms-style]:not([data-ms-style="original"])[data-ms-button-color] body
+  :is(.btn.outline,.view-btn,.mini-btn.ghost,.ms-document-link,.plan-option a,.ms-b2b-secondary) {
+    background:color-mix(in srgb,var(--scheme-action) 6%,var(--surface)) !important;
+    color:color-mix(in srgb,var(--scheme-action) 40%,var(--fg)) !important;
+    border-color:color-mix(in srgb,var(--scheme-action) 68%,var(--surface)) !important;
+  }
+  :root[data-ms-style]:not([data-ms-style="original"])[data-ms-button-color] body
+  :is(.btn,.account-link,.sky-search button,.send-btn,.mini-btn,.view-btn,.ms-document-link,.plan-option a):hover {
+    background:color-mix(in srgb,var(--scheme-action) 90%,var(--ms-action-hover-tint)) !important;
+    color:var(--ms-action-ink) !important;
+  }
+}

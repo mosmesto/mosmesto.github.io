@@ -3609,17 +3609,15 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <h2 id="plan-comparison-title">Сравнение тарифов</h2>
         <form method="dialog"><button class="plan-comparison-close" type="submit" aria-label="Закрыть сравнение" autofocus>×</button></form>
       </div>
-      <fieldset class="plan-scenarios">
-        <legend>Аренда в месяц</legend>
-        <div class="plan-scenario-options">
-          <label><input type="radio" name="comparison-rent" value="5000"><span>5 000 ₽</span></label>
-          <label><input type="radio" name="comparison-rent" value="20000" checked><span>20 000 ₽</span></label>
-          <label><input type="radio" name="comparison-rent" value="80000"><span>80 000 ₽</span></label>
-        </div>
+      <fieldset class="plan-goals">
+        <legend>Что для вас важнее?</legend>
+        <label><input type="radio" name="plan-goal" value="basic"><span>Платить меньше за подписку</span></label>
+        <label><input type="radio" name="plan-goal" value="optimal" checked><span>Свободно менять планы</span></label>
+        <label><input type="radio" name="plan-goal" value="premium"><span>Бронировать без лимита</span></label>
       </fieldset>
-      <p class="plan-verdict" role="status"></p>
+      <div class="plan-advice" role="status"></div>
       <div class="plan-options"></div>
-      <p class="small muted">Сравниваем подписку и сервисный сбор за месяц. Стоимость самой аренды, скидки и баллы в суммы не входят.</p>
+      <p class="small muted">Бесплатная отмена доступна на «Оптимальном» и «Премиуме» за 24 часа до начала или раньше.</p>
     </dialog>
   </div>
 </section>
@@ -8155,45 +8153,41 @@ function msIdSuccess(isNew){
 
   // ---------- страница оплаты подписки ----------
   function paidPlanKey() { var k = param("plan"); return isPaidPlan(k) ? k : "optimal"; }
-  function initPlanComparison(key) {
-    var trigger = $("#compare-plans");
+  function initPlanComparison(key, suffix) {
     var dialog = $(".plan-comparison");
-    var plans = Object.entries(PLANS);
-    var options = $(".plan-options", dialog);
-    var verdict = $(".plan-verdict", dialog);
-    var scenarios = $(".plan-scenarios", dialog);
-    function render() {
-      var rent = Number($("input:checked", scenarios).value);
-      var amounts = plans.map(function(entry) {
-        var plan = entry[1], fee = Math.round(rent * plan.fee);
-        return {key:entry[0], plan:plan, fee:fee, total:plan.price + fee};
-      });
-      var ranked = amounts.slice().sort(function(a, b) { return a.total - b.total; });
-      var best = ranked[0], next = ranked[1], max = ranked[ranked.length - 1].total;
-      var difference = next.total - best.total;
-      verdict.textContent = difference
-        ? "При таком бюджете «" + best.plan.name + "» дешевле ближайшего тарифа на " + money(difference) + " в месяц."
-        : "У двух тарифов одинаковые расходы на подписку и сбор.";
-      options.innerHTML = amounts.map(function(row) {
-        var plan = row.plan;
-        var extra = row.total - best.total;
-        var bookingLimit = Number.isFinite(plan.limit) ? "До " + plan.limit + " активных броней" : "Брони без лимита";
-        return "<article class='plan-option' data-plan='" + row.key + "'>" +
-          "<div class='plan-option-title'><h3>" + esc(plan.name) + "</h3>" +
-          (row.key === key ? "<span class='plan-checkout-label'>Выбран к оплате</span>" : "") + "</div>" +
-          "<div class='plan-option-cost'><strong>" + money(row.total) + "</strong><small> " +
-          (extra ? "на " + money(extra) + " дороже" : "минимум") + "</small></div>" +
-          "<div class='plan-cost-bar' aria-hidden='true'><i style='width:" + (plan.price / max * 100) +
-          "%'></i><i style='width:" + (row.fee / max * 100) + "%'></i></div>" +
-          "<p class='plan-breakdown'>" + money(plan.price) + " подписка + " + money(row.fee) +
-          " сбор (" + Math.round(plan.fee * 100) + "%)</p>" +
-          "<p class='plan-option-perks'>" + bookingLimit +
-          (plan.freeCancel ? " · бесплатная отмена за 24 ч и ранее" : "") + "</p></article>";
-      }).join("");
+    var goals = $(".plan-goals", dialog);
+    var advice = $(".plan-advice", dialog);
+    var basic = PLANS.basic, optimal = PLANS.optimal, premium = PLANS.premium;
+    var reasons = {
+      basic: "Экономия " + money(optimal.price - basic.price) + " в месяц на подписке по сравнению с «Оптимальным». Подойдёт, если двух броней хватает и даты уже известны.",
+      optimal: "Вдвое больше активных броней, чем на «Базовом», и бесплатная отмена за сутки. Сервисный сбор снижается с 5% до 2%.",
+      premium: "Можно держать открытыми пять и более броней одновременно. Сбор вдвое ниже, чем на «Оптимальном»."
+    };
+    var benefits = {
+      basic: "Самая низкая плата за подписку",
+      optimal: "Бесплатная отмена и ещё два места для брони",
+      premium: "Любое число броней и самый низкий сбор"
+    };
+    $(".plan-options", dialog).innerHTML = Object.entries(PLANS).map(function(entry) {
+      var id = entry[0], plan = entry[1];
+      var choice = id === key
+        ? "<button type='button' data-return-to-plan>К оплате</button>"
+        : "<a href='#/pay?plan=" + id + esc(suffix) + "'>Выбрать</a>";
+      return "<article class='plan-option' data-plan='" + id + "'>" +
+        "<div><h3>" + esc(plan.name) + "</h3><span>" + money(plan.price) + " / мес.</span></div>" +
+        "<div><strong>" + benefits[id] + "</strong><small>" + planLimitText(id) +
+        " одновременно, сбор " + Math.round(plan.fee * 100) + "%</small>" +
+        "<small>Возврат баллами " + plan.bonusRate + "%, оплата баллами до " + plan.bonusLimit + "%</small></div>" +
+        choice + "</article>";
+    }).join("");
+    function recommend() {
+      var id = $("input:checked", goals).value;
+      advice.innerHTML = "<strong>Подойдёт «" + esc(PLANS[id].name) + "»</strong><p>" + reasons[id] + "</p>";
     }
-    scenarios.addEventListener("change", render);
-    render();
-    trigger.addEventListener("click", function() { dialog.showModal(); });
+    goals.addEventListener("change", recommend);
+    recommend();
+    $("[data-return-to-plan]", dialog).addEventListener("click", function() { dialog.close(); });
+    $("#compare-plans").addEventListener("click", function() { dialog.showModal(); });
   }
   function initPlanPage() {
     var el = $("#plan-info");
@@ -8203,7 +8197,7 @@ function msIdSuccess(isNew){
     el.innerHTML = "Сервисная комиссия " + Math.round(p.fee * 100) + "%, одновременно " + planLimitText(key) + ".<br>Цена — " + money(p.price) + " в месяц";
     $$(".pay-sum").forEach(function (s) { s.textContent = money(p.price); });
     var next = bookingReturnUrl(), suffix = next ? "&booking=" + encodeURIComponent(next) : param("account")==="company" ? "&account=company" : "";
-    initPlanComparison(key);
+    initPlanComparison(key, suffix);
     if (activePlan()?.shared) {
       var form=$("form[data-form='plan']");
       form.classList.add("hidden");
@@ -8469,8 +8463,8 @@ function msIdSuccess(isNew){
     var card = document.querySelector("#spaceik-account-tour").content.firstElementChild.cloneNode(true);
     if (store.get("spaceikTourWelcome", false)) {
       card.classList.add("spaceik-account-welcome");
-      card.querySelector("[data-spaceik-account-title]").textContent = "Добро пожаловать! Я Spaceik";
-      card.querySelector("[data-spaceik-account-tip]").textContent = "Хочешь, покажу, как работает сайт?";
+      card.querySelector("[data-spaceik-account-title]").textContent = "Обучение со Spaceik";
+      card.querySelector("[data-spaceik-account-tip]").textContent = "Привет! Я Spaceik. Покажу, как выбрать помещение и оформить первую бронь.";
       card.querySelector("[data-spaceik-tour]").className = "btn black";
       card.querySelector("[data-spaceik-tour]").textContent = "Начать обучение";
       card.querySelector("[data-spaceik-tour]").addEventListener("click", function () { store.del("spaceikTourWelcome"); }, {once:true});
@@ -10402,18 +10396,18 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 })();
 </script><script src="site-choice-v2.js?v=search"></script>
 <template id="spaceik-account-tour">
-  <article class="spaceik-account-tour" aria-label="Обучение с Spaceik">
+  <article class="spaceik-account-tour" aria-label="Обучение со Spaceik">
     <img src="spaceik-mos-still.webp?v=smooth-helmet" width="72" height="72" alt="">
     <div>
-      <h2 data-spaceik-account-title>Обучение с Spaceik</h2>
-      <p data-spaceik-account-tip>Короткий обзор поиска, бронирования и личного кабинета.</p>
+      <h2 data-spaceik-account-title>Обучение со Spaceik</h2>
+      <p data-spaceik-account-tip>Выберите главу о поиске, подписках, документах или других возможностях сайта.</p>
     </div>
     <button type="button" class="btn outline" data-spaceik-tour>Смотреть обучение</button>
   </article>
 </template>
 <dialog id="spaceik-tour-player" aria-labelledby="spaceik-guide-title">
   <header class="spaceik-player-head">
-    <h2 id="spaceik-guide-title">Обзор «МосМесто»</h2>
+    <h2 id="spaceik-guide-title">Обучение со Spaceik</h2>
     <button class="ms-settings-icon" type="button" data-spaceik-player-close aria-label="Закрыть обучение" autofocus>×</button>
   </header>
   <div class="spaceik-tour-layout">
@@ -10434,6 +10428,7 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
         poster="spaceik-full-site-tour-poster.webp" data-src="spaceik-full-site-tour.mp4"
         aria-label="Беззвучный показ разделов сайта"></video>
       <div class="spaceik-tour-playback">
+        <select aria-label="Глава обучения" data-tour-chapter disabled></select>
         <progress value="0" max="1" aria-label="Ход обучения"></progress>
         <button type="button" class="btn outline" data-spaceik-tour-play>Пуск</button>
       </div>
@@ -10456,7 +10451,7 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 <link rel="stylesheet" href="service-sections.css">
 <link rel="stylesheet" href="mosmesto-workspaces.css?v=documents2">
 <link rel="stylesheet" href="business-photo-preview.css">
-<link rel="stylesheet" href="mosmesto-appearance.css?v=palette2">
+<link rel="stylesheet" href="mosmesto-appearance.css?v=controls3">
 <style id="ms-catalog-cards">
 @layer mosmesto-design {
   :root[data-ms-style] body main .listing[data-id].ms-catalog-card .pic {
@@ -10593,52 +10588,37 @@ body .listing.ms-catalog-card .ms-card-detail { margin: 0; font-size: calc(12px 
   border:1px solid var(--border); border-radius:10px; min-width:36px; min-height:36px;
   background:var(--surface-2); color:var(--fg); font:inherit; font-size:24px; cursor:pointer;
 }
-.plan-scenarios { min-width:0; margin:0; padding:0; border:0; }
-.plan-scenarios legend { padding:0; margin-bottom:6px; font-size:.86rem; font-weight:650; }
-.plan-scenario-options { display:flex; flex-wrap:wrap; gap:6px; }
-.plan-scenario-options label { position:relative; cursor:pointer; }
-.plan-scenario-options input { position:absolute; opacity:0; width:1px; height:1px; }
-.plan-scenario-options span {
-  display:block; padding:6px 12px; border:1px solid var(--border); border-radius:8px;
-  font-size:.86rem; font-weight:650; background:var(--surface);
+.plan-goals { border:0; margin:0; padding:0; display:flex; gap:6px; flex-wrap:wrap; min-width:0; }
+.plan-goals legend { padding:0; font-weight:600; margin-bottom:9px; }
+.plan-goals label { position:relative; cursor:pointer; }
+.plan-goals input { position:absolute; width:1px; opacity:0; }
+.plan-goals span,.plan-option :is(a,button) {
+  display:block; border:1px solid var(--border); border-radius:var(--ms-radius-control,10px);
+  padding:9px 11px; font:inherit; font-size:.84rem; font-weight:600;
+  color:var(--fg); text-decoration:none; background:var(--surface); cursor:pointer;
 }
-.plan-scenario-options input:checked + span { background:var(--surface-2); border-color:currentColor; }
-.plan-scenario-options input:focus-visible + span { outline:2px solid currentColor; outline-offset:2px; }
-.plan-verdict { margin:13px 0 10px; font-weight:650; line-height:1.35; }
-.plan-options { display:grid; gap:7px; }
+.plan-goals input:checked + span,.plan-option :is(a,button):hover {
+  background:var(--scheme-action); color:var(--ms-action-ink); border-color:var(--scheme-action);
+}
+.plan-goals input:focus-visible + span { outline:2px solid currentColor; outline-offset:2px; }
+.plan-advice { margin:20px 0; }
+.plan-advice strong { font-size:1.32rem; letter-spacing:-.025em; }
+.plan-advice p { margin:4px 0 0; line-height:1.45; font-size:.94rem; }
 .plan-option {
-  --plan-green:#116844;
-  background:var(--surface); border:1px solid var(--border); border-radius:12px;
-  padding:10px 12px; overflow-wrap:anywhere;
+  display:grid; grid-template-columns:145px 1fr auto; align-items:center; gap:12px;
+  padding:16px 12px; border:1px solid transparent; font-size:.89rem;
 }
-:root[data-theme="dark"] .plan-option { --plan-green:#86e1ae; }
 .plan-option[data-plan="optimal"] {
-  border-color:var(--plan-green);
-  background:color-mix(in srgb,var(--plan-green) 10%,var(--surface));
+  border-radius:14px; border-color:var(--scheme-action);
+  background:color-mix(in srgb,var(--scheme-action) 12%,var(--surface));
 }
-.plan-option-title { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
-.plan-option-title h3 { margin:0; font-size:1rem; }
-.plan-checkout-label { color:var(--muted); font-size:.73rem; }
-.plan-option-cost { margin-top:2px; font-variant-numeric:tabular-nums; }
-.plan-option-cost strong { font-size:1.32rem; line-height:1.2; }
-.plan-option-cost small { color:var(--muted); font-size:.74rem; margin-inline-start:4px; }
-.plan-option[data-plan="optimal"] :is(h3,.plan-option-cost strong) { color:var(--plan-green); }
-.plan-cost-bar { display:flex; height:6px; margin-block:7px 4px; border-radius:10px; overflow:hidden; background:var(--surface-2); }
-.plan-cost-bar i:first-child { background:var(--plan-green); }
-.plan-cost-bar i + i { background:color-mix(in srgb,var(--plan-green) 43%,var(--surface)); }
-.plan-breakdown,.plan-option-perks { margin:3px 0 0; font-size:.76rem; line-height:1.3; color:var(--muted); }
-.plan-comparison > .small { margin:9px 0 0; }
-@media (min-width:650px) {
-  .plan-option {
-    display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1.5fr) minmax(0,1fr);
-    gap:2px 14px; align-items:center;
-  }
-  .plan-option-title { grid-row:1 / span 2; align-self:center; }
-  .plan-option-cost { grid-column:3; grid-row:1 / span 2; text-align:right; }
-  .plan-option-cost small { display:block; }
-  .plan-cost-bar { grid-column:2; grid-row:1; }
-  .plan-breakdown { grid-column:2; grid-row:2; }
-  .plan-option-perks { grid-column:2 / -1; }
+.plan-option h3 { font-size:1rem; margin:0 0 3px; }
+.plan-option small { display:block; margin-top:3px; font-size:.81rem; color:var(--muted); }
+.plan-comparison > .small { margin:10px 0 0; }
+@media (max-width:680px) {
+  .plan-option { grid-template-columns:1fr auto; gap:7px; padding:12px 8px; }
+  .plan-option div:nth-child(2) { grid-row:2; grid-column:1 / -1; }
+  .plan-goals span { padding:7px 9px; }
 }
 @media (hover:hover) {
   .site-header .more-nav > div::before {
@@ -10676,11 +10656,11 @@ body .listing.ms-catalog-card .ms-card-detail { margin: 0; font-size: calc(12px 
   });
 })();
 </script>
-<script src="spaceik-conversation.js"></script>
+<script src="spaceik-conversation.js?v=chapters"></script>
 <script src="spaceik-wardrobe.js?v=theme-skins"></script>
 <script>document.dispatchEvent(new Event("spaceik:wardrobe-ready"));</script>
 <script src="spaceik-face-renderer.js?v=styles"></script>
 <script src="spaceik-mascot-home-v2.js?v=styles"></script>
-<script src="spaceik-tour-player-v2.js"></script>
+<script src="spaceik-tour-player-v2.js?v=chapters"></script>
 </body>
 </html>
