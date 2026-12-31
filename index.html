@@ -1473,9 +1473,10 @@ body.modal-lock { overflow: hidden; }
 .tariff-optimal { transform: translateY(-15px); border: 1px solid rgba(34,230,140,.75); box-shadow: 0 0 0 1px rgba(34,230,140,.25), 0 0 24px rgba(34,230,140,.35), 0 0 60px rgba(34,230,140,.18); }
 .plan-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #18e08a, #00b86b); color: #04170d; font-size: calc(13px * var(--ms-font-scale, 1)); font-weight: 800; letter-spacing: .5px; padding: 6px 16px; border-radius: 20px; box-shadow: 0 6px 18px rgba(24,224,138,.45); white-space: nowrap; }
 .plan-btn-green { background: #19e68c; color: #04170d; }
-.tariff-optimal .btn-pulse:hover, .tariff-optimal .btn-pulse:focus-visible { animation: pulse 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ms-motion="off"]) .tariff-optimal .btn-pulse { animation: pulse 2.4s ease-out infinite; }
+}
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(25,230,140,.55); } 70% { box-shadow: 0 0 0 14px rgba(25,230,140,0); } 100% { box-shadow: 0 0 0 0 rgba(25,230,140,0); } }
-@media(prefers-reduced-motion:reduce){.tariff-optimal .btn-pulse:hover,.tariff-optimal .btn-pulse:focus-visible{animation:none}}
 @media (max-width: 900px) { .tariff-optimal { transform: none; margin: 10px 0; } }
 /* Премиум: золотая рамка, чёрная кнопка с золотом */
 .tariff-premium { border: 1.5px solid #c9a24a; box-shadow: 0 0 0 1px rgba(201,162,74,.25); }
@@ -1923,7 +1924,7 @@ body[data-page=map] .contact-fab, body.modal-lock .contact-fab, body:has(.concie
 
 /* ---------- тарифы: одинаковые крайние карточки, увеличенная центральная ---------- */
 .tariff-grid { align-items: stretch; grid-template-columns: minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr); padding-top: 32px; }
-.tariff-grid > .tariff-basic,.tariff-grid > .tariff-premium { margin-block: 12px; }
+.tariff-grid > .tariff-basic,.tariff-grid > .tariff-premium { margin-block: 12px 0; }
 .tariff-grid > .tariff-optimal { transform: none; margin-block: 0; }
 .tariff-grid > .tariff { box-sizing:border-box; align-self:stretch; gap:7px; padding:22px 22px 20px; }
 .tariff-grid > .tariff .tariff-price b { font-size:calc(34px * var(--ms-font-scale,1)); }
@@ -1932,10 +1933,9 @@ body[data-page=map] .contact-fab, body.modal-lock .contact-fab, body:has(.concie
 .tariff-grid > .tariff .tariff-more.open { display:block; }
 .tariff-grid > .tariff .tariff-more.open > * { margin-top:0; }
 .tariff-grid > .tariff .more-btn { margin-top:4px; }
-.tariff-grid > .tariff .more-btn + .btn { margin-top:4px; }
-.tariff-grid > .tariff-optimal { padding-top:34px; padding-bottom:32px; }
-.tariff-grid:has(.tariff-more.open) > .tariff:not(:has(.tariff-more.open)) { align-self:start; }
-@media (max-width: 900px) { .tariff-grid { grid-template-columns:minmax(0,1fr); grid-template-rows:1fr 1.06fr 1fr; grid-auto-rows:auto; gap:18px; padding-top:24px; } .tariff-grid > .tariff-basic,.tariff-grid > .tariff-premium { width:calc(100% - 16px); margin:0 auto; } .tariff-grid > .tariff-optimal { width:100%; margin:0; padding-block:25px; } .tariff-grid:has(.tariff-more.open){grid-template-rows:auto auto auto} }
+.tariff-grid > .tariff .more-btn + .btn { margin-top:auto; }
+.tariff-grid > .tariff-optimal { padding-top:34px; }
+@media (max-width: 900px) { .tariff-grid { grid-template-columns:minmax(0,1fr); gap:18px; padding-top:24px; } .tariff-grid > .tariff-basic,.tariff-grid > .tariff-premium { width:calc(100% - 16px); margin:0 auto; } .tariff-grid > .tariff-optimal { width:100%; margin:0; padding-block:25px; } }
 .tariff-tag { min-height: 0; }
 
 /* ---------- статьи ---------- */
@@ -3609,9 +3609,17 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <h2 id="plan-comparison-title">Сравнение тарифов</h2>
         <form method="dialog"><button class="plan-comparison-close" type="submit" aria-label="Закрыть сравнение" autofocus>×</button></form>
       </div>
-      <table class="plan-comparison-table"></table>
-      <p class="small muted">¹ Пример учитывает цену подписки и сервисный сбор при аренде на <span data-comparison-example></span> за месяц. Скидки и баллы считаются отдельно.</p>
-      <p class="small muted">Баллы начисляются на часть аренды, оплаченную деньгами. 1 балл = 1 ₽.</p>
+      <fieldset class="plan-scenarios">
+        <legend>Аренда в месяц</legend>
+        <div class="plan-scenario-options">
+          <label><input type="radio" name="comparison-rent" value="5000"><span>5 000 ₽</span></label>
+          <label><input type="radio" name="comparison-rent" value="20000" checked><span>20 000 ₽</span></label>
+          <label><input type="radio" name="comparison-rent" value="80000"><span>80 000 ₽</span></label>
+        </div>
+      </fieldset>
+      <p class="plan-verdict" role="status"></p>
+      <div class="plan-options"></div>
+      <p class="small muted">Сравниваем подписку и сервисный сбор за месяц. Стоимость самой аренды, скидки и баллы в суммы не входят.</p>
     </dialog>
   </div>
 </section>
@@ -8151,27 +8159,40 @@ function msIdSuccess(isNew){
     var trigger = $("#compare-plans");
     var dialog = $(".plan-comparison");
     var plans = Object.entries(PLANS);
-    var exampleRent = 20000;
-    var rows = [
-      ["Подписка в месяц", function(p) { return money(p.price); }],
-      ["Активных броней одновременно", function(p) { return Number.isFinite(p.limit) ? "До " + p.limit : "Без лимита"; }],
-      ["Сервисный сбор", function(p) { return Math.round(p.fee * 100) + "%"; }],
-      ["Начисление баллов", function(p) { return p.bonusRate + "%"; }],
-      ["Оплата аренды баллами", function(p) { return "До " + p.bonusLimit + "%"; }],
-      ["Бесплатная отмена", function(p) { return p.freeCancel ? "За 24 ч и ранее" : "Нет"; }],
-      ["Подписка и сбор за месяц¹", function(p) { return money(p.price + Math.round(exampleRent * p.fee)); }]
-    ];
-    function selected(planKey) { return planKey === key ? " class='is-selected'" : ""; }
-    $(".plan-comparison-table", dialog).innerHTML =
-      "<thead><tr><th scope='col'>Условия</th>" + plans.map(function(entry) {
-        var current = entry[0] === key ? "<small>Выбран</small>" : "";
-        return "<th scope='col'" + selected(entry[0]) + ">" + esc(entry[1].name) + current + "</th>";
-      }).join("") + "</tr></thead><tbody>" + rows.map(function(row) {
-        return "<tr><th scope='row'>" + row[0] + "</th>" + plans.map(function(entry) {
-          return "<td" + selected(entry[0]) + ">" + esc(row[1](entry[1])) + "</td>";
-        }).join("") + "</tr>";
-      }).join("") + "</tbody>";
-    $("[data-comparison-example]", dialog).textContent = money(exampleRent);
+    var options = $(".plan-options", dialog);
+    var verdict = $(".plan-verdict", dialog);
+    var scenarios = $(".plan-scenarios", dialog);
+    function render() {
+      var rent = Number($("input:checked", scenarios).value);
+      var amounts = plans.map(function(entry) {
+        var plan = entry[1], fee = Math.round(rent * plan.fee);
+        return {key:entry[0], plan:plan, fee:fee, total:plan.price + fee};
+      });
+      var ranked = amounts.slice().sort(function(a, b) { return a.total - b.total; });
+      var best = ranked[0], next = ranked[1], max = ranked[ranked.length - 1].total;
+      var difference = next.total - best.total;
+      verdict.textContent = difference
+        ? "При таком бюджете «" + best.plan.name + "» дешевле ближайшего тарифа на " + money(difference) + " в месяц."
+        : "У двух тарифов одинаковые расходы на подписку и сбор.";
+      options.innerHTML = amounts.map(function(row) {
+        var plan = row.plan;
+        var extra = row.total - best.total;
+        var bookingLimit = Number.isFinite(plan.limit) ? "До " + plan.limit + " активных броней" : "Брони без лимита";
+        return "<article class='plan-option' data-plan='" + row.key + "'>" +
+          "<div class='plan-option-title'><h3>" + esc(plan.name) + "</h3>" +
+          (row.key === key ? "<span class='plan-checkout-label'>Выбран к оплате</span>" : "") + "</div>" +
+          "<div class='plan-option-cost'><strong>" + money(row.total) + "</strong><small> " +
+          (extra ? "на " + money(extra) + " дороже" : "минимум") + "</small></div>" +
+          "<div class='plan-cost-bar' aria-hidden='true'><i style='width:" + (plan.price / max * 100) +
+          "%'></i><i style='width:" + (row.fee / max * 100) + "%'></i></div>" +
+          "<p class='plan-breakdown'>" + money(plan.price) + " подписка + " + money(row.fee) +
+          " сбор (" + Math.round(plan.fee * 100) + "%)</p>" +
+          "<p class='plan-option-perks'>" + bookingLimit +
+          (plan.freeCancel ? " · бесплатная отмена за 24 ч и ранее" : "") + "</p></article>";
+      }).join("");
+    }
+    scenarios.addEventListener("change", render);
+    render();
     trigger.addEventListener("click", function() { dialog.showModal(); });
   }
   function initPlanPage() {
@@ -10572,16 +10593,53 @@ body .listing.ms-catalog-card .ms-card-detail { margin: 0; font-size: calc(12px 
   border:1px solid var(--border); border-radius:10px; min-width:36px; min-height:36px;
   background:var(--surface-2); color:var(--fg); font:inherit; font-size:24px; cursor:pointer;
 }
-.plan-comparison-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:clamp(12px,2vw,15px); }
-.plan-comparison-table th,.plan-comparison-table td {
-  padding:clamp(4px,1.3vw,10px); text-align:center; border-bottom:1px solid var(--border); overflow-wrap:anywhere;
+.plan-scenarios { min-width:0; margin:0; padding:0; border:0; }
+.plan-scenarios legend { padding:0; margin-bottom:6px; font-size:.86rem; font-weight:650; }
+.plan-scenario-options { display:flex; flex-wrap:wrap; gap:6px; }
+.plan-scenario-options label { position:relative; cursor:pointer; }
+.plan-scenario-options input { position:absolute; opacity:0; width:1px; height:1px; }
+.plan-scenario-options span {
+  display:block; padding:6px 12px; border:1px solid var(--border); border-radius:8px;
+  font-size:.86rem; font-weight:650; background:var(--surface);
 }
-.plan-comparison-table th:first-child { width:33%; text-align:left; }
-.plan-comparison-table tbody th { font-weight:550; }
-.plan-comparison-table small { display:block; font-size:.84em; }
-.plan-comparison-table .is-selected { background:var(--surface-2); }
-.plan-comparison-table tbody tr:last-child { font-weight:700; }
-.plan-comparison p { margin:10px 0 0; }
+.plan-scenario-options input:checked + span { background:var(--surface-2); border-color:currentColor; }
+.plan-scenario-options input:focus-visible + span { outline:2px solid currentColor; outline-offset:2px; }
+.plan-verdict { margin:13px 0 10px; font-weight:650; line-height:1.35; }
+.plan-options { display:grid; gap:7px; }
+.plan-option {
+  --plan-green:#116844;
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+  padding:10px 12px; overflow-wrap:anywhere;
+}
+:root[data-theme="dark"] .plan-option { --plan-green:#86e1ae; }
+.plan-option[data-plan="optimal"] {
+  border-color:var(--plan-green);
+  background:color-mix(in srgb,var(--plan-green) 10%,var(--surface));
+}
+.plan-option-title { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.plan-option-title h3 { margin:0; font-size:1rem; }
+.plan-checkout-label { color:var(--muted); font-size:.73rem; }
+.plan-option-cost { margin-top:2px; font-variant-numeric:tabular-nums; }
+.plan-option-cost strong { font-size:1.32rem; line-height:1.2; }
+.plan-option-cost small { color:var(--muted); font-size:.74rem; margin-inline-start:4px; }
+.plan-option[data-plan="optimal"] :is(h3,.plan-option-cost strong) { color:var(--plan-green); }
+.plan-cost-bar { display:flex; height:6px; margin-block:7px 4px; border-radius:10px; overflow:hidden; background:var(--surface-2); }
+.plan-cost-bar i:first-child { background:var(--plan-green); }
+.plan-cost-bar i + i { background:color-mix(in srgb,var(--plan-green) 43%,var(--surface)); }
+.plan-breakdown,.plan-option-perks { margin:3px 0 0; font-size:.76rem; line-height:1.3; color:var(--muted); }
+.plan-comparison > .small { margin:9px 0 0; }
+@media (min-width:650px) {
+  .plan-option {
+    display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1.5fr) minmax(0,1fr);
+    gap:2px 14px; align-items:center;
+  }
+  .plan-option-title { grid-row:1 / span 2; align-self:center; }
+  .plan-option-cost { grid-column:3; grid-row:1 / span 2; text-align:right; }
+  .plan-option-cost small { display:block; }
+  .plan-cost-bar { grid-column:2; grid-row:1; }
+  .plan-breakdown { grid-column:2; grid-row:2; }
+  .plan-option-perks { grid-column:2 / -1; }
+}
 @media (hover:hover) {
   .site-header .more-nav > div::before {
     content:""; position:absolute; top:-16px; height:16px; inset-inline:0;
