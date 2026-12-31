@@ -282,3 +282,59 @@ body:has(:is(.modal.open, #concierge:not(.hidden), .ms-sheet.on, dialog[open])) 
 .ms-invoice-card-fields .field { min-width:0; margin:0; }
 .ms-invoice-card-fields label { display:block; font-size:.84rem; font-weight:600; margin-bottom:4px; }
 .ms-invoice-card-fields .input { width:100%; min-width:0; }
+
+.success-box.ms-completion {
+  width:min(100%,640px);
+  margin:20px auto 0;
+  padding:clamp(14px,3vw,23px);
+  text-align:left;
+  color:var(--fg);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:var(--ms-design-shadow);
+}
+.ms-completion h3 { margin:8px 0 10px; font-size:clamp(20px,3vw,27px); line-height:1.2; overflow-wrap:anywhere; }
+.ms-completion-status {
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:7px;
+  background:color-mix(in srgb,var(--scheme-action) 12%,var(--surface));
+  font-size:.78rem;
+  font-weight:650;
+}
+.ms-completion-status.pending { background:var(--surface-2); border:1px solid var(--border); }
+.ms-completion-line { display:flex; flex-wrap:wrap; gap:7px 12px; align-items:center; justify-content:space-between; }
+.ms-completion-line strong { display:block; font-size:1.22rem; }
+.ms-completion-line p,.ms-completion-invoice small { color:var(--muted); font-size:.84rem; }
+.ms-completion-invoice { text-align:right; }
+.ms-completion-facts {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 19px;
+  border-top:1px solid var(--border);
+  padding-top:9px;
+  margin:11px 0 0;
+}
+.ms-completion-facts dt { color:var(--muted); font-size:.78rem; }
+.ms-completion-facts dd { margin:0; font-weight:650; }
+.ms-completion-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+.ms-completion-actions .btn { font-size:.85rem; min-height:40px; padding:7px 12px; margin:0; }
+#ms-completion-docs[hidden] { display:none; }
+.ms-completion-plan.success-box { width:min(100%,790px); display:grid; grid-template-columns:1.55fr 1fr; gap:clamp(10px,2.5vw,25px); }
+.ms-completion-pass {
+  display:grid;
+  align-content:center;
+  gap:7px;
+  padding:16px;
+  border-radius:12px;
+  background:var(--scheme-action);
+  color:var(--ms-action-ink);
+}
+.ms-completion-pass small,.ms-completion-pass span { font-size:.8rem; }
+.ms-completion-pass strong { font-size:clamp(17px,3vw,23px); line-height:1.16; }
+@media (max-width:640px) {
+  .ms-completion-plan.success-box { grid-template-columns:1fr; }
+}
+.booking:has(.ms-completion) .booking-grid { display:block; }
+.booking:has(.ms-completion) :is(.booking-title,#booking-item) { display:none; }

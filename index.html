@@ -7603,6 +7603,78 @@ var qrcode = function() {
     box.scrollIntoView({ behavior: "smooth", block: "center" });
     return box;
   }
+  function completionFact(label, value) {
+    return "<div><dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd></div>";
+  }
+  function completionStatus(label, pending) {
+    return "<span class='ms-completion-status" + (pending ? " pending" : "") + "'>" + esc(label) + "</span>";
+  }
+  function completionCard(form, markup) {
+    var box = showSuccess(form, markup);
+    box.classList.add("ms-completion");
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-label", "Результат оформления");
+    return box;
+  }
+  function bookingCompletion(booking) {
+    var start = new Date(booking.start), end = new Date(booking.until);
+    var date = new Intl.DateTimeFormat("ru-RU", {day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Moscow"});
+    var time = new Intl.DateTimeFormat("ru-RU", {hour:"2-digit",minute:"2-digit",timeZone:"Europe/Moscow"});
+    var sameDay = date.format(start) === date.format(end);
+    var period = sameDay
+      ? completionFact("Дата", date.format(start)) + completionFact("Время", time.format(start) + "–" + time.format(end) + " мск")
+      : completionFact("Начало", date.format(start) + ", " + time.format(start) + " мск") +
+        completionFact("Окончание", date.format(end) + ", " + time.format(end) + " мск");
+    var account = booking.company ? "#/business-account" : "#/account";
+    return completionStatus("Оплачено · бронь № " + booking.docNo) +
+      "<h3>Бронь подтверждена</h3><div class='ms-completion-line'><b>" + esc(booking.title) +
+      "</b><strong>" + money(booking.paid) + "</strong></div>" +
+      "<dl class='ms-completion-facts'>" + period + "</dl>" +
+      "<div class='ms-completion-actions'><button type='button' class='btn black' aria-expanded='false' aria-controls='ms-completion-docs'>Открыть документы</button>" +
+      "<button type='button' class='btn outline' data-booking-calendar='" + esc(booking.id) + "'>Добавить в календарь</button>" +
+      "<a class='link-btn' href='" + account + "'>Открыть кабинет</a></div>" +
+      "<div id='ms-completion-docs' class='ms-document-actions' hidden>" + documentButtons(booking) + "</div>";
+  }
+  function invoiceCompletion(booking) {
+    return completionStatus("Ожидает оплаты", true) + "<h3>Счёт для компании выставлен</h3>" +
+      "<div class='ms-completion-line'><div><b>" + esc(booking.title) + "</b><p>" + esc(periodText(booking)) + "</p></div>" +
+      "<div class='ms-completion-invoice'><small>Счёт № " + esc(booking.docNo) + "</small><strong>" + money(booking.amountDue) + "</strong></div></div>" +
+      "<div class='ms-completion-actions'>" + invoicePayButton(booking) +
+      "<button type='button' class='btn outline' data-completion-invoice='" + esc(booking.id) + "'>Скачать счёт PDF</button>" +
+      "<a class='link-btn' href='#/business-account'>Открыть кабинет</a></div>";
+  }
+  document.addEventListener("click", async function(event) {
+    var disclosure = event.target.closest("[aria-controls='ms-completion-docs']");
+    if (disclosure) {
+      var docs = $("#ms-completion-docs");
+      docs.hidden = !docs.hidden;
+      disclosure.setAttribute("aria-expanded", String(!docs.hidden));
+      return;
+    }
+    var calendar = event.target.closest("[data-booking-calendar]");
+    if (calendar) {
+      var booking = bookings().find(function(b) { return b.id === calendar.dataset.bookingCalendar && isBooking(b); });
+      if (!booking) return;
+      var stamp = function(date) { return new Date(date).toISOString().replace(/[-:]|\.\d{3}/g, ""); };
+      var title = String(booking.title).replace(/[\\,;]/g, "\\$&").replace(/\r?\n/g, "\\n");
+      var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//МосМесто//RU","BEGIN:VEVENT",
+        "UID:" + booking.id + "@mosmesto.github.io","DTSTAMP:" + stamp(booking.created),
+        "DTSTART:" + stamp(booking.start),"DTEND:" + stamp(booking.until),"SUMMARY:" + title,
+        "END:VEVENT","END:VCALENDAR",""].join("\r\n");
+      download(new Blob([ics], {type:"text/calendar;charset=utf-8"}), "MosMesto-" + booking.docNo + ".ics");
+      return;
+    }
+    var button = event.target.closest("[data-completion-invoice]");
+    if (!button) return;
+    var invoice = bookings().find(function(row) { return row.id === button.dataset.completionInvoice && documentsFor(row).includes("invoice"); });
+    if (!invoice) return;
+    button.disabled = true;
+    try {
+      await saveRentalPdf(invoice, "invoice", rentalDocument(invoice, "invoice"));
+    } catch (error) {
+      toast("Не удалось создать PDF. Попробуйте ещё раз.");
+    } finally { button.disabled = false; }
+  });
   function clearCard(form) {
     try { pmSave(form); } catch (e) {}
     $$("[data-mask=card],[data-mask=expiry],[data-mask=cvc]", form).forEach(function (el) { el.value = ""; });
@@ -7720,13 +7792,8 @@ var qrcode = function() {
         rent: q.rent, discounts: q.discounts, feePct: q.feePct, fee: q.fee, paid: invoice ? 0 : q.payNow, total: q.total, bonusSpent:invoice ? 0 : q.bonusSpent, earned:invoice ? 0 : q.earned, plan: subscription.key, name: c.name, phone: c.phone, email: c.email, company: company && companyRequisites(company, c), paymentMethod: form.dataset.pm, invoicePending: invoice, amountDue: invoice ? q.payNow : 0 });
       if (!invoice) changeBonus(q.earned-q.bonusSpent);
       $("#booking-form").classList.add("hidden");
-      if (company) {
-        showSuccess(form, invoice ? "<h3>Демонстрационный счёт сформирован</h3><p>Счёт сохранён в кабинете компании.</p><div class='ms-document-actions'>" + invoicePayButton(b) +
-          "<a class='btn outline' href='#/business-account'>Открыть кабинет</a></div>" :
-          "<h3>Бронирование компании оформлено</h3><p>Договор и акт доступны в кабинете компании.</p><a class='btn black' href='#/business-account'>Открыть кабинет</a>");
-        return;
-      }
-      showSuccess(form, "<h3>Оплата прошла успешно</h3><p>«" + esc(item.title) + "» забронировано: " + esc(periodText(b)) + ".<br>Оплачено: <b>" + money(q.payNow) + "</b></p><p class='small'>Договор №" + b.docNo + " и акт уже в личном кабинете, там же цифровой ключ.</p><a class='btn black' href='#/account'>Открыть личный кабинет</a>");
+      $(".booking-summary")?.classList.add("hidden");
+      completionCard(form, invoice ? invoiceCompletion(b) : bookingCompletion(b));
     },
 
     // оплата подписки (демо)
@@ -7736,13 +7803,22 @@ var qrcode = function() {
       if (existing?.shared) { toast("Подписка уже действует в связанном аккаунте"); return; }
       var key = paidPlanKey(), p = PLANS[key];
       clearCard(form);
-      store.set("plan", { key: key, name: p.name, price: p.price, until: addMonths(1), paid: new Date().toISOString() });
+      var until = addMonths(1);
+      store.set("plan", { key: key, name: p.name, price: p.price, until: until, paid: new Date().toISOString() });
       var next = bookingReturnUrl();
       var account = isCompany(user()) ? "#/business-account" : "#/account";
-      showSuccess(form, "<h3>Тариф «" + p.name + "» подключён</h3><p>Демонстрационная оплата " +
-        money(p.price) + ". Подписка действует до " + fmtDate(addMonths(1)) + ".</p>" +
-        "<a class='btn black' href='" + esc(next || account) + "'>" +
-        (next ? "Вернуться к бронированию" : "Открыть кабинет") + "</a>");
+      var box = completionCard(form, "<div class='ms-completion-copy'>" + completionStatus("Подписка активна") +
+        "<h3>Тариф «" + esc(p.name) + "» подключён</h3><dl class='ms-completion-facts'>" +
+        completionFact("Оплачено", money(p.price)) + completionFact("Действует до", fmtDate(until)) + "</dl>" +
+        "<div class='ms-completion-actions'><a class='btn black' href='" + esc(next || account) + "'>" +
+        (next ? "Продолжить бронирование" : "Открыть кабинет") + "</a>" +
+        (next ? "<a class='btn outline' href='" + account + "'>Моя подписка</a>" : "") + "</div></div>" +
+        "<div class='ms-completion-pass'><small>МосМесто · Подписка</small><strong>" + esc(p.name) + "</strong>" +
+        "<span>Брони " + (Number.isFinite(p.limit) ? "до " + p.limit + " одновременно" : "без лимита") +
+        " · Сбор " + Math.round(p.fee * 100) + "%</span></div>");
+      box.classList.add("ms-completion-plan");
+      $("#plan-title").classList.add("hidden");
+      $("#plan-info").classList.add("hidden");
       initHeader();
     }
   };
@@ -8469,8 +8545,7 @@ function msIdSuccess(isNew){
         initCompanyAccount();
       } else {
         var success = $("#pay-form + .success-box");
-        if (success) success.innerHTML = "<h3>Счёт оплачен</h3><p>Бронирование компании подтверждено.</p>" +
-          "<a class='btn black' href='#/business-account'>Открыть кабинет</a>";
+        if (success) success.innerHTML = bookingCompletion(bookings().find(function(b) { return b.id === current.id; }));
       }
       toast("Счёт оплачен. Бронирование подтверждено.");
     };
@@ -8484,6 +8559,10 @@ function msIdSuccess(isNew){
     if (booking) openInvoicePayment(booking);
     else toast("Этот счёт больше не ожидает оплаты.");
   });
+  async function saveRentalPdf(booking, kind, doc) {
+    var pdf = await import("./rental-document-pdf.js?v=2");
+    download(await pdf.createRentalPdf(doc), fileName(booking, kind));
+  }
   function openRentalDocument(b,kind) {
     var dialog=$("#ms-rental-document");
     var doc = rentalDocument(b,kind), save = $("#ms-rental-download",dialog);
@@ -8496,8 +8575,7 @@ function msIdSuccess(isNew){
       save.disabled = true;
       status.textContent = "Готовим PDF…";
       try {
-        var pdf = await import("./rental-document-pdf.js?v=2");
-        download(await pdf.createRentalPdf(doc), fileName(b,kind));
+        await saveRentalPdf(b, kind, doc);
         status.textContent = "";
       } catch (error) {
         status.textContent = "Не удалось создать PDF. Попробуйте ещё раз.";
@@ -10560,7 +10638,7 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 <link rel="stylesheet" href="mosmesto-site-design.css?v=tariff-colors">
 <link rel="stylesheet" href="account-button.css">
 <link rel="stylesheet" href="service-sections.css">
-<link rel="stylesheet" href="mosmesto-workspaces.css?v=invoice-card">
+<link rel="stylesheet" href="mosmesto-workspaces.css?v=completion-cards">
 <link rel="stylesheet" href="business-photo-preview.css">
 <link rel="stylesheet" href="mosmesto-appearance.css?v=controls3">
 <style id="ms-catalog-cards">
