@@ -8336,7 +8336,7 @@ function msIdSuccess(isNew){
       if (monthly && b.rent != null) notes.push("Аренда за весь срок с учётом скидок: " + money(Number(b.rent)) + ".");
       if (receipt) {
         var operation = [["Бронирование", "№ " + docNo], ["Оформлено", dateTime(b.created)]];
-        if (b.invoicePaidAt) operation.push(["Оплачено", dateTime(b.invoicePaidAt)], ["Способ оплаты", "Демонстрационная оплата по счёту"]);
+        if (b.invoicePaidAt) operation.push(["Оплачено", dateTime(b.invoicePaidAt)], ["Способ оплаты", b.invoicePaymentMethod === "card" ? "Картой по счёту (демо)" : "Демонстрационная оплата по счёту"]);
         if (b.paymentMethod === "card") operation.push(["Способ оплаты", "Банковская карта"]);
         if (b.cancelled) operation.push(["Отмена", dateTime(b.cancelledAt) || "Бронь отменена"]);
         if (b.refundAmount != null) operation.push(["Возврат", money(b.refundAmount)]);
@@ -8422,11 +8422,28 @@ function msIdSuccess(isNew){
   function openInvoicePayment(booking) {
     var dialog = $("#ms-invoice-payment"), form = $("form", dialog);
     var status = $("[role=status]", form);
+    if (!form.dataset.masksReady) {
+      initMasks(form);
+      form.dataset.masksReady = "true";
+      dialog.addEventListener("close", function() { form.reset(); });
+    }
+    form.reset();
+    $$(".invalid", form).forEach(function(field) { field.classList.remove("invalid"); });
+    $$(".error-text", form).forEach(function(error) { error.textContent = ""; });
     $(".ms-invoice-order", form).textContent = "Счёт № " + (booking.docNo || booking.id) + " · " + booking.title;
     $(".ms-invoice-total", form).textContent = money(Number(booking.amountDue) || 0);
     status.textContent = "";
     form.onsubmit = function(event) {
       event.preventDefault();
+      status.textContent = "";
+      if (!validateForm(form)) return;
+      var card = form.elements.card;
+      if (card.value.replace(/\D/g, "") !== "2200000000000004") {
+        card.classList.add("invalid");
+        $("#invoice-card-error", form).textContent = "Для демонстрационной оплаты используйте указанную тестовую карту.";
+        card.focus();
+        return;
+      }
       var current = payableInvoice(booking.id);
       if (!current) { status.textContent = "Этот счёт больше не ожидает оплаты."; return; }
       var amount = Number(current.amountDue);
@@ -8444,7 +8461,7 @@ function msIdSuccess(isNew){
       }
       var rentCharged = Math.max(0, amount - Number(current.fee || 0));
       var earned = Math.floor(rentCharged * (PLANS[current.plan]?.bonusRate || 0) / 100);
-      updateBooking(current.id, { invoicePending:false, paid:amount, invoicePaidAt:new Date().toISOString(), earned:earned });
+      updateBooking(current.id, { invoicePending:false, paid:amount, invoicePaidAt:new Date().toISOString(), invoicePaymentMethod:"card", earned:earned });
       changeBonus(earned);
       dialog.close();
       if ($("#company-body")) {
@@ -10506,10 +10523,27 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 </dialog>
 <dialog id="ms-invoice-payment" aria-labelledby="ms-invoice-title">
   <header class="ms-document-head"><h2 id="ms-invoice-title">Оплата счёта</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()" autofocus>×</button></header>
-  <form class="ms-invoice-form">
+  <form class="ms-invoice-form" novalidate autocomplete="off">
     <p class="ms-invoice-order"></p>
     <strong class="ms-invoice-total"></strong>
-    <p class="small muted">Демонстрационный платёж. Деньги не списываются.</p>
+    <p class="small muted" id="invoice-card-help">Демонстрационная оплата. Используйте тестовую карту «Мир» 2200 0000 0000 0004, любой будущий срок и любые 3 цифры CVC.</p>
+    <div class="ms-invoice-card-fields">
+      <div class="field ms-invoice-card-number">
+        <label for="invoice-card-number">Номер карты</label>
+        <input id="invoice-card-number" class="input" type="text" name="card" inputmode="numeric" placeholder="0000 0000 0000 0000" data-v="card" data-mask="card" aria-describedby="invoice-card-help invoice-card-error" required>
+        <div class="error-text" id="invoice-card-error" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="invoice-card-exp">Срок действия</label>
+        <input id="invoice-card-exp" class="input" type="text" name="exp" inputmode="numeric" placeholder="ММ/ГГ" data-v="expiry" data-mask="expiry" aria-describedby="invoice-exp-error" required>
+        <div class="error-text" id="invoice-exp-error" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="invoice-card-cvc">CVC</label>
+        <input id="invoice-card-cvc" class="input" type="password" name="cvc" inputmode="numeric" placeholder="000" data-v="cvc" data-mask="cvc" aria-describedby="invoice-cvc-error" required>
+        <div class="error-text" id="invoice-cvc-error" aria-live="polite"></div>
+      </div>
+    </div>
     <p class="small" role="status"></p>
     <button class="btn black" type="submit">Подтвердить оплату</button>
   </form>
@@ -10526,7 +10560,7 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 <link rel="stylesheet" href="mosmesto-site-design.css?v=tariff-colors">
 <link rel="stylesheet" href="account-button.css">
 <link rel="stylesheet" href="service-sections.css">
-<link rel="stylesheet" href="mosmesto-workspaces.css?v=invoice-pay">
+<link rel="stylesheet" href="mosmesto-workspaces.css?v=invoice-card">
 <link rel="stylesheet" href="business-photo-preview.css">
 <link rel="stylesheet" href="mosmesto-appearance.css?v=controls3">
 <style id="ms-catalog-cards">

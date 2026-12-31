@@ -272,3 +272,13 @@ body:has(:is(.modal.open, #concierge:not(.hidden), .ms-sheet.on, dialog[open])) 
 .ms-invoice-total { display:block; font-size:1.75rem; margin-block:3px 8px; }
 .ms-invoice-form [role="status"]:empty { display:none; }
 .ms-invoice-pay.btn { min-height:38px; padding:5px 11px; font-size:.86rem; }
+.ms-invoice-card-fields {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-block:14px;
+}
+.ms-invoice-card-number { grid-column:1 / -1; }
+.ms-invoice-card-fields .field { min-width:0; margin:0; }
+.ms-invoice-card-fields label { display:block; font-size:.84rem; font-weight:600; margin-bottom:4px; }
+.ms-invoice-card-fields .input { width:100%; min-width:0; }
