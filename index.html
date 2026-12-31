@@ -3603,7 +3603,16 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       <div class="span2 center"><button class="btn" type="submit">Подтвердить оплату <span class="pay-sum"></span></button></div>
       <p class="notice span2">Учебный проект: оплата демонстрационная — деньги не списываются, данные карты никуда не отправляются и не сохраняются. Тестовая карта «Мир»: 2200 0000 0000 0004, любой будущий срок и любой CVC.</p>
     </form>
-    <p class="small" style="margin-top:30px">Другие тарифы: <a data-plan-switch="basic" href="#/pay?plan=basic">Базовый</a> <a data-plan-switch="optimal" href="#/pay?plan=optimal">Оптимальный</a> <a data-plan-switch="premium" href="#/pay?plan=premium">Премиум</a> · <a href="#/subscriptions">сравнить</a></p>
+    <p class="small" style="margin-top:30px">Другие тарифы: <a data-plan-switch="basic" href="#/pay?plan=basic">Базовый</a> <a data-plan-switch="optimal" href="#/pay?plan=optimal">Оптимальный</a> <a data-plan-switch="premium" href="#/pay?plan=premium">Премиум</a> · <button class="more-btn" type="button" id="compare-plans" aria-haspopup="dialog">Сравнить тарифы</button></p>
+    <dialog class="plan-comparison" aria-labelledby="plan-comparison-title">
+      <div class="plan-comparison-head">
+        <h2 id="plan-comparison-title">Сравнение тарифов</h2>
+        <form method="dialog"><button class="plan-comparison-close" type="submit" aria-label="Закрыть сравнение" autofocus>×</button></form>
+      </div>
+      <table class="plan-comparison-table"></table>
+      <p class="small muted">¹ Пример учитывает цену подписки и сервисный сбор при аренде на <span data-comparison-example></span> за месяц. Скидки и баллы считаются отдельно.</p>
+      <p class="small muted">Баллы начисляются на часть аренды, оплаченную деньгами. 1 балл = 1 ₽.</p>
+    </dialog>
   </div>
 </section>
 </template>
@@ -8138,6 +8147,33 @@ function msIdSuccess(isNew){
 
   // ---------- страница оплаты подписки ----------
   function paidPlanKey() { var k = param("plan"); return isPaidPlan(k) ? k : "optimal"; }
+  function initPlanComparison(key) {
+    var trigger = $("#compare-plans");
+    var dialog = $(".plan-comparison");
+    var plans = Object.entries(PLANS);
+    var exampleRent = 20000;
+    var rows = [
+      ["Подписка в месяц", function(p) { return money(p.price); }],
+      ["Активных броней одновременно", function(p) { return Number.isFinite(p.limit) ? "До " + p.limit : "Без лимита"; }],
+      ["Сервисный сбор", function(p) { return Math.round(p.fee * 100) + "%"; }],
+      ["Начисление баллов", function(p) { return p.bonusRate + "%"; }],
+      ["Оплата аренды баллами", function(p) { return "До " + p.bonusLimit + "%"; }],
+      ["Бесплатная отмена", function(p) { return p.freeCancel ? "За 24 ч и ранее" : "Нет"; }],
+      ["Подписка и сбор за месяц¹", function(p) { return money(p.price + Math.round(exampleRent * p.fee)); }]
+    ];
+    function selected(planKey) { return planKey === key ? " class='is-selected'" : ""; }
+    $(".plan-comparison-table", dialog).innerHTML =
+      "<thead><tr><th scope='col'>Условия</th>" + plans.map(function(entry) {
+        var current = entry[0] === key ? "<small>Выбран</small>" : "";
+        return "<th scope='col'" + selected(entry[0]) + ">" + esc(entry[1].name) + current + "</th>";
+      }).join("") + "</tr></thead><tbody>" + rows.map(function(row) {
+        return "<tr><th scope='row'>" + row[0] + "</th>" + plans.map(function(entry) {
+          return "<td" + selected(entry[0]) + ">" + esc(row[1](entry[1])) + "</td>";
+        }).join("") + "</tr>";
+      }).join("") + "</tbody>";
+    $("[data-comparison-example]", dialog).textContent = money(exampleRent);
+    trigger.addEventListener("click", function() { dialog.showModal(); });
+  }
   function initPlanPage() {
     var el = $("#plan-info");
     if (!el) return;
@@ -8146,6 +8182,7 @@ function msIdSuccess(isNew){
     el.innerHTML = "Сервисная комиссия " + Math.round(p.fee * 100) + "%, одновременно " + planLimitText(key) + ".<br>Цена — " + money(p.price) + " в месяц";
     $$(".pay-sum").forEach(function (s) { s.textContent = money(p.price); });
     var next = bookingReturnUrl(), suffix = next ? "&booking=" + encodeURIComponent(next) : param("account")==="company" ? "&account=company" : "";
+    initPlanComparison(key);
     if (activePlan()?.shared) {
       var form=$("form[data-form='plan']");
       form.classList.add("hidden");
@@ -8156,7 +8193,6 @@ function msIdSuccess(isNew){
       if (a.dataset.planSwitch === key) a.classList.add("hidden");
       if (suffix) a.setAttribute("href", a.getAttribute("href") + suffix);
     });
-    if (next) $("a[href='#/subscriptions']", el.parentElement).setAttribute("href", "#/subscriptions?booking=" + encodeURIComponent(next));
     if (!user()) {
       $("#need-login").classList.remove("hidden");
       $("#need-login-link").dataset.next = location.hash;
@@ -10514,9 +10550,73 @@ body .listing.ms-catalog-card .ms-card-detail { margin: 0; font-size: calc(12px 
   .site-header .header-contacts .account-link{max-width:min(120px,32vw);padding-inline:11px}
 }
 </style>
+<style>
+.plan-comparison {
+  position:fixed;
+  width:min(760px,calc(100% - 24px));
+  max-width:none;
+  max-height:calc(100dvh - 24px);
+  margin:auto;
+  padding:clamp(12px,3vw,24px);
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--surface);
+  color:var(--fg);
+  text-align:left;
+  overflow:auto;
+}
+.plan-comparison::backdrop { background:var(--ms-review-shade); }
+.plan-comparison-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+.plan-comparison-head h2 { margin:0; font-size:clamp(19px,4vw,27px); }
+.plan-comparison-close {
+  border:1px solid var(--border); border-radius:10px; min-width:36px; min-height:36px;
+  background:var(--surface-2); color:var(--fg); font:inherit; font-size:24px; cursor:pointer;
+}
+.plan-comparison-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:clamp(12px,2vw,15px); }
+.plan-comparison-table th,.plan-comparison-table td {
+  padding:clamp(4px,1.3vw,10px); text-align:center; border-bottom:1px solid var(--border); overflow-wrap:anywhere;
+}
+.plan-comparison-table th:first-child { width:33%; text-align:left; }
+.plan-comparison-table tbody th { font-weight:550; }
+.plan-comparison-table small { display:block; font-size:.84em; }
+.plan-comparison-table .is-selected { background:var(--surface-2); }
+.plan-comparison-table tbody tr:last-child { font-weight:700; }
+.plan-comparison p { margin:10px 0 0; }
+@media (hover:hover) {
+  .site-header .more-nav > div::before {
+    content:""; position:absolute; top:-16px; height:16px; inset-inline:0;
+  }
+}
+</style>
 <script>
-document.addEventListener("click",e=>{if(!e.target.closest(".more-nav summary"))document.querySelector(".more-nav").open=false});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".more-nav").open=false});
+(function() {
+  var menu = document.querySelector(".site-header .more-nav");
+  var trigger = menu.querySelector("summary");
+  var closeTimer;
+  menu.addEventListener("pointerenter", function(event) {
+    if (event.pointerType !== "mouse") return;
+    clearTimeout(closeTimer);
+    menu.open = true;
+  });
+  menu.addEventListener("pointerleave", function(event) {
+    if (event.pointerType !== "mouse") return;
+    closeTimer = setTimeout(function() {
+      if (!menu.querySelector(":focus-visible")) menu.open = false;
+    }, 240);
+  });
+  menu.addEventListener("focusout", function(event) {
+    if (!menu.contains(event.relatedTarget) && !menu.matches(":hover")) menu.open = false;
+  });
+  document.addEventListener("click", function(event) {
+    if (!menu.contains(event.target) || event.target.closest(".more-nav a")) menu.open = false;
+  });
+  document.addEventListener("keydown", function(event) {
+    if (event.key !== "Escape" || !menu.open) return;
+    clearTimeout(closeTimer);
+    if (menu.contains(document.activeElement)) trigger.focus();
+    menu.open = false;
+  });
+})();
 </script>
 <script src="spaceik-conversation.js"></script>
 <script src="spaceik-wardrobe.js?v=theme-skins"></script>
