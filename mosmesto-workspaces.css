@@ -256,3 +256,19 @@ body:has(:is(.modal.open, #concierge:not(.hidden), .ms-sheet.on, dialog[open])) 
 .ms-document-paper[data-kind="invoice"] thead { background:#204f95; color:white; }
 .ms-document-paper[data-kind="receipt"] .ms-document-sum { flex-direction:column; }
 .ms-document-paper[data-kind="receipt"] .ms-document-sum strong { font-size:1.8rem; }
+
+#ms-invoice-payment {
+  width:min(430px,calc(100% - 24px));
+  max-height:calc(100dvh - 26px);
+  padding:0;
+  color:var(--fg);
+  background:var(--surface);
+  border:1px solid var(--ms-design-edge);
+  border-radius:18px;
+}
+#ms-invoice-payment::backdrop { background:var(--ms-review-shade); }
+.ms-invoice-form { padding:16px clamp(12px,3vw,20px) 20px; }
+.ms-invoice-order { margin:0; color:var(--muted); overflow-wrap:anywhere; }
+.ms-invoice-total { display:block; font-size:1.75rem; margin-block:3px 8px; }
+.ms-invoice-form [role="status"]:empty { display:none; }
+.ms-invoice-pay.btn { min-height:38px; padding:5px 11px; font-size:.86rem; }

@@ -7712,8 +7712,8 @@ var qrcode = function() {
         bookingForm.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
-      var q = quote(item, sel.mode, sel.qty, PLANS[subscription.key]), c = store.get("contact", {});
       var company = isCompany(user()) ? user() : null, invoice = !!company && form.dataset.pm === "invoice";
+      var q = quote(item, sel.mode, sel.qty, PLANS[subscription.key], invoice), c = store.get("contact", {});
       clearCard(form);
       var b = addBooking({ kind: TYPES[item.type], type: item.type, itemId: item.id, title: item.title, metro: item.metro, mode: sel.mode,
         hours: sel.mode === "hours" ? sel.qty : 0, months: sel.mode === "months" ? sel.qty : 0, start: sel.start.toISOString(), until: sel.until.toISOString(),
@@ -7721,7 +7721,8 @@ var qrcode = function() {
       if (!invoice) changeBonus(q.earned-q.bonusSpent);
       $("#booking-form").classList.add("hidden");
       if (company) {
-        showSuccess(form, invoice ? "<h3>Демонстрационный счёт сформирован</h3><p>Счёт сохранён в кабинете компании.</p><a class='btn black' href='#/business-account'>Открыть кабинет</a>" :
+        showSuccess(form, invoice ? "<h3>Демонстрационный счёт сформирован</h3><p>Счёт сохранён в кабинете компании.</p><div class='ms-document-actions'>" + invoicePayButton(b) +
+          "<a class='btn outline' href='#/business-account'>Открыть кабинет</a></div>" :
           "<h3>Бронирование компании оформлено</h3><p>Договор и акт доступны в кабинете компании.</p><a class='btn black' href='#/business-account'>Открыть кабинет</a>");
         return;
       }
@@ -8014,7 +8015,7 @@ function msIdSuccess(isNew){
   }
 
   // цена брони: скидка 20% при помесячной аренде от 6 месяцев, сбор по тарифу
-  function quote(item, mode, qty, p) {
+  function quote(item, mode, qty, p, skipBonus) {
     var unitPrice = mode === "hours" ? hourPrice(item) : item.price;
     var base = unitPrice * qty, discounts = [];
     if (mode === "months" && qty >= LONG_TERM_MONTHS) {
@@ -8024,7 +8025,7 @@ function msIdSuccess(isNew){
     var rent = Math.round(base * (1 - pct));
     var firstRent = mode === "months" ? Math.round(rent / qty) : rent;
     var fee = Math.round(firstRent * p.fee), feeTotal = Math.round(rent * p.fee);
-    var before=firstRent+fee, use=$("#booking-form input[name=useBonus]"), spend=use&&use.checked?Math.min(bonusBalance(),Math.floor(firstRent*p.bonusLimit/100)):0, earn=user()?Math.floor(Math.max(0,firstRent-spend)*p.bonusRate/100):0;
+    var before=firstRent+fee, use=$("#booking-form input[name=useBonus]"), spend=!skipBonus&&use&&use.checked?Math.min(bonusBalance(),Math.floor(firstRent*p.bonusLimit/100)):0, earn=user()?Math.floor(Math.max(0,firstRent-spend)*p.bonusRate/100):0;
     return { unitPrice: unitPrice, qty: qty, base: base, discounts: discounts, rent: rent, feePct: p.fee, fee: fee, payNow: before-spend, total: rent + feeTotal-spend, bonusSpent:spend, earned:earn };
   }
   function bookingSelection() {
@@ -8316,9 +8317,13 @@ function msIdSuccess(isNew){
       var rows = [[monthly ? "Аренда за первый месяц" : b.hours ? "Аренда (" + b.hours + " ч)" : "Аренда", rent],
         [monthly ? "Сервисный сбор за первый месяц" : "Сервисный сбор", b.fee]];
       if (b.bonusSpent > 0) rows.push(["Оплата баллами", -b.bonusSpent]);
-      if (b.extended && rent != null && b.fee != null && b.paid != null) {
-        var extra = b.paid - rent - b.fee + Number(b.bonusSpent || 0);
+      if (!invoice && b.extended && rent != null && b.fee != null && b.paid != null) {
+        var extra = b.invoicePaidAt ? b.paid - b.amountDue : b.paid - rent - b.fee + Number(b.bonusSpent || 0);
         if (extra > 0) rows.push(["Продление (" + b.extended + " ч)", extra]);
+      }
+      var invoiceAdjustment = Number(b.amountDue) - Number(rent) - Number(b.fee);
+      if ((invoice || b.invoicePaidAt) && rent != null && b.fee != null && invoiceAdjustment < 0) {
+        rows.push(["Корректировка выставленного счёта", invoiceAdjustment]);
       }
       rows = rows.filter(function(row){return row[1]!=null && Number.isFinite(Number(row[1]));})
         .map(function(row){return [row[0], money(Number(row[1]))];});
@@ -8331,6 +8336,7 @@ function msIdSuccess(isNew){
       if (monthly && b.rent != null) notes.push("Аренда за весь срок с учётом скидок: " + money(Number(b.rent)) + ".");
       if (receipt) {
         var operation = [["Бронирование", "№ " + docNo], ["Оформлено", dateTime(b.created)]];
+        if (b.invoicePaidAt) operation.push(["Оплачено", dateTime(b.invoicePaidAt)], ["Способ оплаты", "Демонстрационная оплата по счёту"]);
         if (b.paymentMethod === "card") operation.push(["Способ оплаты", "Банковская карта"]);
         if (b.cancelled) operation.push(["Отмена", dateTime(b.cancelledAt) || "Бронь отменена"]);
         if (b.refundAmount != null) operation.push(["Возврат", money(b.refundAmount)]);
@@ -8338,7 +8344,7 @@ function msIdSuccess(isNew){
       }
       blocks.push({title:invoice ? "Расчёт суммы" : receipt ? "Состав платежа" : "3. Арендная плата и расчёты",
         table:{columns:["Наименование","Сумма"], rows:rows, total:[
-          invoice ? "Итого к оплате" : receipt ? "Всего оплачено" : "Оплата по брони",
+          invoice ? (b.invoicePaidAt ? "Сумма счёта" : "Итого к оплате") : receipt ? "Всего оплачено" : "Оплата по брони",
           amount!=null && Number.isFinite(Number(amount)) ? money(Number(amount)) : "Сумма не указана"
         ]}, notes:notes});
       if (invoice) {
@@ -8359,7 +8365,7 @@ function msIdSuccess(isNew){
       title:receipt ? "Подтверждение оплаты" : invoice ? "Счёт на оплату" : act ? "Акт приёма-передачи" : "Договор аренды помещения",
       meta:(act ? "К договору аренды № " : "№ ") + docNo + " · " + (date(b.created) || "Дата оформления не указана") + " · Москва",
       blocks:blocks, signatures:financial ? null : act ? ["Передал · подпись и ФИО","Принял · подпись и ФИО"] : ["Арендодатель · подпись","Арендатор · подпись"],
-      notice:receipt ? "Демонстрационная оплата. Не является кассовым чеком." : invoice ? "Демонстрационный счёт. Перевод по этому счёту не требуется." : ""
+      notice:receipt ? "Демонстрационная оплата. Не является кассовым чеком." : invoice ? (b.invoicePaidAt ? "Демонстрационный счёт оплачен." : "Демонстрационный счёт. Оплату можно имитировать в кабинете компании.") : ""
     };
   }
   function rentalDocumentMarkup(doc) {
@@ -8392,14 +8398,75 @@ function msIdSuccess(isNew){
     if (!b.until || b.viewAt || (b.cancelled && b.paid == null)) return [];
     var kinds = [b.company ? "legal" : "contract","act"];
     if (Number(b.paid) > 0) kinds.push("receipt");
+    if (b.invoicePaidAt) kinds.unshift("invoice");
     return kinds;
   }
-  var documentLabels={receipt:"Оплата",invoice:"Счёт",contract:"Договор",legal:"Договор",act:"Акт"};
+  var documentLabels={receipt:"Подтверждение оплаты",invoice:"Счёт",contract:"Договор",legal:"Договор",act:"Акт"};
   function documentButtons(b) {
     return documentsFor(b).map(function(kind){
       return "<button type='button' class='ms-document-link' data-rental-doc='"+esc(kind)+"' data-rental-id='"+esc(b.id)+"'>"+documentLabels[kind]+"</button>";
     }).join("");
   }
+  function invoicePayButton(booking) {
+    if (!booking.invoicePending || booking.cancelled) return "";
+    return "<button type='button' class='btn black ms-invoice-pay' data-invoice-pay='" + esc(booking.id) + "'>Оплатить счёт</button>";
+  }
+
+  function payableInvoice(id) {
+    if (!isCompany(user())) return null;
+    return bookings().find(function(booking) {
+      return booking.id === id && booking.company && booking.invoicePending && !booking.cancelled;
+    });
+  }
+
+  function openInvoicePayment(booking) {
+    var dialog = $("#ms-invoice-payment"), form = $("form", dialog);
+    var status = $("[role=status]", form);
+    $(".ms-invoice-order", form).textContent = "Счёт № " + (booking.docNo || booking.id) + " · " + booking.title;
+    $(".ms-invoice-total", form).textContent = money(Number(booking.amountDue) || 0);
+    status.textContent = "";
+    form.onsubmit = function(event) {
+      event.preventDefault();
+      var current = payableInvoice(booking.id);
+      if (!current) { status.textContent = "Этот счёт больше не ожидает оплаты."; return; }
+      var amount = Number(current.amountDue);
+      var start = new Date(current.start), until = new Date(current.until);
+      if (!Number.isFinite(amount) || amount <= 0) { status.textContent = "В счёте не указана сумма к оплате."; return; }
+      if (!(start.getTime() > Date.now() && until > start)) {
+        status.textContent = "Период аренды уже начался. Оформите новую бронь на будущую дату.";
+        return;
+      }
+      if (!activePlan()) { status.textContent = "Для оплаты счёта нужна активная подписка."; return; }
+      if (limitReached()) { status.textContent = limitMessage(); return; }
+      if (hasBookingOverlap(current.itemId, start, until, current.id)) {
+        status.textContent = "На это время у компании уже есть бронь этого помещения.";
+        return;
+      }
+      var rentCharged = Math.max(0, amount - Number(current.fee || 0));
+      var earned = Math.floor(rentCharged * (PLANS[current.plan]?.bonusRate || 0) / 100);
+      updateBooking(current.id, { invoicePending:false, paid:amount, invoicePaidAt:new Date().toISOString(), earned:earned });
+      changeBonus(earned);
+      dialog.close();
+      if ($("#company-body")) {
+        $("#company-order-filter").value = "all";
+        initCompanyAccount();
+      } else {
+        var success = $("#pay-form + .success-box");
+        if (success) success.innerHTML = "<h3>Счёт оплачен</h3><p>Бронирование компании подтверждено.</p>" +
+          "<a class='btn black' href='#/business-account'>Открыть кабинет</a>";
+      }
+      toast("Счёт оплачен. Бронирование подтверждено.");
+    };
+    dialog.showModal();
+  }
+
+  document.addEventListener("click", function(event) {
+    var trigger = event.target.closest("[data-invoice-pay]");
+    if (!trigger) return;
+    var booking = payableInvoice(trigger.dataset.invoicePay);
+    if (booking) openInvoicePayment(booking);
+    else toast("Этот счёт больше не ожидает оплаты.");
+  });
   function openRentalDocument(b,kind) {
     var dialog=$("#ms-rental-document");
     var doc = rentalDocument(b,kind), save = $("#ms-rental-download",dialog);
@@ -8552,9 +8619,9 @@ function msIdSuccess(isNew){
         var b=o.booking, item=findItem(b.itemId), period=b.start || b.date ? periodText(b) : "";
         var amount=o.state==="invoice" ? b.amountDue : b.paid;
         var meta=[b.docNo && "№ "+b.docNo, period, amount > 0 && money(Number(amount))].filter(Boolean).map(esc).join(" · ");
-        return "<div class='ms-company-list-row'><strong>"+esc(b.title || b.kind || "Помещение")+"</strong><span class='ms-company-state'>"+statuses[o.state]+"</span>"+
+        return "<div class='ms-company-list-row'><strong>"+esc(b.title || b.kind || "Помещение")+"</strong><span class='ms-company-state'>"+statuses[o.state]+(b.invoicePaidAt && o.state==="active" ? " · Оплачено" : "")+"</span>"+
           (meta ? "<p class='small muted'>"+meta+"</p>" : "")+
-          "<div class='ms-document-actions'>"+documentButtons(b)+(item ? "<a class='link-btn' href='#/booking?item="+encodeURIComponent(item.id)+"'>Забронировать снова</a>" : "")+"</div></div>";
+          "<div class='ms-document-actions'>"+documentButtons(b)+invoicePayButton(b)+(item ? "<a class='link-btn' href='#/booking?item="+encodeURIComponent(item.id)+"'>Забронировать снова</a>" : "")+"</div></div>";
       }).join("") : "<p class='small muted'>"+(orders.length ? "Заказов с таким статусом пока нет." : "Здесь появятся бронирования и счета компании.")+"</p>";
     }
     filter.onchange=renderOrders;
@@ -8562,7 +8629,7 @@ function msIdSuccess(isNew){
 
     var paperRows=rows.filter(function(b){return documentsFor(b).length;});
     $("#company-docs").innerHTML=paperRows.length ? paperRows.map(function(b){
-      return "<div class='ms-company-list-row'><strong>Заказ № "+esc(b.docNo)+"</strong><p class='small muted'>"+esc(b.title)+"</p><div class='ms-document-actions'>"+documentButtons(b)+"</div></div>";
+      return "<div class='ms-company-list-row'><strong>Заказ № "+esc(b.docNo)+"</strong><p class='small muted'>"+esc(b.title)+"</p><div class='ms-document-actions'>"+documentButtons(b)+invoicePayButton(b)+"</div></div>";
     }).join("") : "<p class='small muted'>Документы появятся после оформления заказа.</p>";
   }
 
@@ -10437,6 +10504,16 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
     </div>
   </div>
 </dialog>
+<dialog id="ms-invoice-payment" aria-labelledby="ms-invoice-title">
+  <header class="ms-document-head"><h2 id="ms-invoice-title">Оплата счёта</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()" autofocus>×</button></header>
+  <form class="ms-invoice-form">
+    <p class="ms-invoice-order"></p>
+    <strong class="ms-invoice-total"></strong>
+    <p class="small muted">Демонстрационный платёж. Деньги не списываются.</p>
+    <p class="small" role="status"></p>
+    <button class="btn black" type="submit">Подтвердить оплату</button>
+  </form>
+</dialog>
 <dialog id="ms-rental-document" aria-labelledby="ms-rental-title">
   <header class="ms-document-head"><h2 id="ms-rental-title">Документ</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></header>
   <div class="ms-document-sheet"></div>
@@ -10449,7 +10526,7 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 <link rel="stylesheet" href="mosmesto-site-design.css?v=tariff-colors">
 <link rel="stylesheet" href="account-button.css">
 <link rel="stylesheet" href="service-sections.css">
-<link rel="stylesheet" href="mosmesto-workspaces.css?v=documents2">
+<link rel="stylesheet" href="mosmesto-workspaces.css?v=invoice-pay">
 <link rel="stylesheet" href="business-photo-preview.css">
 <link rel="stylesheet" href="mosmesto-appearance.css?v=controls3">
 <style id="ms-catalog-cards">
