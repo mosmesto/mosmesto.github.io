@@ -7702,7 +7702,7 @@ var qrcode = function() {
       clearCard(form);
       var b = addBooking({ kind: TYPES[item.type], type: item.type, itemId: item.id, title: item.title, metro: item.metro, mode: sel.mode,
         hours: sel.mode === "hours" ? sel.qty : 0, months: sel.mode === "months" ? sel.qty : 0, start: sel.start.toISOString(), until: sel.until.toISOString(),
-        rent: q.rent, discounts: q.discounts, feePct: q.feePct, fee: q.fee, paid: invoice ? 0 : q.payNow, total: q.total, bonusSpent:invoice ? 0 : q.bonusSpent, earned:invoice ? 0 : q.earned, plan: subscription.key, name: c.name, phone: c.phone, email: c.email, company: company && companyRequisites(company, c), invoicePending: invoice, amountDue: invoice ? q.payNow : 0 });
+        rent: q.rent, discounts: q.discounts, feePct: q.feePct, fee: q.fee, paid: invoice ? 0 : q.payNow, total: q.total, bonusSpent:invoice ? 0 : q.bonusSpent, earned:invoice ? 0 : q.earned, plan: subscription.key, name: c.name, phone: c.phone, email: c.email, company: company && companyRequisites(company, c), paymentMethod: form.dataset.pm, invoicePending: invoice, amountDue: invoice ? q.payNow : 0 });
       if (!invoice) changeBonus(q.earned-q.bonusSpent);
       $("#booking-form").classList.add("hidden");
       if (company) {
@@ -8208,7 +8208,8 @@ function msIdSuccess(isNew){
     var tenant = b.tenant || { name:b.name, email:b.email, phone:b.phone };
     var company = b.company;
     var docNo = b.docNo || b.id || "не указан";
-    var invoice = kind === "invoice", act = kind === "act";
+    var invoice = kind === "invoice", act = kind === "act", receipt = kind === "receipt";
+    var financial = invoice || receipt;
     var dateFormat = new Intl.DateTimeFormat("ru-RU", {
       day:"numeric", month:"long", year:"numeric", timeZone:"Europe/Moscow"
     });
@@ -8223,26 +8224,26 @@ function msIdSuccess(isNew){
     }
 
     var parties = company ? [
-      [invoice ? "Плательщик" : "Арендатор", company.companyName || "Название не указано"],
+      [financial ? "Плательщик" : "Арендатор", company.companyName || "Название не указано"],
       ["Реквизиты", [company.inn && "ИНН " + company.inn, company.kpp && "КПП " + company.kpp,
         company.ogrn && "ОГРН " + company.ogrn].filter(Boolean).join(" · ")],
       ["Адрес организации", company.address],
       ["Представитель", [company.name, company.position].filter(Boolean).join(", ")]
-    ] : [["Арендатор", tenant.name || "Имя не указано"]];
+    ] : [[financial ? "Плательщик" : "Арендатор", tenant.name || "Имя не указано"]];
     var contact = company || tenant;
     parties.push(["Связь", [contact.email, contact.phone].filter(Boolean).join(" · ")]);
-    if (invoice) {
+    if (financial) {
       parties.unshift(["Получатель", "МосМесто · демонстрационный поставщик"]);
     } else {
-      parties.push(["Арендодатель", "Собственник помещения · реквизиты в образце отсутствуют"]);
+      parties.push(["Арендодатель", "______________________________________"]);
     }
 
     var period = date(b.start) && date(b.start) === date(b.until) ?
       date(b.start) + " · " + timeFormat.format(new Date(b.start)) + "–" + timeFormat.format(new Date(b.until)) + " мск" :
       [dateTime(b.start), dateTime(b.until)].filter(Boolean).join(" — ");
     var blocks = [
-      { title:invoice ? "Получатель и плательщик" : "Стороны", fields:parties.filter(function(row){return row[1];}) },
-      { title:"Помещение и период", fields:[
+      { title:financial ? "Получатель и плательщик" : act ? "Участники передачи" : "1. Стороны договора", fields:parties.filter(function(row){return row[1];}) },
+      { title:financial ? "Основание расчёта" : act ? "Объект передачи" : "2. Предмет и срок аренды", fields:[
         ["Помещение", b.title || property.title || "Помещение не указано"],
         ["Адрес", property.address],
         ["Площадь и метро", [property.area && property.area + " м²", (b.metro || property.metro) && "м. " + (b.metro || property.metro)].filter(Boolean).join(" · ")],
@@ -8250,10 +8251,13 @@ function msIdSuccess(isNew){
       ].filter(function(row){return row[1];}) }
     ];
     if (act) {
+      blocks[1].fields.push(["Фактическая передача", "____.____.________ в ____ ч ____ мин"]);
       blocks.push(
-        { title:"Состояние и комплектация", table:{ columns:["Что проверить","Отметка при передаче"],
-          rows:[["Помещение и мебель",""],["Оборудование",""],["Ключи и доступ",""]] } },
-        { title:"Замечания и время передачи", lines:2 }
+        { title:"Осмотр и комплектация", table:{ columns:["Объект проверки","Состояние, количество или дефекты"],
+          rows:[["Стены, пол и потолок",""],["Окна, двери и замки",""],["Освещение и розетки",""],
+            ["Мебель и оборудование",""],["Ключи и карты доступа","_____ шт."]] } },
+        { title:"Замечания и срок устранения", lines:2,
+          notes:["Укажите выявленные дефекты и приложенные фотографии. При отсутствии замечаний впишите «Нет»."] }
       );
     } else {
       var monthly = b.mode === "months" && Number(b.months) > 1;
@@ -8261,6 +8265,10 @@ function msIdSuccess(isNew){
       var rows = [[monthly ? "Аренда за первый месяц" : b.hours ? "Аренда (" + b.hours + " ч)" : "Аренда", rent],
         [monthly ? "Сервисный сбор за первый месяц" : "Сервисный сбор", b.fee]];
       if (b.bonusSpent > 0) rows.push(["Оплата баллами", -b.bonusSpent]);
+      if (b.extended && rent != null && b.fee != null && b.paid != null) {
+        var extra = b.paid - rent - b.fee + Number(b.bonusSpent || 0);
+        if (extra > 0) rows.push(["Продление (" + b.extended + " ч)", extra]);
+      }
       rows = rows.filter(function(row){return row[1]!=null && Number.isFinite(Number(row[1]));})
         .map(function(row){return [row[0], money(Number(row[1]))];});
       var amount = invoice ? b.amountDue : b.paid;
@@ -8270,32 +8278,44 @@ function msIdSuccess(isNew){
         return discount.label + " учтена в стоимости аренды.";
       });
       if (monthly && b.rent != null) notes.push("Аренда за весь срок с учётом скидок: " + money(Number(b.rent)) + ".");
-      blocks.push({title:invoice ? "Расчёт суммы" : "Стоимость бронирования",
+      if (receipt) {
+        var operation = [["Бронирование", "№ " + docNo], ["Оформлено", dateTime(b.created)]];
+        if (b.paymentMethod === "card") operation.push(["Способ оплаты", "Банковская карта"]);
+        if (b.cancelled) operation.push(["Отмена", dateTime(b.cancelledAt) || "Бронь отменена"]);
+        if (b.refundAmount != null) operation.push(["Возврат", money(b.refundAmount)]);
+        blocks.unshift({title:"Сведения об операции", fields:operation.filter(function(row){return row[1];})});
+      }
+      blocks.push({title:invoice ? "Расчёт суммы" : receipt ? "Состав платежа" : "3. Арендная плата и расчёты",
         table:{columns:["Наименование","Сумма"], rows:rows, total:[
-          invoice ? "Итого к оплате" : "Оплата по брони",
+          invoice ? "Итого к оплате" : receipt ? "Всего оплачено" : "Оплата по брони",
           amount!=null && Number.isFinite(Number(amount)) ? money(Number(amount)) : "Сумма не указана"
         ]}, notes:notes});
       if (invoice) {
         blocks.push({title:"Назначение платежа", notes:["Аренда помещения по бронированию № " + docNo + "."]});
-      } else {
-        blocks.push({title:"Доступ, отмена и возврат", notes:[
-          "Доступ и комплектация согласуются при передаче. Арендатор возвращает помещение по завершении срока.",
+      } else if (!receipt) {
+        blocks[1].notes = ["Арендодатель передаёт указанное помещение во временное пользование арендатора на согласованный срок."];
+        blocks.push({title:"4. Передача и возврат помещения", notes:[
+          "Стороны фиксируют состояние помещения и комплект ключей в акте приёма-передачи. К окончанию срока арендатор освобождает помещение и возвращает ключи."
+        ]}, {title:"5. Условия отмены", notes:[
           PLANS[b.plan]?.freeCancel ? "Бесплатная отмена не позднее чем за 24 часа до начала аренды." :
             "Условия отмены определяются тарифом бронирования."
         ]});
       }
     }
     return {
-      title:invoice ? "Счёт на оплату" : act ? "Акт приёма-передачи" : "Договор аренды помещения",
-      meta:"№ " + docNo + " · " + (date(b.created) || "Дата оформления не указана") + " · Москва",
-      blocks:blocks, signatures:!invoice,
-      notice:invoice ? "Демонстрационный счёт. Перевод по этому счёту не требуется." : ""
+      kind:kind,
+      summary:financial && amount != null && Number.isFinite(Number(amount)) ? money(Number(amount)) : "",
+      title:receipt ? "Подтверждение оплаты" : invoice ? "Счёт на оплату" : act ? "Акт приёма-передачи" : "Договор аренды помещения",
+      meta:(act ? "К договору аренды № " : "№ ") + docNo + " · " + (date(b.created) || "Дата оформления не указана") + " · Москва",
+      blocks:blocks, signatures:financial ? null : act ? ["Передал · подпись и ФИО","Принял · подпись и ФИО"] : ["Арендодатель · подпись","Арендатор · подпись"],
+      notice:receipt ? "Демонстрационная оплата. Не является кассовым чеком." : invoice ? "Демонстрационный счёт. Перевод по этому счёту не требуется." : ""
     };
   }
   function rentalDocumentMarkup(doc) {
-    return "<article class='ms-document-paper'><div class='ms-paper-brand'><strong>МосМесто</strong>" +
+    return "<article class='ms-document-paper' data-kind='" + doc.kind + "'><div class='ms-paper-brand'><strong>МосМесто</strong>" +
       "<span>Демонстрационный образец</span></div><h3>" + esc(doc.title) + "</h3><p class='ms-paper-meta'>" +
-      esc(doc.meta) + "</p>" + doc.blocks.map(function(block) {
+      esc(doc.meta) + "</p>" + (doc.summary ? "<div class='ms-document-sum'>" +
+      (doc.kind === "invoice" ? "К оплате" : "Оплачено") + "<strong>" + esc(doc.summary) + "</strong></div>" : "") + doc.blocks.map(function(block) {
         var fields = block.fields ? "<dl>" + block.fields.map(function(row) {
           return "<div><dt>" + esc(row[0]) + "</dt><dd>" + esc(row[1]) + "</dd></div>";
         }).join("") + "</dl>" : "";
@@ -8309,19 +8329,21 @@ function msIdSuccess(isNew){
         var lines = "<div class='ms-paper-line' aria-hidden='true'></div>".repeat(block.lines || 0);
         return "<section><h4>" + esc(block.title) + "</h4>" + fields + table + notes + lines + "</section>";
       }).join("") + (doc.notice ? "<p class='ms-paper-notice'>" + esc(doc.notice) + "</p>" : "") +
-      (doc.signatures ? "<div class='ms-paper-signatures'><span>Арендодатель</span><span>Арендатор</span></div>" : "") +
+      (doc.signatures ? "<div class='ms-paper-signatures'><span>" + esc(doc.signatures[0]) + "</span><span>" + esc(doc.signatures[1]) + "</span></div>" : "") +
       "<footer>Образец для ознакомления</footer></article>";
   }
   function fileName(b, kind) {
-    var names={act:"Акт_приёма-передачи",invoice:"Счёт",legal:"Договор_организации",contract:"Договор_аренды"};
+    var names={receipt:"Подтверждение_оплаты",act:"Акт_приёма-передачи",invoice:"Счёт",legal:"Договор_организации",contract:"Договор_аренды"};
     return names[kind]+"_"+(b.docNo || b.id || "образец")+".pdf";
   }
   function documentsFor(b) {
     if (b.invoicePending) return ["invoice"];
     if (!b.until || b.viewAt || (b.cancelled && b.paid == null)) return [];
-    return [b.company ? "legal" : "contract","act"];
+    var kinds = [b.company ? "legal" : "contract","act"];
+    if (Number(b.paid) > 0) kinds.push("receipt");
+    return kinds;
   }
-  var documentLabels={invoice:"Счёт",contract:"Договор",legal:"Договор",act:"Акт"};
+  var documentLabels={receipt:"Оплата",invoice:"Счёт",contract:"Договор",legal:"Договор",act:"Акт"};
   function documentButtons(b) {
     return documentsFor(b).map(function(kind){
       return "<button type='button' class='ms-document-link' data-rental-doc='"+esc(kind)+"' data-rental-id='"+esc(b.id)+"'>"+documentLabels[kind]+"</button>";
@@ -8339,7 +8361,7 @@ function msIdSuccess(isNew){
       save.disabled = true;
       status.textContent = "Готовим PDF…";
       try {
-        var pdf = await import("./rental-document-pdf.js?v=1");
+        var pdf = await import("./rental-document-pdf.js?v=2");
         download(await pdf.createRentalPdf(doc), fileName(b,kind));
         status.textContent = "";
       } catch (error) {
@@ -8585,7 +8607,7 @@ function msIdSuccess(isNew){
       if (!x.dataset.sure) { x.dataset.sure = "1"; x.textContent = "Точно отменить?"; return; }
       var bk = all.filter(function (q) { return q.id === x.dataset.cancel; })[0];
       var free = p?.freeCancel && new Date(bk.start).getTime() - Date.now() >= 24 * 3600000;
-      updateBooking(bk.id, { cancelled: true, cancelledAt: new Date().toISOString() });
+      updateBooking(bk.id, { cancelled: true, refundAmount: free ? Number(bk.paid) || 0 : 0, cancelledAt: new Date().toISOString() });
       changeBonus(-(bk.earned||0)+(free?(bk.bonusSpent||0):0));
       toast(free ? "Бронь отменена бесплатно, вернём " + money(bk.paid || 0) : "Бронь отменена. Бесплатная отмена за 24 часа — на тарифах «Оптимальный» и «Премиум»");
       initAccount();
@@ -10375,9 +10397,9 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 <link rel="stylesheet" href="mosmesto-site-design.css?v=tariff-colors">
 <link rel="stylesheet" href="account-button.css">
 <link rel="stylesheet" href="service-sections.css">
-<link rel="stylesheet" href="mosmesto-workspaces.css?v=rental-documents">
+<link rel="stylesheet" href="mosmesto-workspaces.css?v=documents2">
 <link rel="stylesheet" href="business-photo-preview.css">
-<link rel="stylesheet" href="mosmesto-appearance.css">
+<link rel="stylesheet" href="mosmesto-appearance.css?v=palette2">
 <style id="ms-catalog-cards">
 @layer mosmesto-design {
   :root[data-ms-style] body main .listing[data-id].ms-catalog-card .pic {

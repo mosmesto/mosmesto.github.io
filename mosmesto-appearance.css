@@ -399,43 +399,30 @@
   }
 }
 
-/* Each alternate style paints its own background. Classic keeps the existing ambient layers. */
-:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient] body::before {
-  inset:0;
-  animation:none;
-  transform:none;
-  will-change:auto;
-  background:var(--ms-style-backdrop, none);
-  opacity:.75;
-}
-:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient="aurora"] body::before { opacity:1; }
-:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient="plain"] body::before { opacity:0; }
+/* The page and the theme samples share the same three light sources. */
+:root[data-ms-style="river"], [data-palette="river"] { --wash-left:#3494eb; --wash-low:#27bcbc; --wash-top:#7274e2; }
+:root[data-ms-style="park"], [data-palette="park"] { --wash-left:#18ba86; --wash-low:#83bf44; --wash-top:#18bdb2; }
+:root[data-ms-style="brick"], [data-palette="brick"] { --wash-left:#ba305a; --wash-low:#df8056; --wash-top:#973e80; }
+:root[data-ms-style="paper"], [data-palette="paper"] { --wash-left:#e5a642; --wash-low:#b97744; --wash-top:#ffcf75; }
+:root[data-ms-style="graphite"], [data-palette="graphite"] { --wash-left:#617797; --wash-low:#6a8090; --wash-top:#8884a4; }
 
-:root[data-ms-style="river"] {
-  --ms-style-backdrop:
-    repeating-radial-gradient(ellipse at 13% -55%, transparent 0 42px, color-mix(in srgb,var(--scheme-sun) 31%,transparent) 43px 44px, transparent 45px 56px),
-    linear-gradient(149deg,var(--scheme-sky),transparent 74%);
+:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient],
+#ms-preferences [data-palette]:not([data-palette="original"]) {
+  --ms-a1:color-mix(in srgb,var(--wash-left) 32%,transparent);
+  --ms-a2:color-mix(in srgb,var(--wash-low) 28%,transparent);
+  --ms-a3:color-mix(in srgb,var(--wash-top) 26%,transparent);
 }
-:root[data-ms-style="park"] {
-  --ms-style-backdrop:
-    repeating-radial-gradient(ellipse at 104% 39%, transparent 0 50px, color-mix(in srgb,var(--scheme-sun) 41%,transparent) 51px 52px, transparent 53px 77px),
-    linear-gradient(111deg,transparent 11%,var(--scheme-sky) 99%);
+:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient] body::before { opacity:.62; }
+:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient="aurora"] body::before { opacity:1; }
+:root[data-ms-style]:not([data-ms-style="original"])[data-ms-ambient="plain"] {
+  --ms-a1:transparent;
+  --ms-a2:transparent;
+  --ms-a3:transparent;
 }
-:root[data-ms-style="brick"] {
-  --ms-style-backdrop:
-    linear-gradient(51deg,transparent 39%,color-mix(in srgb,var(--scheme-sun) 46%,transparent) 39.1%,transparent 84%),
-    linear-gradient(152deg,var(--scheme-sky),transparent 77%);
-}
-:root[data-ms-style="paper"] {
-  --ms-style-backdrop:
-    repeating-radial-gradient(ellipse at 55% 151%,transparent 0 34px,color-mix(in srgb,var(--scheme-sun) 44%,transparent) 35px 36px,transparent 37px 63px),
-    linear-gradient(157deg,var(--scheme-sky),transparent 67%);
-}
-:root[data-ms-style="graphite"] {
-  --ms-style-backdrop:
-    repeating-linear-gradient(90deg,transparent 0 29px,color-mix(in srgb,var(--scheme-sun) 31%,transparent) 30px 31px),
-    repeating-linear-gradient(0deg,transparent 0 29px,color-mix(in srgb,var(--scheme-sun) 31%,transparent) 30px 31px),
-    linear-gradient(140deg,var(--scheme-sky),transparent 79%);
+#ms-preferences [data-palette]:not([data-palette="original"]) .ms-preset-sample {
+  background:radial-gradient(at top left,var(--ms-a1),transparent 72%),
+    radial-gradient(at bottom center,var(--ms-a2),transparent 70%),
+    radial-gradient(at top right,var(--ms-a3),transparent 68%),var(--sample-base);
 }
 #ms-preferences .ms-theme-spaceik {
   display:flex;

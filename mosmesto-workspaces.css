@@ -216,3 +216,43 @@ body:has(:is(.modal.open, #concierge:not(.hidden), .ms-sheet.on, dialog[open])) 
   --ms-a3: transparent;
 }
 #company-link-personal { margin-top:8px; }
+
+/* Document colours stay legible on white paper in either interface mode. */
+.ms-document-paper[data-kind] {
+  --doc-accent:#263854;
+  --doc-tint:#edf1f7;
+  border-color:var(--doc-accent);
+  color:#202734;
+}
+.ms-document-paper:is([data-kind="contract"],[data-kind="legal"]) {
+  border-top:4px double #263854;
+  font-family:Georgia,"Times New Roman",serif;
+}
+.ms-document-paper:is([data-kind="contract"],[data-kind="legal"]) :is(h3,.ms-paper-meta) { text-align:center; }
+.ms-document-paper[data-kind="act"] { --doc-accent:#7c4820; --doc-tint:#f7efdf; }
+.ms-document-paper[data-kind="act"] :is(td,th) { border:1px solid #b7ac9a; width:50%; height:36px; }
+.ms-document-paper[data-kind="invoice"] { --doc-accent:#204f95; --doc-tint:#e9f1fc; }
+.ms-document-paper[data-kind="receipt"] {
+  --doc-accent:#126048;
+  --doc-tint:#e5f5ee;
+  max-width:540px;
+  margin:auto;
+  border-bottom:2px dashed #91afa6;
+}
+.ms-document-paper[data-kind="receipt"] dl div { border-bottom-style:dashed; }
+.ms-document-paper[data-kind] :is(h4,.ms-paper-brand,.ms-paper-notice) { color:var(--doc-accent); }
+.ms-document-paper[data-kind] :is(thead,tfoot,.ms-paper-notice,.ms-document-sum) { background:var(--doc-tint); }
+.ms-document-sum {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  padding:12px;
+  margin-top:14px;
+  color:var(--doc-accent);
+  font-variant-numeric:tabular-nums;
+}
+.ms-document-sum strong { font-size:1.45rem; }
+.ms-document-paper[data-kind="invoice"] thead { background:#204f95; color:white; }
+.ms-document-paper[data-kind="receipt"] .ms-document-sum { flex-direction:column; }
+.ms-document-paper[data-kind="receipt"] .ms-document-sum strong { font-size:1.8rem; }

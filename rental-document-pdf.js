@@ -1,12 +1,12 @@
-const ink = "#1c3029";
-const green = "#285947";
-const muted = "#51665c";
-const line = "#d5e0d9";
-const tint = "#edf4ee";
-const left = 44;
-const right = 551;
-const width = right - left;
-
+const ink = "#202734";
+const muted = "#526073";
+const line = "#d1d8df";
+const themes = {
+  invoice: ["#204f95", "#e9f1fc"],
+  receipt: ["#126048", "#e5f5ee"],
+  act: ["#7c4820", "#f7efdf"],
+  contract: ["#263854", "#edf1f7"]
+};
 let assets;
 function loadAssets() {
   if (!assets) {
@@ -38,6 +38,13 @@ function loadAssets() {
 }
 
 export async function createRentalPdf(doc) {
+  const receipt = doc.kind === "receipt";
+  const act = doc.kind === "act";
+  const contract = doc.kind === "contract" || doc.kind === "legal";
+  const [accent,tint] = themes[doc.kind] || themes.contract;
+  const left = receipt ? 80 : 44;
+  const right = 595 - left;
+  const width = right - left;
   const [, font] = await loadAssets();
   const pdf = new window.jspdf.jsPDF({unit:"pt",format:"a4",compress:true,putOnlyUsedFonts:true});
   pdf.addFileToVFS("DejaVuSans.ttf",font);
@@ -62,9 +69,14 @@ export async function createRentalPdf(doc) {
     pdf.line(left,baseline,right,baseline);
   }
   function header() {
-    pdf.setFillColor(green);
-    pdf.rect(0,0,pdf.internal.pageSize.getWidth(),5,"F");
-    text("МосМесто",left,36,16,green);
+    pdf.setFillColor(accent);
+    if (contract) {
+      pdf.rect(left,12,width,1,"F");
+      pdf.rect(left,15,width,2,"F");
+    } else {
+      pdf.rect(left,0,width,5,"F");
+    }
+    text("МосМесто",left,36,16,accent);
     text("ДЕМОНСТРАЦИОННЫЙ ОБРАЗЕЦ",right,35,8,muted,{align:"right"});
     rule(46);
     y = 63;
@@ -88,7 +100,7 @@ export async function createRentalPdf(doc) {
   }
   function row(values, labelWidth, style = "") {
     const size = style === "total" ? 11 : 9.5;
-    const step = size + 4;
+    const step = act && !style ? 20 : size + 4;
     const inner = 7;
     const labels = wrap(values[0],size,labelWidth - 2*inner);
     const contents = wrap(values[1],size,width - labelWidth - 2*inner);
@@ -105,6 +117,11 @@ export async function createRentalPdf(doc) {
         pdf.setFillColor(tint);
         pdf.rect(left,y,width,height,"F");
       }
+      if (act && style !== "field") {
+        pdf.setDrawColor("#b7ac9a");
+        pdf.rect(left,y,width,height);
+        pdf.line(left+labelWidth,y,left+labelWidth,y+height);
+      }
       for (let n = 0; n < slots; n++) {
         const baseline = y + size + 4 + n * step;
         if (labels[at+n]) text(labels[at+n],left + inner,baseline,size,style === "field" ? muted : ink);
@@ -118,19 +135,36 @@ export async function createRentalPdf(doc) {
   }
 
   header();
-  paragraph(doc.title,22,ink);
-  paragraph(doc.meta,10,muted);
+  if (contract || receipt) {
+    for (const [value,size] of [[doc.title,21],[doc.meta,10]]) {
+      for (const part of wrap(value,size,width)) {
+        text(part,297.5,y+size,size,ink,{align:"center"});
+        y += size + 6;
+      }
+    }
+  } else {
+    paragraph(doc.title,22,ink);
+    paragraph(doc.meta,10,muted);
+  }
+  if (doc.summary) {
+    y += 6;
+    pdf.setFillColor(tint);
+    pdf.rect(left,y,width,37,"F");
+    text(receipt ? "Оплачено" : "К оплате",left+10,y+23,11,accent);
+    text(doc.summary,right-10,y+25,19,accent,{align:"right"});
+    y += 37;
+  }
   y += 6;
   for (const block of doc.blocks) {
     ensureSpace(55);
     y += 9;
-    paragraph(block.title,12,green);
+    paragraph(block.title,12,accent);
     if (block.fields) {
       for (const field of block.fields) row(field,130,"field");
     }
     if (block.table) {
       const total = block.table.total;
-      const labelWidth = total ? 355 : 245;
+      const labelWidth = total ? width - 146 : 218;
       row(block.table.columns,labelWidth,total ? "amount-head" : "head");
       for (const values of block.table.rows) row(values,labelWidth,total ? "amount" : "");
       if (total) row(total,labelWidth,"total");
@@ -147,7 +181,7 @@ export async function createRentalPdf(doc) {
   }
   if (doc.notice) {
     y += 10;
-    paragraph(doc.notice,10,green);
+    paragraph(doc.notice,10,accent);
   }
   if (doc.signatures) {
     ensureSpace(58);
@@ -156,8 +190,8 @@ export async function createRentalPdf(doc) {
     pdf.setDrawColor(muted);
     pdf.line(left,y,middle-15,y);
     pdf.line(middle+15,y,right,y);
-    text("Арендодатель",left,y+13,9,muted);
-    text("Арендатор",middle+15,y+13,9,muted);
+    text(doc.signatures[0],left,y+13,9,muted);
+    text(doc.signatures[1],middle+15,y+13,9,muted);
   }
   const pages = pdf.getNumberOfPages();
   for (let page=1; page<=pages; page++) {
