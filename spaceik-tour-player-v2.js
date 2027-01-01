@@ -11,10 +11,8 @@
   const error = dialog.querySelector('.spaceik-tour-error');
   const fallback = dialog.querySelector('[data-spaceik-tour-fallback]');
   const routes = ['index','index/search','map','offers','favorites','subscriptions','account','business','landlords','articles','terms','app'];
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // The cut starts every seven seconds, with a sixteen-frame crossfade at 24 fps.
+  // Each chapter starts on a seven-second cut.
   const sceneDuration = 7;
-  const transitionHalf = 8 / 24;
   const scenes = [
     { title: 'Главная', tip: 'Напиши, например, «офис на 10 человек у метро». Затем нажми «Подобрать».' },
     { title: 'Фильтры', tip: 'Выбери станцию метро, укажи площадь и число гостей. Открой карточку, чтобы посмотреть фотографии.' },
@@ -29,14 +27,14 @@
     { title: 'Условия аренды', tip: 'Перед бронированием проверь срок аренды и условия отмены своего тарифа.' },
     { title: 'Приложение', tip: 'Скачай приложение для Android или открой веб-версию на телефоне.' },
     { title: 'Чат со Spaceik', tip: 'Нажми на мой значок внизу экрана и спроси, например, где найти договор.' }
-  ].map((scene, index) => ({...scene, time: index ? index * sceneDuration + transitionHalf : 0}));
+  ].map((scene, index) => ({...scene, time: index * sceneDuration}));
   const chapter = dialog.querySelector('[data-tour-chapter]');
   scenes.forEach((scene, index) => {
     chapter.add(new Option(scene.title, String(index)));
   });
   chapter.addEventListener('change', () => {
     clearFarewell();
-    video.currentTime = scenes[chapter.selectedIndex].time + transitionHalf;
+    video.currentTime = scenes[chapter.selectedIndex].time + 0.05;
     sync();
     if (video.paused) play();
   });
@@ -74,10 +72,6 @@
       tip.textContent = scenes[index].tip;
     }
 
-    const fade = reducedMotion.matches || document.documentElement.dataset.msMotion === 'off'
-      ? null
-      : scenes.find(scene => scene.time > 0 && Math.abs(time - scene.time) < transitionHalf);
-    copy.style.opacity = fade ? Math.abs(time - fade.time) / transitionHalf : 1;
     progress.value = Number.isFinite(video.duration) ? time / video.duration : 0;
   }
 
