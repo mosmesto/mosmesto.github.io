@@ -62,8 +62,7 @@ main[aria-busy="true"] { min-height: 100vh; min-height: 100svh; }
     var page = (location.hash.match(/^#\/([^/?]+)/) || [])[1] || "index";
     var urls = routeImages[page];
     if (page === "index") {
-      urls = [matchMedia("(max-width:760px)").matches
-        ? "moscow-panorama-city.webp" : "moscow-panorama-wide.webp"];
+      urls = ["moscow-skyline-centered.webp"];
     }
     if (!Array.isArray(urls)) return;
     urls.forEach(function (url, index) {
@@ -99,7 +98,7 @@ window.MosPhotos = (function () {
 <script src="landlord-metro-lines.js" defer></script>
 <script src="metro-card-label.js?v=card-metadata"></script>
 <script src="business-catalog.js?v=shared-cards"></script>
-<script src="catalog-motion.js?v=quiet-cards"></script>
+<script src="catalog-motion.js?v=orbit"></script>
 <style>
 .ms-smart-panel{width:100%;max-width:900px;margin:0 auto 24px;padding:14px 18px 16px;border:1px solid rgba(135,145,170,.28);border-radius:20px;background:rgba(255,255,255,.60);box-shadow:0 6px 24px rgba(30,40,70,.07);backdrop-filter:blur(14px);text-align:left;box-sizing:border-box}
 [data-theme="dark"] .ms-smart-panel{background:rgba(40,47,65,.66)}
@@ -2722,6 +2721,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
 <link rel="stylesheet" href="site-choice-v2.css?v=search">
 </head>
 <body data-ms-loading>
+<div class="mos-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="#/about" aria-label="МосМесто — о нас"><span class="logo-mark" aria-hidden="true"></span><span class="logo-name">МосМесто</span></a>
@@ -2767,7 +2767,16 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
     <p id="ms-payment-note">Демонстрационная оплата. Деньги не списываются.</p>
   </div>
 </dialog>
-<footer class="site-footer" hidden>
+<footer class="site-footer" hidden><div class="footer-silhouette" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240" preserveAspectRatio="none">
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round">
+<path pathLength="1" d="M0 212h24v-17h24v-11l27-14 27 14v20h27v-36h45v25h28v-53h41v45h26v-31h35v54h25v-87l34-15 26 12v96m-57-79 32-14 25 12m-58 20 33-14 25 12m-58 20 33-14 25 12m-58 19 33-13 25 11m-26-83v109"/>
+<path pathLength="1" d="M388 214v-89l10-25 43-9 13 13v115m-55-104 42-9 13 10m-64 17 51-11 13 10m-64 17 51-11 13 10m-64 17 51-11 13 10m-64 17 51-11 13 10m-64 17 51-11 13 10m-13-105v125"/>
+<path pathLength="1" d="M455 222V78l17-18 25 10v152m-25-162v162m25-142 15-18 34 9v151m-34-160v160m-10-130 11-13 32 9m-45 19 13-13 32 9m-45 20 13-14 32 9m-45 21 13-14 32 9m-45 20 13-14 32 9m-45 22 13-15 32 9m-45 22 13-15 32 9m-45 22 13-15 32 9"/>
+<path pathLength="1" d="M546 218V39l46-22 28 17v172m-27-189v207m-45-171 45-19 27 15m-72 20 45-19 27 15m-72 20 45-19 27 15m-72 20 45-19 27 15m-72 20 45-19 27 15m-72 20 45-19 27 15m-72 20 45-19 27 15m-72 20 45-19 27 15m-72 20 45-19 27 15m-72 20 45-19 27 15"/>
+<path pathLength="1" d="M620 225q64-47 21-163l35-17q64 107 7 172m-60-9 55-5m-47-10 56-10m-49-6 55-12m-50-3 54-14m-53-1 54-15m-54 1 54-18m-55 3 55-17m-59 2 54-18m-58 2 51-18m-57 2 48-18"/>
+<path pathLength="1" d="M696 221v-71l24-12 30 9v74m-29-83v83m-25-57 25-11 30 9m-55 16 25-11 30 9m-55 16 25-11 30 9m-55 16 25-11 30 9m0 12v-27h28v-32h33v47h24v-18h40v14h24v-41h45v29h35v12h21M0 227q122-14 246 0t237 0 250-4 267 4"/>
+<path pathLength="1" opacity=".5" d="M51 193h44m47-12h25m-25 9h25m42-32h27m-27 10h27m-27 10h27m30-13h26m-26 10h26m-26 10h26m6 11h20m435-20h19m-19 9h19m98-2h31m-31 10h31"/>
+</g></svg></div>
   <div class="wrap">
     <div class="cols">
       <div><h4>Аренда</h4><a href="#/office">Офис у Трубной</a><a href="#/discount">−20% на длительную аренду</a><a href="#/halls">Переговорные и конференц-залы</a><a href="#/warehouses">Складские помещения</a><a href="#/index/search?type=podcast">Студии подкастов</a><a href="#/index/search">Подбор помещения</a></div>
@@ -2858,11 +2867,12 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
           <h2 id="ms-b2b-venues">Каталог площадок</h2>
           <span id="business-result-count" class="ms-b2b-count" aria-live="polite"></span>
         </div>
+        <button class="btn outline mobile-filter-open" type="button" data-filter-sheet="business-filters">Фильтры</button>
         <form class="filters ms-b2b-filters" id="business-filters" aria-label="Фильтры площадок для бизнеса">
-          <div class="field"><label for="business-type">Тип помещения</label><select class="input" id="business-type" name="category"><option value="">Любой</option></select></div>
-          <div class="field"><label for="business-metro">Станция метро</label><select class="input" id="business-metro" name="metro" data-option-search="Найти станцию"><option value="">Любая</option></select></div>
-          <div class="field"><label for="business-people">Вместимость от, чел.</label><input class="input" id="business-people" name="people" type="number" min="1" inputmode="numeric" placeholder="Например, 12"></div>
-          <div class="field ms-b2b-budget"><label for="business-budget">Стоимость до, ₽</label><div class="ms-b2b-budget-inputs">
+          <div class="field"><label for="business-type"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V4h10v17M15 10h5v11M8 8h4M8 12h4M8 16h4"/></svg>Тип помещения</label><select class="input" id="business-type" name="category"><option value="">Любой</option></select></div>
+          <div class="field"><label for="business-metro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l4-14 5 10 5-10 4 14M2 19h4M18 19h4"/></svg>Станция метро</label><select class="input" id="business-metro" name="metro" data-option-search="Найти станцию"><option value="">Любая</option></select></div>
+          <div class="field"><label for="business-people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20a6 6 0 0 1 12 0M16 5q6 4 0 7M17 15q5 1 5 5"/></svg>Вместимость от, чел.</label><input class="input" id="business-people" name="people" type="number" min="1" inputmode="numeric" placeholder="Например, 12"></div>
+          <div class="field ms-b2b-budget"><label for="business-budget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21V4h6a5 5 0 0 1 0 10H5M5 17h10"/></svg>Стоимость до, ₽</label><div class="ms-b2b-budget-inputs">
             <input class="input" id="business-budget" name="budget" type="number" min="1" inputmode="numeric" placeholder="Любая">
             <select class="input" name="rate" aria-label="Единица расчёта стоимости"><option value="hour">За час</option><option value="month">За месяц</option></select>
           </div></div>
@@ -2935,20 +2945,34 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       <a class="btn neon-btn" href="#/account" data-auth="login">Войти или зарегистрироваться</a>
     </div>
     <div id="account" class="hidden">
-      <div class="ms-account-head"><div><h1>Личный кабинет</h1></div><button type="button" class="ms-settings-icon account-gear" data-ms-settings aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.4 2 .9 2.3-1.1 2 3.5-1.8 1.8v2.8l1.8 1.8-2 3.5-2.3-1.1-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.6l-2-3.5 1.8-1.8v-2.8L3 8.7l2-3.5 2.3 1.1 2-.9z"/></svg></button></div>
-      <div data-spaceik-tour-slot></div>
-      <div class="smart-widget glass-card" id="smart-widget" aria-live="polite"></div>
-      <div class="ms-account-top">
-        <div class="glass-card profile" id="profile"></div>
-        <div class="glass-card pm-account" id="pm-account"></div>
-      </div>
-      <article class="glass-card ms-bonus-card"><h3>МосМесто Бонус</h3><div style="font-size:clamp(24px,4vw,36px);font-weight:750" id="ms-bonus-balance">0 баллов</div><p class="muted small" id="ms-bonus-note"></p><a class="ms-bonus-terms" href="#/subscriptions/loyalty">Условия программы <span aria-hidden="true">→</span></a> <button class="ms-document-link" type="button" data-bonus-history>История баллов</button></article>
-      <nav class="ms-account-sections" aria-label="Разделы личного кабинета">
+      <div class="ms-account-head"><h1 id="desk-greeting">Личный кабинет</h1>
+<button type="button" class="desk-profile" data-account-open="profile-dialog"><span id="desk-initials"></span>Профиль</button>
+<button type="button" class="ms-settings-icon account-gear" id="desk-notifications" aria-label="Уведомления" data-account-open="notice-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 21h4"/></svg></button><button type="button" class="ms-settings-icon account-gear" data-ms-settings aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.4 2 .9 2.3-1.1 2 3.5-1.8 1.8v2.8l1.8 1.8-2 3.5-2.3-1.1-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.6l-2-3.5 1.8-1.8v-2.8L3 8.7l2-3.5 2.3 1.1 2-.9z"/></svg></button></div>
+      <div class="smart-widget hidden" id="smart-widget"></div>
+<section id="desk-stay"></section>
+<div class="desk-metrics">
+<button id="desk-pass" type="button"></button>
+<article id="desk-bonus"><span>МосМесто Бонус</span><strong id="ms-bonus-balance"></strong><span id="bonus-month"></span>
+<button class="link-btn" type="button" data-bonus-history>История баллов →</button></article>
+<article id="desk-expense"><div><label for="expense-period">Аренда</label><select id="expense-period"></select></div>
+<button type="button" data-account-open="expense-dialog" aria-label="Все расходы на аренду"><strong id="expense-total"></strong><span id="expense-graph" aria-hidden="true"></span></button></article>
+</div>
+<dialog class="ms-account-dialog" id="profile-dialog" aria-label="Профиль"><div class="ms-dialog-head"><h2>Профиль</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" data-account-close>×</button></div><form id="personal-details"><label>Фамилия, имя, отчество<input class="input" required name="fullName" autocomplete="name" maxlength="120"></label>
+<label>Телефон<input class="input" required type="tel" name="phone" autocomplete="tel" maxlength="28" placeholder="+7 999 123-45-67"></label>
+<label>Электронная почта для входа<input class="input" type="email" name="email" readonly></label>
+<p class="muted small" id="profile-since"></p>
+<div class="desk-actions"><button type="submit" class="btn black">Сохранить</button><button type="button" class="btn outline" data-account-close>Отмена</button></div></form>
+<button type="button" class="link-btn" id="logout">Выйти из аккаунта</button></dialog><dialog class="ms-account-dialog" id="notice-dialog" aria-label="Уведомления"><div class="ms-dialog-head"><h2>Уведомления</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" data-account-close>×</button></div><div id="desk-messages"></div></dialog><dialog class="ms-account-dialog" id="expense-dialog" aria-label="Расходы на аренду"><div class="ms-dialog-head"><h2>Расходы на аренду</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" data-account-close>×</button></div><strong id="expense-caption"></strong><div id="expense-list"></div></dialog><dialog class="ms-account-dialog" id="cards-dialog" aria-label="Оплата"><div class="ms-dialog-head"><h2>Оплата</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" data-account-close>×</button></div><div class="pm-account" id="pm-account"></div></dialog><dialog class="ms-account-dialog" id="pass-dialog" aria-label="Моя подписка"><div class="ms-dialog-head"><h2>Моя подписка</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" data-account-close>×</button></div><p id="pass-info"></p><p id="ms-bonus-note" class="muted small"></p><a href="#/subscriptions/loyalty">Условия программы бонусов</a><div class="desk-actions"><a class="btn black" href="#/subscriptions">Сменить тариф</a><button type="button" class="link-btn" id="plan-off">Отключить подписку</button></div></dialog><nav class="ms-account-sections" aria-label="Разделы личного кабинета">
         <button type="button" class="glass-card ms-section-btn" data-account-open="ms-doc-dialog"><span class="neon-icon"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8"/></svg></span><span><b>Документы</b><small id="ms-doc-summary">Договоры и акты</small></span><span aria-hidden="true">›</span></button>
         <button type="button" class="glass-card ms-section-btn" data-account-open="ms-history-dialog"><span class="neon-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span><b>История</b><small>Прошлые брони и заявки</small></span><span aria-hidden="true">›</span></button>
         <button type="button" class="glass-card ms-section-btn" data-account-open="ms-bookings-dialog"><span class="neon-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15l3 3 5-5"/></svg></span><span><b>Активные бронирования</b><small id="ms-book-summary">Управление арендой</small></span><span aria-hidden="true">›</span></button>
         <button type="button" class="glass-card ms-section-btn" data-account-open="ms-key-dialog"><span class="neon-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-1 5 3-3"/></svg></span><span><b>Цифровой ключ</b><small id="ms-key-summary">Доступ к помещению</small></span><span aria-hidden="true">›</span></button>
       </nav>
+      <div class="desk-links">
+<button type="button" data-account-open="cards-dialog">Способы оплаты</button>
+<button type="button" data-ms-support>Поддержка</button>
+<a href="#/subscriptions/loyalty">Условия бонусов</a>
+</div><div data-spaceik-tour-slot></div>
       <div class="dash-grid">
         <aside class="dash-left">
           <dialog class="ms-account-dialog" id="ms-key-dialog" aria-label="Цифровой ключ"><div class="ms-dialog-head"><h2>Цифровой ключ</h2><button type="button" class="ms-settings-icon" data-account-close aria-label="Закрыть">×</button></div><div class="glass-card smart-key">
@@ -2966,13 +2990,6 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
             <button type="button" class="qa" data-qa="docs"><span><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/><path d="M3 7V5h6l2 2"/></svg></span>Документы</button>
           </div>
           <div class="renew-panel hidden glass-card" id="renew-panel"></div>
-          <div class="glass-card savings">
-            <h3>Моя экономия</h3>
-            <div class="field"><label for="sv-count">Сколько бронирований в месяц вы планируете: <b id="sv-count-val">3</b></label><input type="range" id="sv-count" min="1" max="10" value="3"></div>
-            <div class="field"><label for="sv-avg">Средняя стоимость бронирования: <b id="sv-avg-val">5 000 ₽</b></label><input type="range" id="sv-avg" min="1000" max="50000" step="500" value="5000"></div>
-            <p class="savings-result" id="sv-result"></p>
-            <div class="bars" id="sv-bars" aria-label="Расходы в месяц по тарифам"></div>
-          </div>
           <dialog class="ms-account-dialog" id="ms-doc-dialog" aria-label="Документы"><div class="ms-dialog-head"><h2>Документы</h2><button type="button" class="ms-settings-icon" data-account-close aria-label="Закрыть">×</button></div><div class="glass-card docs open" id="docs">
             <button type="button" class="docs-btn" id="docs-btn" aria-expanded="false" aria-controls="docs-list"><span class="neon-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span><b>Документы и договоры аренды</b><span class="small muted" id="docs-count"></span></span></button>
             <div class="docs-list" id="docs-list"><div id="docs-items"></div></div>
@@ -3302,8 +3319,8 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
 <template data-page="index" data-title="МосМесто — единый сервис аренды помещений в Москве">
 <div class="wrap horizon">
 <section class="skyline">
-<picture class="ms-hero-picture"><source media="(max-width:760px)" srcset="moscow-panorama-city.webp"><img src="moscow-panorama-wide.webp" fetchpriority="high" alt=""></picture>
-<div class="sky-copy"><h1>Найдите помещение в&nbsp;Москве</h1></div>
+<picture class="ms-hero-picture"><img src="moscow-skyline-centered.webp" width="2172" height="724" fetchpriority="high" alt=""></picture>
+<div class="sky-copy"><div class="mos-kicker">Аренда в Москве</div><h1>Найдите своё пространство</h1></div>
 <div class="sky-bot" data-spaceik-mascot tabindex="0" role="group" aria-label="Spaceik. Потяните в сторону или используйте стрелки, чтобы повернуть. Нажмите пробел для реакции. Home возвращает взгляд вперёд.">
   <span class="spaceik-art" aria-hidden="true">
     <picture><source media="(prefers-reduced-motion: reduce)" srcset="spaceik-mos-still.webp?v=smooth-helmet"><img src="spaceik-mos-hero.webp?v=smooth-helmet" alt="" fetchpriority="high" width="384" height="384"></picture>
@@ -3311,17 +3328,20 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   </span>
   <span class="spaceik-reaction" aria-live="polite"></span>
 </div>
-<form id="ms-smart-form" class="sky-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6"/></svg><input name="q" aria-label="Опишите нужное помещение" placeholder="Что ищете или хотите узнать?" type="search" maxlength="600" required><button type="submit">Подобрать</button></form>
+<form id="ms-smart-form" class="sky-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6"/></svg><input name="q" aria-label="Опишите нужное помещение" placeholder="Офис на 6 человек" type="search" maxlength="600" required><button type="submit">Подобрать</button></form>
 </section></div>
 <section class="section light" id="search">
   <div class="wrap">
-    <h2 class="center">Подберите помещение</h2>
+    <h2 class="mos-catalog-heading">Каталог помещений</h2>
+    <button class="btn outline mobile-filter-open" type="button" data-filter-sheet="search-form">Фильтры</button>
     <form class="filters" id="search-form" aria-label="Фильтры помещений">
-      <div class="field"><label for="f-type">Тип помещения</label><select class="input" id="f-type" name="type"><option value="">Любой</option></select></div>
-      <div class="field"><label for="f-metro">Станция метро</label><select class="input" id="f-metro" name="metro" data-option-search="Найти станцию"><option value="">Любая</option></select></div>
-      <div class="field"><label for="f-price">Стоимость до, ₽</label><input class="input" id="f-price" name="price" type="number" min="0" inputmode="numeric" placeholder="Любая"></div>
-      <div class="field"><label for="f-district">Округ</label><select class="input" id="f-district" name="district"><option value="">Любой</option></select></div>
-      <div class="field ms-area-field"><label id="ms-area-label" for="f-amin">Площадь, м²</label><div class="ms-area-range" role="group" aria-labelledby="ms-area-label"><input class="input" id="f-amin" name="areaMin" type="number" inputmode="numeric" min="0" placeholder="От" aria-label="Площадь от, м²"><span aria-hidden="true">—</span><input class="input" id="f-amax" name="areaMax" type="number" inputmode="numeric" min="0" placeholder="До" aria-label="Площадь до, м²"></div></div>
+      <div class="field"><label for="f-type"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V4h10v17M15 10h5v11M8 8h4M8 12h4M8 16h4"/></svg>Тип помещения</label><select class="input" id="f-type" name="type"><option value="">Любой</option></select></div>
+      <div class="field"><label for="f-metro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l4-14 5 10 5-10 4 14M2 19h4M18 19h4"/></svg>Станция метро</label><select class="input" id="f-metro" name="metro" data-option-search="Найти станцию"><option value="">Любая</option></select></div>
+      <div class="field"><label for="f-rate">Период аренды</label><select class="input" id="f-rate" name="rate"><option value="">Любой</option><option value="hours">За час</option><option value="months">За месяц</option></select></div>
+      <div class="field"><label for="f-people">Вместимость от, чел.</label><input class="input" id="f-people" name="people" type="number" min="1" inputmode="numeric" placeholder="Например, 8"></div>
+      <div class="field"><label for="f-price"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21V4h6a5 5 0 0 1 0 10H5M5 17h10"/></svg>Стоимость до, ₽</label><input class="input" id="f-price" name="price" type="number" min="0" inputmode="numeric" placeholder="Любая"></div>
+      <div class="field"><label for="f-district"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Округ</label><select class="input" id="f-district" name="district"><option value="">Любой</option></select></div>
+      <div class="field ms-area-field"><label id="ms-area-label" for="f-amin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></svg>Площадь, м²</label><div class="ms-area-range" role="group" aria-labelledby="ms-area-label"><input class="input" id="f-amin" name="areaMin" type="number" inputmode="numeric" min="0" placeholder="От" aria-label="Площадь от, м²"><span aria-hidden="true">—</span><input class="input" id="f-amax" name="areaMax" type="number" inputmode="numeric" min="0" placeholder="До" aria-label="Площадь до, м²"></div></div>
       <div class="adv-toggle-row"><button class="adv-toggle" type="button" aria-expanded="false" aria-controls="adv-filters">Дополнительные фильтры <span aria-hidden="true"><svg class="ms-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></span></button></div>
       <div class="adv" id="adv-filters" inert><div class="adv-inner">
         <div class="field"><label for="f-power">Мощность от, кВт</label><input class="input" id="f-power" name="power" type="number" inputmode="numeric" min="0" placeholder="15"></div>
@@ -3342,14 +3362,14 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
             <option value="priceDesc">Цена: сначала дорогие</option>
             <option value="areaDesc">Площадь: сначала больше</option>
             <option value="areaAsc">Площадь: сначала меньше</option>
-            <option value="metro">Ближе к метро</option>
+            <option value="metro">Ближе к метро</option><option value="peopleDesc">Сначала больше мест</option>
           </select>
         </label>
         <button type="button" class="results-toggle" id="toggle-results" aria-expanded="true" aria-controls="results"><span class="t">Скрыть список</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></button>
       </div>
     </div>
     <p id="sort-note" class="small muted hidden" style="margin:8px 0 0">Цены за месяц и за час сортируются отдельно: сначала помесячные, затем почасовые.</p>
-    <div class="results-wrap" id="results-wrap"><div class="results-inner"><div class="listings" id="results"></div></div></div>
+    <section id="booking-draft" class="discovery-block" hidden></section><div class="results-wrap" id="results-wrap"><div class="results-inner"><div class="listings" id="results"></div></div></div>
   </div>
 </section>
 
@@ -3635,8 +3655,8 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   <div class="wrap narrow">
     <h1 style="font-size:calc(36px * var(--ms-font-scale, 1))">Политика конфиденциальности</h1>
     <p>Сайт МосМесто — учебный проект. Данные, которые вы вводите в формы (имя, телефон, email), сохраняются только в вашем браузере (localStorage) и не передаются на сервер.</p>
-    <p>Данные банковских карт не сохраняются и никуда не отправляются: оплата на сайте демонстрационная, реальные списания не производятся.</p>
-    <p>Удалить все сохранённые данные можно в <a href="#/account">личном кабинете</a> кнопкой «Выйти и удалить данные».</p>
+    <p>Оплата демонстрационная. При сохранении карты в браузере остаются платёжная система, последние четыре цифры номера и срок действия. Не вводите данные настоящей карты.</p>
+    <p>Чтобы удалить локальные данные, откройте настройки браузера и очистите данные этого сайта. При этом будут удалены и сохранённые в браузере бронирования.</p>
     <p>По вопросам: <a href="mailto:mosmesto@mail.ru">mosmesto@mail.ru</a>, 8 999 809-45-67.</p>
   </div>
 </section>
@@ -6176,7 +6196,7 @@ var qrcode = function() {
   function norm(s) { return String(s).toLowerCase().replace(/ё/g, "е"); }
 
   // данные каждого аккаунта хранятся отдельно (ключ + e-mail), у гостя — общий ключ
-  var PER_USER = { bookings: 1, favorites: 1, plan: 1, contact: 1, mylist: 1, bonus: 1, spaceikTourWelcome: 1, spaceikAddress: 1 };
+  var PER_USER = { bookings: 1, favorites: 1, plan: 1, contact: 1, mylist: 1, bonus: 1, spaceikTourWelcome: 1, spaceikAddress: 1, "favorite-collections":1, "comparison-rooms":1, "desk-read":1, "booking-draft":1 };
   function nsKey(k) {
     if (!PER_USER[k]) return k;
     return profileKey(k, user());
@@ -6421,13 +6441,24 @@ var qrcode = function() {
     return "Достигнут лимит тарифа «" + p.name + "» (" + planLimitText(k) + "). " + up;
   }
 
-  function toast(text) {
+  function toast(text, undo) {
     var t = $(".toast");
     if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
     t.textContent = text;
+    t.setAttribute("role","status");
+    t.classList.remove("show");
+    void t.offsetWidth;
     t.classList.add("show");
     clearTimeout(t._h);
-    t._h = setTimeout(function () { t.classList.remove("show"); }, 3200);
+    if (undo) {
+      var button=document.createElement("button");
+      button.type="button";
+      button.textContent="Отменить";
+      button.onclick=function () { undo(); t.classList.remove("show"); };
+      t.append(button);
+    }
+    t.style.setProperty("--toast-time",undo ? "7s" : "3.2s");
+    t._h = setTimeout(function () { t.classList.remove("show"); }, undo ? 7000 : 3200);
   }
 
 
@@ -6547,6 +6578,12 @@ var qrcode = function() {
         if(c){c.classList.remove("tick"); void c.offsetWidth; c.classList.add("tick");}
       });
     } else {
+      toast("Помещение убрано из избранного",function () {
+        var latest=favs();
+        if (!latest.includes(id)) { latest.push(id); saveFavs(latest); }
+        if ($("#fav-results")) initFavorites();
+        syncFav();
+      });
       btn.classList.remove("pop", "unpop");
       void btn.offsetWidth;
       btn.classList.add("unpop");
@@ -6561,7 +6598,17 @@ var qrcode = function() {
   function initFavorites() {
     var box = $("#fav-results");
     if (!box) return;
-    var items = favs().map(function (id) { return LISTINGS.filter(function (l) { return l.id === id; })[0]; }).filter(Boolean);
+    var shared=param("collection"), raw=param("rooms");
+    if (shared && raw) {
+      $("#fav-empty").classList.add("hidden");
+      var items=raw.split(",").slice(0,100).map(findItem).filter(Boolean);
+      box.innerHTML="<h2>" + esc(shared) + "</h2><section>" + items.map(itemRow).join("") + "</section>";
+      var clearShared=$("#fav-clear");
+      if (clearShared) clearShared.hidden=true;
+      return;
+    }
+    showCollections();
+    var items = favs().map(findItem).filter(Boolean);
     box.innerHTML = items.map(function (item, index) { return listingCard(item, index, "favorites"); }).join("");
     favPageState();
     var clear = $("#fav-clear");
@@ -6738,7 +6785,7 @@ var qrcode = function() {
     btn.addEventListener("click", function (e) { e.stopPropagation(); set(!fab.classList.contains("open")); });
     fab.addEventListener("click", function (e) { if (e.target.closest(".fab-item")) set(false); });
     document.addEventListener("click", function (e) { if (!fab.contains(e.target)) set(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { set(false); closeView(); closeItem(); } });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector("dialog[open]")) { set(false); closeView(); closeItem(); } });
   }
 
 
@@ -6767,6 +6814,78 @@ var qrcode = function() {
       .sort(function (a, b) { return Math.abs(a.price - l.price) - Math.abs(b.price - l.price); })
       .slice(0, 3);
   }
+  function initItemActions(root,item) {
+    var hero = $(".ip-hero",root), heading = $(".ip-head",root);
+    hero.addEventListener("click",function(e){
+      if (!e.target.matches(".pic img")) return;
+      var slides=$(".ip-slides",hero);
+      showPhotoViewer(item,slides ? galleryIndex(slides) : 0);
+    });
+    if (photosFor(item).length) hero.insertAdjacentHTML("beforeend","<button type='button' class='viewer-launch' data-full-gallery='" + esc(item.id) + "'>Фото на весь экран</button>");
+    heading.insertAdjacentHTML("beforeend","<div class='item-tools'>" + compareButton(item) + "<button class='link-btn' type='button' data-share-room='" + esc(item.id) + "'>Поделиться</button></div>");
+  }
+
+  function setupEstimate(root,l) {
+    var actions = root.querySelector(".ip-actions"), modes = modesOf(l);
+    var block = document.createElement("div");
+    block.className = "estimate";
+    function opts(values,unit) {
+      return values.map(n=>"<option value='"+n+"'>"+padIfHour(n,unit)+unit+"</option>").join("");
+    }
+    function padIfHour(n,u){return u===":00" ? pad(n) : n;}
+    block.innerHTML = "<label>Аренда<select>"+modes.map(m=>"<option value='"+m+"'>"+(m==="hours"?"По часам":"По месяцам")+"</option>").join("")+"</select></label>"+
+      "<label>Дата начала<input required type='date'></label><label>Начало<select>"+opts(Array.from({length:14},(_,i)=>8+i),":00")+"</select></label>"+
+      "<label>Длительность<select>"+opts(Array.from({length:12},(_,i)=>i+1)," ч")+"</select></label>"+
+      "<label>Срок<select>"+opts([1,3,6,12]," мес.")+"</select></label><output aria-live='polite'></output>";
+    actions.before(block);
+    var [mode,date,start,hours,term] = block.querySelectorAll("select,input");
+    var output=block.querySelector("output");
+    start.value="10"; hours.value="2"; date.value=tomorrow();
+    mode.parentElement.hidden=modes.length===1;
+    var updateSlots = setupTimeGrid(block,l,date,start,hours,mode);
+    function update(){
+      var hourly=mode.value==="hours", now=moscowWallClock(new Date()).getUTCHours();
+      start.parentElement.hidden=hours.parentElement.hidden=!hourly;
+      term.parentElement.hidden=hourly;
+      date.min=now>=(hourly?21:9)?tomorrow():today();
+      if(date.value && date.value<date.min)date.value=date.min;
+      for(var opt of start.options) opt.disabled=date.value===today() && +opt.value<=now;
+      if(start.selectedOptions[0].disabled)start.value=String(now+1);
+      for(var opt of hours.options)opt.disabled=+opt.value + +start.value>23;
+      hours.value=String(Math.min(+hours.value,23-start.value));
+      var qty=hourly?+hours.value:+term.value, ap=activePlan();
+      var q=quote(l,mode.value,qty,ap?PLANS[ap.key]:PLANS.basic,true);
+      var cost=ap?q.payNow:Math.round(q.rent/(hourly?1:qty));
+      root.querySelector(".ip-price").innerHTML=money(q.unitPrice)+(hourly?" <small>/ час</small>":" <small>/ мес.</small>");
+      var alt=root.querySelector(".ip-hour");
+      if(alt)alt.textContent="или "+(hourly?money(l.price)+" / мес.":money(hourPrice(l))+" / час");
+      var caption=hourly?"За "+qty+" ч":"За первый месяц";
+      var query=new URLSearchParams({item:l.id,date:date.value,mode:mode.value});
+      if(hourly){ query.set("hstart",start.value); query.set("hours",qty); }
+      else query.set("term",qty);
+      var error=date.checkValidity()?"":"Выберите дату";
+      if(!error){
+        var from=moscowDate(date.value,hourly?+start.value:9);
+        if(hasBookingOverlap(l.id,from,hourly?new Date(+from+qty*3600000):rentalEndMonth(from,qty))) error="У вас уже есть бронь на это время";
+      }
+      output.innerHTML=error || caption+"<b>"+money(cost)+"</b><small>"+(q.rent<q.base?"Скидка за срок учтена · ":"")+(ap?"Включая комиссию "+money(q.fee):"Без комиссии по тарифу")+"</small>";
+      updateSlots();
+      root.querySelector(".ip-dock-price").innerHTML=error?"Выберите время":"<b>"+money(cost)+"</b><span>"+caption+"</span>";
+      root.querySelectorAll(".ip-actions a,.ip-dock a,.ip-cal-info a").forEach(a=>{
+        if(error){a.removeAttribute("href");a.setAttribute("aria-disabled","true");}
+        else {a.href="#/booking?"+query;a.removeAttribute("aria-disabled");}
+      });
+    }
+    block.addEventListener("change",update);
+    (root.querySelector(".item-panel") || root).addEventListener("click",function (e) {
+      var link=e.target.closest(".ip-actions a[href],.ip-dock a[href],.ip-cal-info a[href]");
+      if (link) {
+        var q = new URLSearchParams(link.hash.split("?")[1]);
+        rememberDraft(l,q.get("mode")||mode.value,q.get("date")||date.value,q.get("hstart")||start.value,q.get("hours")||q.get("term")||term.value);
+      }
+    });
+    update();
+  }
   function itemMarkup(l, inModal) {
     var pic = l.pic || TYPE_PICS[l.type];
     var category = l.business ? MosBusinessCatalog.categories[l.category] : TYPES[l.type];
@@ -6790,7 +6909,7 @@ var qrcode = function() {
           (perHour ? "<p class='ip-hour'>или " + money(l.hourPrice) + " / час</p>" : "") +
           "<div class='ip-actions'><a class='btn black' href='#/booking?item=" + l.id + "'" + (inModal ? " data-close-item" : "") + ">Забронировать</a>" +
           "<button class='view-btn' type='button' data-view='" + l.id + "'>" + IP_ICONS.cal + "На просмотр</button></div>" +
-          "<p class='ip-note'>" + IP_ICONS.info + "<span>Бронь можно оформить онлайн. Перед этим можно посмотреть помещение вживую.</span></p>" +
+
         "</div></aside>" +
         "<div class='ip-info'>" +
           "<h2 class='ip-h'>Характеристики</h2><div class='ip-specs'>" + specs.map(function (x) { return "<div class='ip-spec'><small>" + x[0] + "</small><b>" + esc(x[1]) + "</b></div>"; }).join("") + "</div>" +
@@ -6811,6 +6930,7 @@ var qrcode = function() {
     return html;
   }
   // ---------- галерея, календарь занятости, «наверх», вход на другом устройстве ----------
+  var JPG_GALLERIES = new Set(["catering-novoslob", "coworking", "hall-12", "hall-40", "podcast-bauman", "podcast-dinamo", "podcast-mayak", "production-tekst", "shop-arbat", "shop-cheremushki", "shop-sokol", "warehouse-a", "warehouse-b", "warehouse-c", "warehouse-szao"]);
   var OFFICE_GALLERIES = new Set([
     "office-center", "office-tverskaya", "office-chistye",
     "office-savelovskaya", "office-chkalovskaya", "office-krylatskoe"
@@ -6819,7 +6939,8 @@ var qrcode = function() {
 
   function itemPhotoMarkup(listing, pic, category) {
     var badges = "<span class='tag'>" + category + "</span>" + (listing.business ? "" : favButton(listing.id));
-    if (!listing.business && !OFFICE_GALLERIES.has(listing.id)) return "<div class='pic " + pic + "'>" + badges + "</div>";
+    var images = photosFor(listing);
+    if (images.length < 2) return "<div class='pic " + pic + "'>" + badges + "</div>";
 
     var cover = listing.photo || MS_LIST_PHOTOS[pic];
     var responsive = cover ? MosPhotos.srcset(cover) : "";
@@ -6831,10 +6952,11 @@ var qrcode = function() {
       ? "<img src='" + esc(cover) + "' srcset='" + responsive + "' sizes='74px' alt='' loading='lazy' decoding='async' draggable='false'>"
       : "<span class='ip-thumb-cover " + pic + "'></span>";
     var thumbs = galleryThumb(0, "Главное фото", coverFit);
-    for (var frame = 1; frame <= 3; frame++) {
-      var filename = listing.id + "-" + frame + ".webp";
-      slides += "<div class='pic'><img src='listing-galleries/" + filename + "' alt='Дополнительный ракурс " + frame + "' loading='lazy' decoding='async' draggable='false'></div>";
-      thumbs += galleryThumb(frame, "Ракурс " + frame, "<img src='listing-galleries/thumbs/" + filename + "' alt='' loading='lazy' decoding='async' draggable='false'>");
+    for (var frame = 1; frame < images.length; frame++) {
+      var filename = esc(images[frame]);
+      var thumb = filename.replace("listing-galleries/", "listing-galleries/thumbs/");
+      slides += "<div class='pic'><img src='" + filename + "' alt='Дополнительный ракурс " + frame + "' loading='lazy' decoding='async' draggable='false'></div>";
+      thumbs += galleryThumb(frame, "Ракурс " + frame, "<img src='" + thumb + "' alt='' loading='lazy' decoding='async' draggable='false'>");
     }
     return "<div class='ip-gallery'><div class='ip-gal'><div class='ip-slides' role='region' tabindex='0' aria-label='Фотографии помещения'>" + slides + "</div>" +
       badges +
@@ -6946,6 +7068,11 @@ var qrcode = function() {
       else if (st === "mine") txt = "<span><b>" + label + "</b> — у вас есть бронь</span>";
       else txt = "<span><b>" + label + "</b> — " + (st === "part" ? "есть свободные часы" : "свободно") + "</span><a class='btn black' href='#/booking?item=" + l2.id + "&date=" + day.dataset.d + "'" + (inModal ? " data-close-item" : "") + ">Забронировать</a>";
       info.innerHTML = txt; info.classList.add("show");
+      var picker = c2.closest(".ip-grid").querySelector(".estimate input");
+      if (picker && st !== "busy" && st !== "mine") {
+        picker.value = day.dataset.d;
+        picker.dispatchEvent(new Event("change",{bubbles:true}));
+      }
     }
   });
 
@@ -7215,7 +7342,7 @@ var qrcode = function() {
     scope = scope || $("main");
     if (!scope) return;
     $$(".card, .step, .item, .offer-card, .art-card, .tariff, .ms-stat, .glass-card, [data-soft-reveal]", scope).forEach(function (card) {
-      if (card.dataset.rv) return;
+      if (card.dataset.rv || card.matches(".ms-section-btn,.offer-card,.tariff,.ms-business-card,.ms-bonus-card,.booking-summary,.booking-form,.ms-term-card,.ms-story-card")) return;
       var rect = card.getBoundingClientRect();
       if (!rect.height) return;
       card.dataset.rv = "1";
@@ -7443,8 +7570,11 @@ var qrcode = function() {
       box.innerHTML = "<div class='ip-missing'><h2>Такого помещения нет</h2><p class='muted'>Возможно, ссылка устарела.</p><a class='btn black no-glow' href='#/index/search'>Подобрать помещение</a></div>";
       return;
     }
+    lastOpenedListing = l.id;
     document.title = l.title + " — МосМесто";
     box.innerHTML = "<button class='ip-back' type='button' id='ip-back'>" + IP_ICONS.back + "К списку</button>" + itemMarkup(l, false);
+    setupEstimate(box,l);
+    initItemActions(box,l);
     $("#ip-back").addEventListener("click", function () {
       if (history.length > 1 && (window.__ipNav || 0) > 0) history.back();
       else location.hash = l.business ? "#/business/venues" : "#/index/search";
@@ -7468,6 +7598,7 @@ var qrcode = function() {
 
   function openItem(id, trigger) {
     if (!findItem(id)) return;
+    lastOpenedListing = id;
     var m = $("#item-modal");
     if (!m) {
       m = document.createElement("div");
@@ -7490,7 +7621,7 @@ var qrcode = function() {
     }
     if (m.classList.contains("open")) return;
     var card = trigger && trigger.closest(".listing[data-id]");
-    itemTrigger = trigger && trigger.matches("a, button") ? trigger : card && $(".card-open", card);
+    itemTrigger = trigger && trigger.matches("a, button") ? trigger : card && $(".estate-open, .card-open", card);
     showItem(id);
     m.classList.add("open");
     document.body.classList.add("modal-lock");
@@ -7501,6 +7632,8 @@ var qrcode = function() {
     m.innerHTML = "<div class='modal-backdrop'></div><div class='modal-panel item-panel' role='dialog' aria-modal='true' aria-label='" + esc(l.title) + "'>" +
       "<div class='ip-top'><button class='ip-back' type='button' data-close-item>" + IP_ICONS.back + "К списку</button><button class='ip-x' type='button' data-close-item aria-label='Закрыть'>×</button></div>" +
       "<div class='ip'>" + itemMarkup(l, true) + "</div></div>";
+    setupEstimate(m,l);
+    initItemActions(m,l);
     var panel = $(".modal-panel", m);
     panel.scrollTop = 0;
     setTimeout(function () { var x = $(".ip-x", m); if (x) x.focus({ preventScroll: true }); }, 50);
@@ -7568,6 +7701,18 @@ var qrcode = function() {
       burger.setAttribute("aria-expanded", nav.classList.contains("open"));
     });
   }
+  function trackNav(){
+    var nav = $(".site-header .main-nav");
+    if (!nav) return;
+    var current = nav.querySelector(":scope > a.active") || nav.querySelector(".more-nav:has(a.active)");
+    nav.style.setProperty("--nw", current ? current.offsetWidth + 18 + "px" : "0px");
+    if(current){
+      nav.style.setProperty("--nx", current.offsetLeft - 9 + "px");
+      nav.style.setProperty("--ny", current.offsetTop + current.offsetHeight/2 - 18 + "px");
+    }
+  }
+  window.addEventListener("resize",trackNav);
+  if(document.fonts) document.fonts.ready.then(trackNav);
   function initHeader() {
     var page = SPA ? route.page : (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
     $$(".main-nav a").forEach(function (a) {
@@ -7596,6 +7741,7 @@ var qrcode = function() {
     var mobileAccount = $("#ms-bottom-nav [data-n=account]");
     if (mobileAccount) mobileAccount.href = "#/account";
     refreshCompanyIntro();
+    requestAnimationFrame(trackNav);
     syncFav();
   }
 
@@ -7791,6 +7937,8 @@ var qrcode = function() {
     b.docNo = b.docNo || 1400 + list.length + 1;
     list.unshift(b);
     store.set("bookings", list);
+    var draft = store.get("booking-draft",null);
+    if (draft && draft.id === b.itemId && b.until && !b.viewAt) store.del("booking-draft");
     return b;
   }
   function updateBooking(id, patch) {
@@ -8235,7 +8383,7 @@ function msIdSuccess(isNew){
     var use = $("#booking-form input[name=useBonus]");
     var spend = !skipBonus && use && use.checked ? bonusAvailable : 0;
     var earn = user() ? Math.floor(Math.max(0, firstRent - spend) * p.bonusRate / 100) : 0;
-    return { unitPrice: unitPrice, qty: qty, base: base, discounts: discounts, rent: rent, feePct: p.fee, fee: fee,
+    return { firstRent: firstRent, unitPrice: unitPrice, qty: qty, base: base, discounts: discounts, rent: rent, feePct: p.fee, fee: fee,
       payNow: firstRent + fee - spend, total: rent + feeTotal - spend, bonusSpent: spend, earned: earn,
       bonusAvailable: bonusAvailable };
   }
@@ -8326,13 +8474,18 @@ function msIdSuccess(isNew){
     }
     var modes = modesOf(item);
     var hp = hourPrice(item);
+    if (param("date") && modes.includes(param("mode"))) {
+      var pendingMode=param("mode");
+      var pendingQty=pendingMode==="hours" ? Number(param("hours")) : Number(param("term"));
+      if (/^\d{4}-\d{2}-\d{2}$/.test(param("date")) && pendingQty > 0) rememberDraft(item,pendingMode,param("date"),param("hstart"),pendingQty);
+    }
     box.innerHTML = "<div class='listing booking-item'><div class='pic " + (item.pic || TYPE_PICS[item.type]) + "'><span class='tag'>" + TYPES[item.type] + "</span></div><div class='body'><h4>" + esc(item.title) + "</h4><div class='meta'>м. " + item.metro + " (" + item.metroMin + " мин) · " + item.district + " · " + item.area + " м²</div>" + (item.equip ? "<div class='equip'>" + esc(item.equip) + "</div>" : "") + "<div class='price'>" + (item.unit === "час" ? money(item.price) + " / час" : money(item.price) + " / мес" + (hp ? " <span class='hour-price'>или " + money(hp) + " / час</span>" : "")) + "</div></div></div>";
     if (!requireBookingSubscription(form)) return;
     var hs = form.hstart, hrs = form.hours;
     for (var h = 8; h <= 21; h++) hs.insertAdjacentHTML("beforeend", "<option value='" + h + "'>" + pad(h) + ":00</option>");
-    hs.value = "10";
+    hs.value = /^(8|9|1[0-9]|2[01])$/.test(param("hstart")) ? param("hstart") : "10";
     for (var n = 1; n <= 12; n++) hrs.insertAdjacentHTML("beforeend", "<option value='" + n + "'>" + n + " ч</option>");
-    hrs.value = "2";
+    hrs.value = /^([1-9]|1[0-2])$/.test(param("hours")) ? param("hours") : "2";
     var minDate = today(), requestedDate = param("date") || "";
     form.hdate.min = form.mdate.min = minDate;
     form.hdate.value = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= minDate ? requestedDate : minDate;
@@ -8370,6 +8523,7 @@ function msIdSuccess(isNew){
       $$("option", hrs).forEach(function (o) { o.disabled = +o.value > maxH; });
       if (+hrs.value > maxH) hrs.value = String(maxH);
       var sel = bookingSelection();
+      if (validBookingTime(sel)) rememberDraft(item,sel.mode,sel.mode === "hours" ? form.hdate.value : form.mdate.value,hs.value,sel.qty);
       if (!validBookingTime(sel)) {
         $("#ms-bonus-choice").classList.add("hidden");
         $("#ms-booking-refund").classList.add("hidden");
@@ -8928,6 +9082,156 @@ function msIdSuccess(isNew){
     }).join("") : "<p class='small muted'>Документы появятся после оформления заказа.</p>";
   }
 
+  function accountPeriod(date) {
+    var moscow = moscowWallClock(new Date(date));
+    return moscow.getUTCFullYear() + "-" + pad(moscow.getUTCMonth()+1);
+  }
+
+  function accountExpenses(all) {
+    var list = [];
+    function add(label,date,amount) {
+      if (Number.isFinite(Date.parse(date)) && Number(amount)) list.push({label:label,date:date,amount:Number(amount)});
+    }
+    all.forEach(function (b) {
+      if (b.invoicePending || b.viewAt || isHallRequest(b)) return;
+      var extras = b.extensions || [];
+      add(b.title,b.invoicePaidAt || b.created,Number(b.paid) - extras.reduce((sum,row)=>sum+row.cost,0));
+      extras.forEach(row=>add("Продление · " + b.title,row.date,row.cost));
+      if (b.cancelled) add("Возврат · " + b.title,b.cancelledAt,-b.refundAmount);
+    });
+    return list.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+  }
+
+  function setupSpending(all) {
+    var entries = accountExpenses(all), picker = $("#expense-period");
+    var periods = Array.from(new Set([accountPeriod(Date.now()), ...entries.map(row=>accountPeriod(row.date))])).sort().reverse();
+    picker.replaceChildren();
+    periods.forEach(function(period) {
+      var label=new Date(period+"-01T12:00:00Z").toLocaleDateString("ru-RU",{month:"long",year:"numeric",timeZone:"Europe/Moscow"});
+      picker.add(new Option(label,period));
+    });
+    function update() {
+      var rows=entries.filter(row=>accountPeriod(row.date)===picker.value);
+      var total=rows.reduce((sum,row)=>sum+row.amount,0);
+      $("#expense-total").textContent=money(total);
+      var days=new Date(Date.UTC(+picker.value.slice(0,4),+picker.value.slice(5),0)).getUTCDate();
+      var daily=Array(days).fill(0);
+      rows.forEach(row=>daily[moscowWallClock(new Date(row.date)).getUTCDate()-1]+=row.amount);
+      var peak=Math.max(1,...daily.map(Math.abs));
+      $("#expense-graph").innerHTML=daily.map(function(value,i){
+        return "<i title='"+(i+1)+" · "+money(value)+"' class='"+(value<0?"refund":value?"charge":"")+"' style='height:"+Math.max(6,Math.abs(value)*100/peak)+"%'></i>";
+      }).join("");
+      $("#expense-list").innerHTML=rows.length ? rows.map(row=>"<div class='desk-line'><span>"+esc(row.label)+"<small>"+esc(fmtDate(row.date))+"</small></span><b>"+money(row.amount)+"</b></div>").join("") : "<p>За этот месяц платежей за аренду пока нет.</p>";
+      $("#expense-caption").textContent=picker.selectedOptions[0].textContent+" · "+money(total);
+    }
+    picker.onchange=update;
+    update();
+  }
+
+  function setupProfile(u,initials) {
+    var avatar=$("#desk-initials"), form=$("#personal-details");
+    avatar.textContent=initials;
+    form.elements.fullName.value=u.name || "";
+    form.elements.phone.value=u.phone || "";
+    form.elements.email.value=u.email || "";
+    $("#profile-since").textContent=u.since && Number.isFinite(Date.parse(u.since)) ? "С нами с "+fmtDate(u.since) : "Личный аккаунт";
+    var hour=moscowWallClock(new Date()).getUTCHours();
+    var greeting=hour<5?"Доброй ночи":hour<12?"Доброе утро":hour<18?"Добрый день":"Добрый вечер";
+    $("#desk-greeting").textContent=greeting+(accountFirstName(u)?", "+accountFirstName(u):"")+"!";
+    form.oninput=function(e){e.target.setCustomValidity("");};
+    form.onsubmit=function(e){
+      e.preventDefault();
+      var name=form.elements.fullName, phone=form.elements.phone;
+      var digits=phone.value.replace(/\D/g,"");
+      if (digits.length===10) digits="7"+digits;
+      if (!name.value.trim()) name.setCustomValidity("Введите имя");
+      if (!/^[78]\d{10}$/.test(digits) || !/^[+\d\s()–-]+$/.test(phone.value)) phone.setCustomValidity("Введите номер с кодом +7 и десятью цифрами");
+      if (!form.reportValidity()) return;
+      var updated=Object.assign({},u,{name:name.value.trim().replace(/\s+/g," "),phone:"+7 "+digits.slice(1,4)+" "+digits.slice(4,7)+"-"+digits.slice(7,9)+"-"+digits.slice(9)});
+      var profiles=accounts().map(a=>sameProfile(a,u)?updated:a);
+      store.set("accounts",profiles);
+      store.set("user",updated);
+      var persisted=personalProfile();
+      if (!persisted || persisted.name!==updated.name || persisted.phone!==updated.phone) {
+        phone.setCustomValidity("Не удалось сохранить данные. Проверьте доступ к памяти браузера.");
+        phone.reportValidity();
+        return;
+      }
+      $("#profile-dialog").close();
+      initHeader();
+      setupProfile(updated,updated.name.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase());
+      toast("Данные профиля обновлены");
+    };
+
+    $("#profile-dialog").onclose=function(){
+      var saved=personalProfile();
+      if (!saved) return;
+      form.elements.fullName.value=saved.name || "";
+      form.elements.phone.value=saved.phone || "";
+      form.elements.phone.setCustomValidity("");
+      form.elements.fullName.setCustomValidity("");
+    };
+  }
+
+  function setupPersonalDashboard(u,focus,current,ap,all,initials) {
+    setupProfile(u,initials);
+    setupSpending(all);
+    var pass=$("#desk-pass"), p=ap && PLANS[ap.key];
+    pass.dataset.plan=ap ? ap.key : "none";
+    pass.innerHTML="<span>Моя подписка</span><strong>"+(p?esc(p.name):"Без подписки")+"</strong>"+
+      (p?"<span>До "+esc(fmtDate(ap.until))+"</span><small>Комиссия "+Math.round(p.fee*100)+"% · Баллы "+p.bonusRate+"%</small>":"<small>Выбрать тариф →</small>");
+    pass.onclick=function(){ if(ap) $("#pass-dialog").showModal(); else location.hash="#/subscriptions"; };
+    $("#pass-info").textContent=p ? p.name+" · "+planLimitText(ap.key)+" одновременно"+(ap.shared?" · Общая подписка":"") : "";
+    $("#plan-off").hidden=!ap || !!ap.shared;
+    delete $("#plan-off").dataset.sure;
+    $("#plan-off").textContent="Отключить подписку";
+    var earned=all.filter(b=>!b.cancelled && !b.invoicePending && accountPeriod(b.invoicePaidAt||b.created)===accountPeriod(Date.now())).reduce((sum,b)=>sum+Number(b.earned||0),0);
+    $("#bonus-month").textContent="+"+earned.toLocaleString("ru-RU")+" за месяц";
+    var panel=$("#desk-stay"), item=focus && findItem(focus.itemId);
+    var photo=item && photosFor(item)[0];
+    var address=item && item.metro ? "<p class='desk-station'>"+MosMetroCardLabel(item.metro)+" · "+item.metroMin+" мин пешком</p>" : "";
+    var directions=item && Number.isFinite(item.lat) && Number.isFinite(item.lng) ? "<a class='btn black' target='_blank' rel='noopener' href='https://yandex.ru/maps/?rtext=~"+item.lat+","+item.lng+"&rtt=mt'>Маршрут</a>" : "";
+    function time(date,withDate) {
+      return new Date(date).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:withDate?"numeric":undefined,month:withDate?"long":undefined,hour:"2-digit",minute:"2-digit"});
+    }
+    panel.classList.toggle("vacant",!focus);
+    if (focus) {
+      panel.innerHTML=(photo?"<img class='desk-photo' src='"+esc(photo)+"' alt=''>":"")+"<div class='stay-copy'><div class='stay-status'><span>"+(current?"Аренда идёт":"Ближайшая бронь")+"</span><b id='desk-clock'></b></div><h2>"+esc(focus.title)+"</h2><p>"+time(focus.start,true)+" — "+time(focus.until,accountPeriod(focus.start)!==accountPeriod(focus.until)||time(focus.start,true).split(",")[0]!==time(focus.until,true).split(",")[0])+"</p>"+address+
+        "<div class='desk-actions'>"+directions+"<button class='btn outline' type='button' data-account-open='ms-key-dialog'>Цифровой ключ</button></div></div>";
+    } else {
+      panel.innerHTML="<div class='stay-copy'><h2>Пока нет активных броней</h2><a class='btn black' href='#/index/search'>Подобрать помещение</a></div>";
+    }
+    clearInterval(accountClock);
+    if (focus) {
+      function tick() {
+        if (!panel.isConnected || !personalProfile()) {clearInterval(accountClock);return;}
+        var left=Date.parse(current?focus.until:focus.start)-Date.now();
+        if (left<=0) {clearInterval(accountClock);initAccount();return;}
+        $("#desk-clock").textContent=(current?"Осталось ":"Через ")+leftText(left);
+      }
+      accountClock=setInterval(tick,30000);
+      tick();
+    }
+    var actions=$(".quick-actions",$("#account"));
+    actions.querySelector("[data-qa=lock]").hidden=!current;
+    actions.querySelector("[data-qa=renew]").hidden=!focus;
+    $("#renew-panel").classList.add("hidden");
+    var messages=[];
+    if (focus) messages.push([current?"Активная аренда":"Ближайшая бронь",focus.title+" · "+time(focus.start,true)]);
+    if (ap && Date.parse(ap.until)-Date.now()<7*86400000) messages.push(["Подписка скоро закончится",fmtDate(ap.until)]);
+    all.slice(0,12).forEach(function(b){
+      if (b.cancelled) messages.push(["Бронь отменена",b.title+" · Возврат "+money(b.refundAmount||0)]);
+      else if (b.paid) messages.push(["Оплата · "+money(b.paid),b.title+(b.earned?" · +"+points(b.earned):"")]);
+      else if (b.invoicePending) messages.push(["Счёт ожидает оплаты",b.title]);
+    });
+    var signature=JSON.stringify(messages);
+    var bell=$("#desk-notifications");
+    bell.classList.toggle("unread",!!messages.length && store.get("desk-read","")!==signature);
+    bell.onclick=function(){store.set("desk-read",signature);bell.classList.remove("unread");};
+    $("#desk-messages").innerHTML=messages.map(row=>"<div class='desk-line'><span><b>"+esc(row[0])+"</b><small>"+esc(row[1])+"</small></span></div>").join("")||"<p>Здесь появятся уведомления о бронированиях и оплате.</p>";
+  }
+  var accountClock;
+
   function initAccount() {
     var box = $("#account");
     if (!box) return;
@@ -8947,7 +9251,7 @@ function msIdSuccess(isNew){
 
     // смарт-уведомление: одно главное действие
     var topWidget = $("#smart-widget"), keyStatus = $("#ms-key-status"), it;
-    topWidget.classList.toggle("hidden", active.length > 0);
+    topWidget.classList.add("hidden");
     keyStatus.classList.toggle("hidden", active.length === 0);
     topWidget.innerHTML = ""; keyStatus.innerHTML = "";
     var w = active.length ? keyStatus : topWidget;
@@ -8968,21 +9272,15 @@ function msIdSuccess(isNew){
     // профиль
     var profileName = String(u.name || "").trim() || "Профиль";
     var initials = profileName.split(/\s+/).slice(0, 2).map(function (part) { return part.charAt(0); }).join("").toUpperCase();
-    var details = [u.email, u.phone].filter(function (value) { return typeof value === "string" && value.trim(); }).map(esc);
-    if (u.since && Number.isFinite(Date.parse(u.since))) details.push("С нами с " + esc(fmtDate(u.since)));
-    $("#profile").innerHTML = "<div class='ava'>" + esc(initials) + "</div><h3>" + esc(profileName) + "</h3><p class='small muted'>" + details.join("<br>") + "</p>" +
-      "<div class='plan-pill pill-" + pk + "'>" + (ap ? "Тариф «" + esc(p.name) + "» до " + shortDate(ap.until) : "Без подписки") + "</div>" +
-      (ap ? "<p class='small muted'>Комиссия " + Math.round(p.fee * 100) + "% · " + planLimitText(pk) + " одновременно</p>" :
-        "<p class='small muted'>Для новых бронирований нужна активная подписка.</p>") +
-      "<div class='profile-actions'><a class='btn black' href='#/subscriptions'>" + (ap ? "Сменить тариф" : "Выбрать тариф") + "</a>" + (ap ? "<button type='button' class='link-btn' id='plan-off'>Отключить подписку</button>" : "") + "<button type='button' class='link-btn' id='logout'>Выйти</button></div>";
-    $("#logout").addEventListener("click", function () { store.del("user"); favCache=null; toast("Вы вышли из аккаунта"); go("index.html"); });
-    if (ap) $("#plan-off").addEventListener("click", function () {
-      if (this.dataset.sure) { store.del("plan"); toast("Подписка отключена"); initAccount(); return; }
+    setupPersonalDashboard(u,focus,current,ap,all,initials);
+    $("#logout").onclick = function () { $("#profile-dialog").close(); store.del("user"); favCache=null; toast("Вы вышли из аккаунта"); go("index.html"); };
+    $("#plan-off").onclick = function () {
+      if (!ap || ap.shared) return;
+      if (this.dataset.sure) { store.del("plan"); $("#pass-dialog").close(); toast("Подписка отключена"); initAccount(); return; }
       this.dataset.sure = "1"; this.textContent = "Точно отключить? Нажмите ещё раз";
-    });
-
+    };
     // цифровой смарт-ключ с QR-кодом
-    var code = "MS-" + (u.email.length * 7919 % 9000 + 1000) + "-" + (focus ? focus.docNo : "0000");
+    var code = "MS-" + (String(u.email || "").length * 7919 % 9000 + 1000) + "-" + (focus ? focus.docNo : "0000");
     $("#key-code").textContent = code;
     $("#key-note").textContent = focus ? "Ключ к: " + (focus.title) + ". Покажите QR на входе или используйте PIN." : "Ключ активируется, когда появится бронь.";
     $("#ms-key-summary").textContent = focus ? (current ? "Доступ активен" : "Будущая бронь") : "Нет активной брони";
@@ -9022,26 +9320,8 @@ function msIdSuccess(isNew){
     // история: прошлые и отменённые брони, заявки
     var hist = all.filter(function (b) { return active.indexOf(b) < 0 && !activeBookings().some(function (a) { return a.id === b.id; }); });
     $("#history").innerHTML = hist.length ? hist.map(function (b) {
-      return "<div class='hist-row'><b>" + esc(b.kind) + "</b><span class='small muted'>" + esc(b.title) + (b.cancelled ? " · отменена" : isHallRequest(b) ? " · ожидает подтверждения" : b.until ? " · завершена " + shortDate(b.until) : b.note ? " · " + esc(b.note) : "") + "</span><div class='ms-document-actions'>"+documentButtons(b)+"</div></div>";
+      return "<div class='hist-row'><b>" + esc(b.kind) + "</b><span class='small muted'>" + esc(b.title) + (b.cancelled ? " · отменена" : isHallRequest(b) ? " · ожидает подтверждения" : b.until ? " · завершена " + shortDate(b.until) : b.note ? " · " + esc(b.note) : "") + "</span><div class='ms-document-actions'>"+(b.until && findItem(b.itemId) ? "<a class='link-btn' href='#/item?id="+encodeURIComponent(b.itemId)+"'>Забронировать снова</a>" : "")+documentButtons(b)+"</div></div>";
     }).join("") : msEmpty('book', 'Пока ничего нет', 'Завершённые брони и заявки появятся здесь.', 'Подобрать помещение', '#/index/search');
-
-    // калькулятор выгоды
-    var cnt = $("#sv-count"), avg = $("#sv-avg");
-    function calc() {
-      var n = +cnt.value, a = +avg.value, spend = n * a;
-      $("#sv-count-val").textContent = n;
-      $("#sv-avg-val").textContent = money(a);
-      var costs = ["basic", "optimal", "premium"].map(function (k) { return { k: k, cost: Math.round(spend * PLANS[k].fee) + PLANS[k].price }; });
-      var save = costs[0].cost - costs[1].cost;
-      $("#sv-result").innerHTML = "При аренде на <b>" + money(spend) + "</b> в месяц: " +
-        (save > 0 ? "«Оптимальный» выгоднее «Базового» на <b class='save'>" + money(save) + " в месяц</b> без учёта баллов и скидок." : save===0 ? "«Базовый» и «Оптимальный» равны по расходам, но «Оптимальный» даёт больше возможностей." : "«Базовый» дешевле на <b>"+money(-save)+"</b> в месяц без учёта баллов и скидок.");
-      var max = Math.max.apply(null, costs.map(function (x) { return x.cost; })) || 1, best = costs.reduce(function (m, x) { return x.cost < m.cost ? x : m; });
-      $("#sv-bars").innerHTML = costs.map(function (x) {
-        return "<div class='bar-row" + (x === best ? " best" : "") + (x.k === pk ? " mine" : "") + "'><span>" + PLANS[x.k].name + "</span><div class='bar'><i style='width:" + Math.max(3, x.cost / max * 100) + "%'></i></div><b>" + money(x.cost) + "</b></div>";
-      }).join("") + "<p class='small muted'>Комиссия + цена подписки в месяц. Зелёным — самый выгодный вариант.</p>";
-    }
-    cnt.oninput = avg.oninput = calc;
-    calc();
 
     var docs=all.flatMap(function(b){return documentsFor(b).map(function(kind){return {b:b,kind:kind};});});
     $("#docs-count").textContent=docs.length ? "Документов: "+docs.length : "пока пусто";
@@ -9059,6 +9339,7 @@ function msIdSuccess(isNew){
 
     // быстрые действия
     var renew = $("#renew-panel");
+    $("#desk-stay").after($(".quick-actions",box),renew);
     $(".quick-actions").onclick = function (e) {
       var q = e.target.closest("[data-qa]");
       if (!q) return;
@@ -9088,7 +9369,7 @@ function msIdSuccess(isNew){
           if (!x || !requireExtensionSubscription()) return;
           var hrs = +x.dataset.ext, cost = hrs === 1 ? hp : dp, until = new Date(new Date(focus.until).getTime() + hrs * 3600000);
           if (!requireFreeBookingTime(focus.itemId, new Date(focus.until), until, focus.id)) return;
-          updateBooking(focus.id, { until: until.toISOString(), paid: (focus.paid || 0) + cost, extended: (focus.extended || 0) + hrs });
+          updateBooking(focus.id, { until: until.toISOString(), paid: (focus.paid || 0) + cost, extensions:(focus.extensions||[]).concat({date:new Date().toISOString(),cost:cost}), extended: (focus.extended || 0) + hrs });
           toast("Аренда продлена до " + until.toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone:"Europe/Moscow" }) + " · списано " + money(cost));
           initAccount();
         };
@@ -9137,7 +9418,48 @@ function msIdSuccess(isNew){
     }
   }
 
+  function bookingAdvice(q) {
+    var text = norm(q).trim();
+    var plans = Object.values(PLANS);
+    var selected = plans.find(function(p) {return text.includes(norm(p.name).slice(0,5));});
+    function response(message) {return {text:message, matches:[]};}
+    if (/возврат|верну[тл]|вернет|отмен|сколько верн/.test(text)) {
+      var reservations = activeBookings();
+      var number = text.match(/(?:№|номер|бронь)\s*(\d+)/);
+      var chosen = number ? reservations.find(function(b){return String(b.docNo) === number[1];}) : reservations[0];
+      if (!selected && number && !chosen) return response("В активных бронях этого профиля такого номера нет. Проверьте номер в личном кабинете.");
+      if (!selected && !number && reservations.length > 1) return response("Уточните бронь для расчёта возврата. " +
+        reservations.map(function(b){return "№ " + b.docNo + " — " + b.title;}).join(". ") + ". Напишите «Возврат №» и номер брони.");
+      if (!selected && chosen) {
+        var terms = cancellationTerms(chosen);
+        return response(chosen.title + " · № " + chosen.docNo + ". При отмене сейчас вернётся " + money(terms.refund) +
+          " и " + points(terms.returned) + ". " + (terms.reversed ? "Спишем из начисленных за бронь " + points(terms.reversed) + ". " : "") +
+          "Подтвердить отмену можно в кабинете в разделе бронирований.");
+      }
+      return response("Полный возврат оплаты и потраченных баллов при отмене заранее. " +
+        (selected ? [selected] : plans).map(function(p){return p.name + " — за " + p.refundNoticeHours + " ч или раньше";}).join(", ") +
+        ". Позже до начала аренды вернётся половина оплаты и потраченных баллов. С начала аренды возврата нет. Начисленные за бронь баллы списываются в пределах остатка.");
+    }
+    if (/балл|бонус/.test(text) && !/офис|помещен|склад/.test(text)) {
+      var p = selected || plan();
+      var balance = user() ? "На вашем счёте " + points(bonusBalance()) + ". " : "";
+      return response(balance + (p ? "На тарифе «" + p.name + "» можно списать до " + p.bonusLimit + "% аренды. Начисляется " + p.bonusRate +
+        "% от оплаченной деньгами части аренды." : "Один балл даёт скидку в один рубль. В зависимости от тарифа можно списать до 10%, 15% или 20% аренды.") +
+        " При оплате по счёту списание недоступно. История баллов находится в кабинете.");
+    }
+    if (/како[йя].{0,14}(тариф|подписк)|выгодн.{0,12}(тариф|подписк)|сравни.{0,12}(тариф|подписк)/.test(text)) {
+      var amount = text.match(/(\d[\d ]*)\s*(тыс|₽|руб|к(?=\s|$))/);
+      if (!amount) return response("Сравню подписку и комиссию за месяц. Напишите, например, «Какой тариф выгоднее при аренде на 40 000 ₽ в месяц?»");
+      var rent = Number(amount[1].replace(/ /g,"")) * (/тыс|к/.test(amount[2]) ? 1000 : 1);
+      var costs = plans.map(function(p){return {name:p.name, total:p.price + Math.round(rent*p.fee)};}).sort(function(a,b){return a.total-b.total;});
+      return response("При аренде на " + money(rent) + " в месяц расходы на подписку и комиссию без учёта баллов составят " +
+        costs.map(function(c){return "«" + c.name + "» — " + money(c.total);}).join(", ") +
+        ". Лимиты активных броней — 2 на «Базовом», 4 на «Оптимальном», без ограничений на «Премиуме».");
+    }
+  }
   function guideAnswer(q) {
+    var advice = bookingAdvice(q);
+    if (advice) return advice;
     var tone = document.documentElement.dataset.spaceikStyle;
     var conversation = SpaceikConversation;
     var social = conversation.social(q, tone);
@@ -9282,11 +9604,384 @@ function msIdSuccess(isNew){
       if (event.target.closest("[data-cc-close]")) closeConcierge(true);
     };
     if (initialQuery) ask(initialQuery);
+    else if (!chat.querySelector(".mos-prompts")) {
+      var prompts = document.createElement("div");
+      prompts.className = "mos-prompts";
+      ["Найди офис на 6 человек", "Сколько вернётся при отмене?", "Мои баллы", "Какой тариф выгоднее?"].forEach(function(label) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.onclick = function() { prompts.remove(); ask(label); };
+        prompts.appendChild(button);
+      });
+      chat.appendChild(prompts);
+    }
     box.querySelector("[data-cc-close]").focus({preventScroll:true});
   }
 
   // ---------- поиск ----------
   var MS_LIST_PHOTOS={"pic-office":"site-photo-ba13474b1e7b.webp","pic-coworking":"site-photo-ddd7a3c52d71.webp","pic-hall":"site-photo-8f22fdd292e6.webp","pic-warehouse":"site-photo-0bfdd3872e22.webp","pic-o-city":"mos-cover-modern-office-center.webp","pic-o-premium":"mos-cover-modern-office-tverskaya.webp","pic-o-classic":"mos-cover-modern-office-chistye.webp","pic-o-green":"mos-cover-modern-office-savelovskaya.webp","pic-o-small":"mos-cover-modern-office-chkalovskaya.webp","pic-w-a":"mos-cover-warehouse-kantemirovskaya.webp","pic-w-b":"mos-cover-warehouse-b.webp","pic-w-c":"mos-cover-warehouse-c.webp","pic-w-cold":"mos-cover-warehouse-szao.webp","pic-production":"mos-cover-production-tekst.webp","pic-h-small":"mos-cover-modern-hall-12.webp","pic-h-big":"mos-cover-modern-hall-40.webp","pic-s-arbat":"mos-cover-shop-arbat.webp","pic-s-street":"mos-cover-shop-sokol.webp","pic-cafe":"mos-cover-modern-catering-novoslob.webp","pic-s-mall":"mos-cover-shop-cheremushki.webp","pic-o-park":"mos-cover-modern-office-krylatskoe.webp","pic-pc-18":"site-photo-a41b0e026605.webp","pic-pc-28":"site-photo-b498400179a4.webp","pic-pc-45":"site-photo-4f9eb3283ec0.webp"};
+  function photosFor(item) {
+    var cover = item.photo || MS_LIST_PHOTOS[item.pic || TYPE_PICS[item.type]];
+    var images = cover ? [cover] : [];
+    if (item.business || OFFICE_GALLERIES.has(item.id)) {
+      for (var n = 1; n <= 3; n++) images.push("listing-galleries/" + item.id + "-" + n + ".webp");
+    } else if (cover && JPG_GALLERIES.has(item.id)) {
+      for (var i = 1; i <= 3; i++) images.push("gallery-" + item.id + "-" + i + ".jpg");
+    }
+    return images;
+  }
+
+  function cardGallery(item) {
+    var images = photosFor(item);
+    if (images.length < 2) return "";
+    return "<div class='card-gallery-controls'><div class='card-gallery-dots'>" + images.map(function (_, i) {
+      return "<button type='button' data-card-frame='" + i + "' aria-label='Фото " + (i + 1) + "' aria-current='" + (i === 0) + "'></button>";
+    }).join("") + "</div><button type='button' class='card-prev' data-card-step='-1' aria-label='Предыдущее фото'>‹</button>" +
+      "<button type='button' class='card-next' data-card-step='1' aria-label='Следующее фото'>›</button></div>";
+  }
+
+  function selectCardPhoto(picture, value, relative) {
+    var item = findItem(picture.closest("[data-id]").dataset.id), images = photosFor(item);
+    if (images.length < 2) return;
+    var index = (value + (relative ? Number(picture.dataset.frame || 0) : 0) + images.length) % images.length;
+    picture.dataset.frame = index;
+    var image = $(".ms-list-photo", picture);
+    image.removeAttribute("srcset");
+    image.src = images[index];
+    $$("[data-card-frame]", picture).forEach(function (b) { b.setAttribute("aria-current", +b.dataset.cardFrame === index); });
+  }
+
+  function showFeatureDialog(title, body, setup) {
+    var prior = $("#feature-dialog");
+    if (prior) prior.remove();
+    var dialog = document.createElement("dialog");
+    dialog.id = "feature-dialog";
+    dialog.innerHTML = "<header><h2>" + esc(title) + "</h2><button type='button' aria-label='Закрыть' data-dialog-close>×</button></header>" + body;
+    document.body.append(dialog);
+    dialog.addEventListener("close", function () { dialog.remove(); });
+    $("[data-dialog-close]", dialog).onclick = function () { dialog.close(); };
+    dialog.showModal();
+    if (setup) setup(dialog);
+  }
+
+  function showPhotoViewer(item, first) {
+    var images = photosFor(item), index = first || 0;
+    if (!images.length) return;
+    showFeatureDialog(item.title, "<div class='viewer-stage'><img alt='Фото помещения'><button type='button' data-photo-step='-1' aria-label='Назад'>‹</button><button type='button' data-photo-step='1' aria-label='Вперёд'>›</button></div>" +
+      "<div class='viewer-tools'><div class='viewer-thumbs'>" + images.map(function (src,i) {
+        return "<button type='button' data-photo-index='" + i + "' aria-label='Фото " + (i+1) + "'><img src='" + esc(src) + "' alt=''></button>";
+      }).join("") + "</div><button type='button' data-photo-zoom aria-pressed='false'>Увеличить</button></div>", function (dialog) {
+      dialog.classList.add("photo-viewer");
+      var stage = $(".viewer-stage", dialog), image = $("img", stage), zoom = $("[data-photo-zoom]", dialog);
+      function show(i) {
+        index = (images.length + i) % images.length;
+        image.src = images[index];
+        stage.classList.remove("zoom");
+        zoom.setAttribute("aria-pressed","false");
+        zoom.textContent = "Увеличить";
+        $$("[data-photo-index]",dialog).forEach(function (b) { b.setAttribute("aria-current", +b.dataset.photoIndex === index); });
+      }
+      dialog.onclick = function (event) {
+        var b = event.target.closest("button");
+        if (!b) return;
+        if ("photoStep" in b.dataset) show(index + Number(b.dataset.photoStep));
+        if ("photoIndex" in b.dataset) show(Number(b.dataset.photoIndex));
+        if (b === zoom) {
+          var enlarged = stage.classList.toggle("zoom");
+          b.setAttribute("aria-pressed", enlarged);
+          b.textContent = enlarged ? "Уменьшить" : "Увеличить";
+        }
+      };
+      dialog.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowLeft") show(index - 1);
+        if (event.key === "ArrowRight") show(index + 1);
+      });
+      var swipeStart;
+      stage.addEventListener("touchstart", function (e) { swipeStart = e.touches[0].clientX; }, {passive:true});
+      stage.addEventListener("touchend", function (e) {
+        var dx = e.changedTouches[0].clientX - swipeStart;
+        if (!stage.classList.contains("zoom") && Math.abs(dx) > 40) show(index - Math.sign(dx));
+      });
+      show(index);
+    });
+  }
+
+  function itemRow(item) {
+    var cover = photosFor(item)[0], price = hourPrice(item);
+    return "<a class='discovery-row' href='#/item?id=" + encodeURIComponent(item.id) + "' data-open-item='" + esc(item.id) + "'>" +
+      (cover ? "<img src='" + esc(cover) + "' alt='' loading='lazy'>" : "") +
+      "<span><b>" + esc(item.title) + "</b><small>" + esc(item.metro || "") + " · " + money(price || item.price) +
+      (price ? " / час" : " / мес.") + "</small></span></a>";
+  }
+
+  function comparisonIds() {
+    return store.get("comparison-rooms", []).filter(findItem).slice(0, 3);
+  }
+
+  function compareButton(item) {
+    return "<button type='button' class='compare-toggle' data-compare-room='" + esc(item.id) +
+      "' aria-pressed='" + comparisonIds().includes(item.id) + "' aria-label='Сравнить: " + esc(item.title) + "' title='Добавить к сравнению'>⇄</button>";
+  }
+
+  function refreshCompare() {
+    var ids = comparisonIds(), bar = $("#comparison-bar");
+    $$("[data-compare-room]").forEach(function (b) { b.setAttribute("aria-pressed", ids.includes(b.dataset.compareRoom)); });
+    if (!bar) {
+      bar = document.createElement("aside");
+      bar.id = "comparison-bar";
+      document.body.append(bar);
+    }
+    bar.hidden = !ids.length || !["index","business","favorites","item"].includes(route.page);
+    bar.innerHTML = "<b>Сравнение · " + ids.length + " из 3</b><span>" +
+      (ids.length === 1 ? "Добавьте ещё одно помещение" : ids.map(function (id) { return esc(findItem(id).title); }).join(" · ")) +
+      "</span><button type='button' data-show-comparison " + (ids.length < 2 ? "disabled" : "") +
+      ">Сравнить</button><button type='button' data-clear-comparison aria-label='Очистить сравнение'>×</button>";
+  }
+
+  function showComparison() {
+    var items = comparisonIds().map(findItem);
+    var common = ["hours","months"].filter(function (mode) { return items.every(function (item) { return modesOf(item).includes(mode); }); });
+    var subscription = activePlan();
+    showFeatureDialog("Сравнение помещений", "<label>Расчёт аренды <select>" +
+      (common.length ? common.map(function (mode) { return "<option value='" + mode + "'>" + (mode === "hours" ? "За 2 часа" : "За месяц") + "</option>"; }).join("") :
+        "<option value=''>Разные форматы аренды</option>") +
+      "</select></label><p class='small muted'>" + (subscription ? "С комиссией по тарифу «" + esc(PLANS[subscription.key].name) + "»" : "Стоимость аренды до комиссии") +
+      "</p><div class='comparison-grid'></div><p class='small muted' data-comparison-saving></p>", function (dialog) {
+      var select = $("select",dialog);
+      function update() {
+        var mode = select.value, qty = mode === "hours" ? 2 : 1;
+        var totals = items.map(function (item) {
+          if (!mode) return null;
+          var estimate = quote(item,mode,qty,PLANS[subscription ? subscription.key : "basic"],true);
+          return subscription ? estimate.payNow : estimate.rent;
+        });
+        function metric(title, value, best) { return "<div><small>" + title + "</small><b class='" + (best ? "metric-best" : "") + "'>" + esc(value) + "</b></div>"; }
+        $(".comparison-grid",dialog).innerHTML = items.map(function (item,i) {
+          return "<article>" + itemRow(item) + metric("До метро", item.metroMin + " мин пешком", item.metroMin === Math.min(...items.map(x=>x.metroMin))) +
+            metric("Площадь",item.area + " м²",item.area === Math.max(...items.map(x=>x.area))) +
+            metric("Мест",item.people || "—",item.people > 0 && item.people === Math.max(...items.map(x=>x.people||0))) +
+            metric("Оснащение", item.equip || item.cardDetail || "В описании",false) +
+            (mode ? metric("Итого",money(totals[i]),totals[i] === Math.min(...totals)) : "") +
+            "<a class='btn black' href='#/item?id=" + encodeURIComponent(item.id) + "'>Открыть помещение</a></article>";
+        }).join("");
+        var saving=mode ? Math.max(...totals)-Math.min(...totals) : 0;
+        $("[data-comparison-saving]",dialog).textContent=saving > 0 ? "Разница между самой низкой и самой высокой ценой — " + money(saving) : "";
+      }
+      select.onchange=update;
+      dialog.addEventListener("click", function (e) {
+        var link = e.target.closest("a");
+        if (link) {
+          link.removeAttribute("data-open-item");
+          dialog.close();
+        }
+      });
+      update();
+    });
+  }
+
+  function shareSpace(title, url) {
+    showFeatureDialog("Поделиться", "<p>" + esc(title) + "</p><div class='share-actions'><button type='button' data-copy>Скопировать ссылку</button><button type='button' data-system-share>Отправить</button>" +
+      "<a target='_blank' rel='noopener' href='https://t.me/share/url?url=" + encodeURIComponent(url) + "'>Telegram</a><button type='button' data-share-qr>QR-код</button></div><input class='input' readonly aria-label='Ссылка' value='" + esc(url) + "'><div data-qr-result></div>", function(dialog) {
+      $("[data-copy]",dialog).onclick = async function () {
+        try { await navigator.clipboard.writeText(url); this.textContent = "Ссылка скопирована"; }
+        catch (_) { $("input",dialog).select(); }
+      };
+      $("[data-system-share]",dialog).hidden = !navigator.share;
+      $("[data-system-share]",dialog).onclick = function () { navigator.share({title:title,url:url}).catch(function () {}); };
+      $("[data-share-qr]",dialog).onclick = function () {
+        var qr = qrcode(0,"M");
+        qr.addData(url);
+        qr.make();
+        $("[data-qr-result]",dialog).innerHTML = qr.createImgTag(4,12,"QR-код ссылки");
+      };
+    });
+  }
+
+  function showCollections() {
+    var box = $("#fav-results");
+    if (!box) return;
+    var shelf = $("#favorite-collections");
+    if (!shelf) {
+      shelf = document.createElement("section");
+      shelf.id = "favorite-collections";
+      box.before(shelf);
+    }
+    var collections = store.get("favorite-collections", []);
+    shelf.innerHTML = "<header><h2>Подборки</h2><button class='btn outline' type='button' data-new-collection>Новая подборка</button></header>" +
+      collections.map(function (entry,i) {
+        return "<div><button class='link-btn' type='button' data-open-collection='" + i + "'>" + esc(entry.name) +
+          " · " + entry.ids.length + "</button></div>";
+      }).join("");
+  }
+
+  function editCollection(index) {
+    var collections = store.get("favorite-collections", []), entry = collections[index] || {name:"",ids:[]};
+    var ids = Array.from(new Set(favs().concat(entry.ids)));
+    showFeatureDialog(entry.name || "Новая подборка", "<form class='collection-form'><label>Название<input class='input' required maxlength='60' name='title' value='" + esc(entry.name) + "'></label>" +
+      ids.map(findItem).filter(Boolean).map(function (item) {
+        return "<label><input type='checkbox' name='room' value='" + esc(item.id) + "'" + (entry.ids.includes(item.id) ? " checked" : "") + "> " + esc(item.title) + "</label>";
+      }).join("") + (ids.length ? "" : "<p>Добавьте помещения в избранное, чтобы собрать подборку.</p>") +
+      "<div class='share-actions'><button type='submit'>Сохранить</button>" + (entry.name ? "<button type='button' data-share-collection>Поделиться</button><button type='button' data-remove-collection>Удалить подборку</button>" : "") + "</div></form>", function (dialog) {
+      $("form",dialog).onsubmit = function(e) {
+        e.preventDefault();
+        var data = new FormData(this), title = data.get("title").trim();
+        if (!title) return;
+        collections[index < 0 ? collections.length : index] = {name:title,ids:data.getAll("room")};
+        store.set("favorite-collections",collections);
+        dialog.close();
+        showCollections();
+      };
+      if (!entry.name) return;
+      $("[data-remove-collection]",dialog).onclick = function () {
+        collections.splice(index,1);
+        store.set("favorite-collections",collections);
+        dialog.close();
+        showCollections();
+      };
+      $("[data-share-collection]",dialog).onclick = function () {
+        var url = new URL(location.href);
+        url.hash = "#/favorites?" + new URLSearchParams({collection:entry.name,rooms:entry.ids.join(",")});
+        shareSpace(entry.name,url.href);
+      };
+    });
+  }
+
+  function rememberDraft(item, mode, date, start, qty) {
+    var params = new URLSearchParams({item:item.id,mode:mode,date:date});
+    if (mode === "hours") { params.set("hstart",start); params.set("hours",qty); }
+    else params.set("term",qty);
+    store.set("booking-draft",{id:item.id,date:date,mode:mode,start:start,qty:qty,href:"#/booking?" + params});
+  }
+
+  function renderDraft() {
+    var box = $("#booking-draft");
+    if (!box) return;
+    var draft = store.get("booking-draft",null), item = draft && findItem(draft.id);
+    box.hidden = !item || draft.date < today();
+    if (box.hidden) return;
+    var ap = activePlan(), q = quote(item,draft.mode,+draft.qty,PLANS[ap ? ap.key : "basic"],true);
+    box.innerHTML = "<header><h2>Продолжить бронирование</h2><button type='button' class='link-btn' data-clear-draft aria-label='Скрыть черновик'>×</button></header>" +
+      itemRow(item) + "<div class='draft-actions'><div><b>" + esc(shortDate(moscowDate(draft.date,12))) + " · " +
+      (draft.mode === "hours" ? pad(+draft.start) + ":00 · " + draft.qty + " ч" : draft.qty + " мес.") +
+      "</b><small>" + (ap ? money(q.payNow) + " с комиссией" : money(q.firstRent) + " до комиссии") +
+      " · Время не зарезервировано</small></div><a class='btn black' href='" + esc(draft.href) + "'>Продолжить</a></div>";
+  }
+
+  function setupTimeGrid(block,item,date,start,hours,mode) {
+    var grid = document.createElement("div");
+    grid.className = "rental-slots";
+    grid.setAttribute("role","group");
+    grid.setAttribute("aria-label","Начало бронирования по московскому времени");
+    $("output",block).before(grid);
+    grid.onclick = function (e) {
+      var b = e.target.closest("[data-slot]");
+      if (!b) return;
+      start.value = b.dataset.slot;
+      start.dispatchEvent(new Event("change",{bubbles:true}));
+      $("[data-slot='" + b.dataset.slot + "']",grid)?.focus();
+    };
+    return function () {
+      grid.hidden = mode.value !== "hours" || !date.value;
+      if (grid.hidden) return;
+      grid.innerHTML = Array.from(start.options).map(function (option) {
+        var from = moscowDate(date.value,+option.value);
+        var occupied = hasBookingOverlap(item.id,from,new Date(+from + 3600000));
+        return "<button type='button' data-slot='" + option.value + "' aria-pressed='" +
+          (+option.value >= +start.value && +option.value < +start.value + +hours.value) + "'" +
+          (occupied || option.disabled ? " disabled" : "") + ">" + option.textContent + "</button>";
+      }).join("");
+    };
+  }
+
+  function closeFilterSheet() {
+    var open = $(".filter-sheet-open");
+    if (!open) return;
+    open.classList.remove("filter-sheet-open");
+    $(".mobile-filter-overlay")?.remove();
+    var trigger=$("[data-filter-sheet='" + open.id + "']");
+    if (trigger) {
+      trigger.setAttribute("aria-expanded","false");
+      var count=$$("[data-filter-chips] button",open).length;
+      trigger.textContent=count ? "Фильтры · " + count : "Фильтры";
+      trigger.focus({preventScroll:true});
+    }
+  }
+
+  function openFilterSheet(trigger) {
+    var form=document.getElementById(trigger.dataset.filterSheet);
+    if (!form) return;
+    if (!$(".mobile-filter-head",form)) form.insertAdjacentHTML("afterbegin","<div class='mobile-filter-head'><b>Фильтры</b><button class='link-btn' type='button' data-close-filter aria-label='Закрыть фильтры'>×</button></div>");
+    var overlay=document.createElement("div");
+    overlay.className="mobile-filter-overlay";
+    overlay.addEventListener("click",closeFilterSheet);
+    document.body.append(overlay);
+    form.classList.add("filter-sheet-open");
+    trigger.setAttribute("aria-expanded","true");
+    $("[data-close-filter]",form).focus();
+  }
+
+  function featureClick(e) {
+    var button = e.target.closest("button");
+    if (!button) return;
+    var data = button.dataset;
+    if ("filterSheet" in data) openFilterSheet(button);
+    if ("closeFilter" in data) closeFilterSheet();
+    if ("cardFrame" in data || "cardStep" in data) {
+      selectCardPhoto(button.closest(".pic"),Number(data.cardFrame ?? data.cardStep),"cardStep" in data);
+    }
+    if ("compareRoom" in data) {
+      var ids = comparisonIds(), id = data.compareRoom;
+      if (ids.includes(id)) ids = ids.filter(function (x) { return x !== id; });
+      else if (ids.length < 3) ids.push(id);
+      else { toast("Для сравнения можно выбрать три помещения"); return; }
+      store.set("comparison-rooms",ids);
+      refreshCompare();
+    }
+    if ("clearComparison" in data) { store.del("comparison-rooms"); refreshCompare(); }
+    if ("showComparison" in data) showComparison();
+    if ("shareRoom" in data) {
+      var item = findItem(data.shareRoom), url = new URL(location.href);
+      url.hash = "#/item?id=" + encodeURIComponent(item.id);
+      shareSpace(item.title,url.href);
+    }
+    if ("fullGallery" in data) {
+      var slides = button.closest(".ip-hero").querySelector(".ip-slides");
+      showPhotoViewer(findItem(data.fullGallery),slides ? galleryIndex(slides) : 0);
+    }
+    if ("newCollection" in data) editCollection(-1);
+    if ("openCollection" in data) editCollection(+data.openCollection);
+    if ("clearDraft" in data) { store.del("booking-draft"); renderDraft(); }
+  }
+
+  function setupCatalogExtras() {
+    document.addEventListener("click",featureClick);
+    document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeFilterSheet(); });
+    document.addEventListener("submit",function(e){ if(e.target.matches(".filter-sheet-open") && e.target.checkValidity()) closeFilterSheet(); });
+    matchMedia("(max-width:760px)").addEventListener("change",function(e){if(!e.matches) closeFilterSheet();});
+    var touch;
+    document.addEventListener("touchstart",function (e) {
+      var picture = e.target.closest(".estate .pic");
+      touch = picture && !e.target.closest("button,a") ? {picture:picture,x:e.touches[0].clientX,y:e.touches[0].clientY} : null;
+    },{passive:true});
+    document.addEventListener("touchend",function (e) {
+      if (!touch) return;
+      var point = e.changedTouches[0], dx = point.clientX-touch.x, dy = point.clientY-touch.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        selectCardPhoto(touch.picture,-Math.sign(dx),true);
+        touch.picture.dataset.swiped = String(Date.now());
+      }
+      touch = null;
+    },{passive:true});
+    var silhouette = $(".footer-silhouette");
+    if (silhouette && "IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { silhouette.classList.add("drawn"); observer.disconnect(); }
+      },{threshold:0});
+      observer.observe(silhouette);
+    } else if (silhouette) silhouette.classList.add("drawn");
+  }
+
   function listingCard(l, index, layout) {
     var picClass = l.pic || TYPE_PICS[l.type];
     var photo = l.photo || MS_LIST_PHOTOS[picClass];
@@ -9306,19 +10001,19 @@ function msIdSuccess(isNew){
         "<span class='ms-catalog-walk'>· " + l.metroMin + " мин пешком</span>" : "";
       var capacity = l.people > 0 ?
         "<span><svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8' r='3'/><path d='M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4'/></svg>До " + l.people.toLocaleString("ru-RU") + " чел.</span>" : "";
-      return "<div class='listing ms-catalog-card' data-id='" + l.id + "'>" + photoPanel +
-        "<div class='body'>" + title +
-        "<div class='meta ms-card-location'>" + MosMetroCardLabel(l.metro) + nearbyMetro + "</div>" +
-        "<div class='ms-catalog-spec'><div class='ms-catalog-facts'>" +
-        "<span><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5'/></svg>" + l.area.toLocaleString("ru-RU") + " м²</span>" +
-        capacity + "</div>" + (detail ? "<p class='ms-card-detail'>" + esc(detail) + "</p>" : "") + "</div>" +
-        "<div class='ms-catalog-footer'><div><div class='price'>" + money(l.price) +
-        " <span>/ " + (l.unit === "час" ? "час" : "мес.") + "</span></div>" + secondaryPrice + "</div>" +
-        "<a class='btn black card-open'" + itemLink + ">Подробнее<svg class='arr' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12h14m-6-6 6 6-6 6'/></svg></a></div></div></div>";
+      var hourly = hourPrice(l);
+      return "<div class='listing ms-catalog-card estate' data-id='" + l.id + "'>" +
+        "<div class='pic " + picClass + " ms-native-photo'>" + cover +
+        "<div class='estate-facts'><span>" + l.area.toLocaleString("ru-RU") + " м²</span>" + capacity + "</div>" +
+        cardGallery(l) + compareButton(l) + (l.business ? "" : favButton(l.id)) +
+        "<div class='estate-label'>" + title + "<div class='estate-stop'>" + MosMetroCardLabel(l.metro) + nearbyMetro + "</div></div></div>" +
+        "<div class='estate-bottom'><div><strong>" + money(hourly || l.price) + "</strong> / " + (hourly ? "час" : "мес.") +
+        (hourly && l.unit !== "час" ? "<small>или " + money(l.price) + " / мес.</small>" : "") +
+        "</div><a class='estate-open'" + itemLink + ">Подробнее</a></div></div>";
     }
     var detailLine = detail ? "<p class='ms-card-detail'>" + esc(detail) + "</p>" : "";
     var meta = esc(l.district) + (l.business ? " · до " + l.people + " чел." : "");
-    return "<div class='listing' data-id='" + l.id + "'>" + photoPanel + "<div class='body'>" + title +
+    return "<div class='listing' data-id='" + l.id + "'>" + photoPanel + "<div class='body'>" + title + compareButton(l) +
       detailLine + MosListingSummary(l.area, money(l.price), l.unit, l.metroMin) + secondaryPrice + "<div class='meta ms-card-location'>" + MosMetroCardLabel(l.metro) + "<span>" + meta + "</span></div>" +
       "<a class='btn black card-open'" + itemLink + "><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0'/><path d='M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6'/></svg>Посмотреть<svg class='arr' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12h14'/><path d='M13 6l6 6l-6 6'/></svg></a></div></div>";
   }
@@ -9329,6 +10024,8 @@ function msIdSuccess(isNew){
     var filterUI = MosFilterUI.create(form, {
       type: MosFilterUI.option, metro: MosFilterUI.option, district: MosFilterUI.option,
       price: value => "До " + fmt(Number(value)) + " ₽",
+      people: value => "От " + fmt(Number(value)) + " чел.",
+      rate: MosFilterUI.option,
       areaMin: value => "От " + fmt(Number(value)) + " м²",
       areaMax: value => "До " + fmt(Number(value)) + " м²",
       power: value => "Мощность от " + fmt(Number(value)) + " кВт",
@@ -9349,7 +10046,7 @@ function msIdSuccess(isNew){
     // которые проходят все ОСТАЛЬНЫЕ фильтры: выбрали «Офис» — в списке метро только станции с офисами.
     function current() {
       var f = {
-        type: form.type.value, price: num(form.price), areaMin: num(form.areaMin), areaMax: num(form.areaMax),
+        type: form.type.value, rate:form.rate.value, people:num(form.people), price: num(form.price), areaMin: num(form.areaMin), areaMax: num(form.areaMax),
         metro: form.metro.value, district: form.district.value
       };
       f.power = num(form.power); f.ceiling = num(form.ceiling); f.water = num(form.water); f.vent = form.vent.checked; f.heat = form.heat.checked;
@@ -9357,7 +10054,9 @@ function msIdSuccess(isNew){
     }
     var CHECKS = {
       type: function (l, f) { return !f.type || l.type === f.type; },
-      price: function (l, f) { return f.price == null || l.price <= f.price; },
+      rate: function (l, f) { return !f.rate || modesOf(l).includes(f.rate); },
+      people: function (l, f) { return f.people == null || (l.people || 0) >= f.people; },
+      price: function (l, f) { return f.price == null || rateForSearch(l,f.rate) <= f.price; },
       area: function (l, f) { return (f.areaMin == null || l.area >= f.areaMin) && (f.areaMax == null || l.area <= f.areaMax); },
       metro: function (l, f) { return !f.metro || l.metro === f.metro; },
       district: function (l, f) { return !f.district || l.district === f.district; },
@@ -9402,11 +10101,18 @@ function msIdSuccess(isNew){
       el.placeholder = r ? (r[0] === r[1] ? fmt(r[0]) : fmt(r[0]) + " – " + fmt(r[1])) + (unit ? " " + unit : "") : "нет вариантов";
     }
 
+    function rateForSearch(item,rate) {
+      if (rate === "months") return modesOf(item).includes("months") ? item.price : Infinity;
+      return hourPrice(item) || Infinity;
+    }
     function updateFilters(f) {
       fillSelect(form.type, "Любой", Object.keys(TYPES).map(function (k) { return { value: k, label: TYPES[k] }; }), countBy(matching(f, "type"), "type"));
       fillSelect(form.metro, "Любая", allMetros.map(function (m) { return { value: m, label: m }; }), countBy(matching(f, "metro"), "metro"));
       fillSelect(form.district, "Любой", DISTRICTS.map(function (d) { return { value: d, label: d }; }), countBy(matching(f, "district"), "district"));
-      hint(form.price, range(matching(f, "price"), "price"), "₽");
+      var rates = matching(f,"price").map(function(item) { return rateForSearch(item,f.rate); }).filter(Number.isFinite);
+      hint(form.price,rates.length ? [Math.min(...rates),Math.max(...rates)] : null,"₽");
+      var label=$("#f-price").labels[0];
+      if(label.lastChild.nodeType === 3) label.lastChild.nodeValue = f.rate === "months" ? "До, ₽ / мес." : "До, ₽ / час";
       var ar = range(matching(f, "area"), "area");
       form.areaMin.placeholder = ar ? "От " + fmt(ar[0]) : "От";
       form.areaMax.placeholder = ar ? "До " + fmt(ar[1]) : "До";
@@ -9421,11 +10127,17 @@ function msIdSuccess(isNew){
     }
 
     // сортировка: цены «за месяц» и «за час» не сравниваются между собой — сначала помесячные, потом почасовые
-    function unitRank(l) { return l.unit === "час" ? 1 : 0; }
+    function compareRates(a,b,direction) {
+      var rate = form.rate.value;
+      var x = rateForSearch(a,rate), y = rateForSearch(b,rate);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return Number(!Number.isFinite(x)) - Number(!Number.isFinite(y));
+      return direction * (x-y);
+    }
     var SORTS = {
       def: null,
-      priceAsc: function (a, b) { return unitRank(a) - unitRank(b) || a.price - b.price; },
-      priceDesc: function (a, b) { return unitRank(a) - unitRank(b) || b.price - a.price; },
+      peopleDesc: function(a,b) { return (b.people || 0) - (a.people || 0); },
+      priceAsc: function (a, b) { return compareRates(a,b,1); },
+      priceDesc: function (a, b) { return compareRates(a,b,-1); },
       areaDesc: function (a, b) { return b.area - a.area; },
       areaAsc: function (a, b) { return a.area - b.area; },
       metro: function (a, b) { return a.metroMin - b.metroMin; }
@@ -9458,8 +10170,13 @@ function msIdSuccess(isNew){
       lastCount = res.length;
       updateCount();
       filterUI.render(lastCount);
-      var mixed = res.some(function (l) { return l.unit === "час"; }) && res.some(function (l) { return l.unit !== "час"; });
-      $("#sort-note").classList.toggle("hidden", !((sortEl.value === "priceAsc" || sortEl.value === "priceDesc") && mixed));
+      var priceSort = sortEl.value === "priceAsc" || sortEl.value === "priceDesc";
+      var unit = f.rate === "months" ? "за месяц" : "за час";
+      $("#sort-note").textContent = "Сортировка по цене " + unit + ". Помещения без этой цены показаны в конце.";
+      $("#sort-note").classList.toggle("hidden",!priceSort);
+      sortEl.options[1].textContent="Дешевле " + unit;
+      sortEl.options[2].textContent="Дороже " + unit;
+      try { sessionStorage.setItem("mos-catalog-filters",JSON.stringify({values:f,sort:sortEl.value})); } catch (_) {}
       res = sorted(res);
       var results = $("#results");
       results.innerHTML = res.length ? res.map(listingCard).join("") : msEmpty('search', 'Ничего не найдено', 'Попробуйте смягчить условия или сбросить фильтры.');
@@ -9491,6 +10208,22 @@ function msIdSuccess(isNew){
       validateArea();
       run(false);
     });
+    var remembered = null;
+    try { remembered = JSON.parse(sessionStorage.getItem("mos-catalog-filters") || "null"); } catch (_) {}
+    if (remembered && !route.query) {
+      [form.type,form.metro,form.district].forEach(function(input) {
+        var value=remembered.values[input.name];
+        if(value) input.add(new Option(value,value));
+      });
+      Object.keys(remembered.values).forEach(function(name) {
+        var input=form.elements.namedItem(name);
+        if (!input) return;
+        var val=remembered.values[name];
+        if(input.type==="checkbox") input.checked=!!val;
+        else input.value=val == null ? "" : val;
+      });
+      if (remembered.sort in SORTS) sortEl.value=remembered.sort;
+    }
     var t = param("type");
     if (t && TYPES[t]) { updateFilters(current()); form.type.value = t; }
     run(false);
@@ -9645,11 +10378,11 @@ function msIdSuccess(isNew){
   function showSmartMatch(match) {
     var listing = match.listing, card = document.createElement("article");
     card.className = "ms-smart-card";
-    var photo = MS_LIST_PHOTOS[listing.pic || TYPE_PICS[listing.type]];
+    var photo = listing.photo || MS_LIST_PHOTOS[listing.pic || TYPE_PICS[listing.type]];
     if (photo) {
       var image = document.createElement("img");
       image.srcset = MosPhotos.srcset(photo);
-      image.sizes = "112px";
+      image.sizes = "320px";
       image.src = photo;
       image.alt = "";
       image.loading = "lazy";
@@ -9665,6 +10398,14 @@ function msIdSuccess(isNew){
     var detail = document.createElement("small");
     detail.textContent = match.reasons.join(" · ") + " · м. " + listing.metro;
     info.append(link, price, detail);
+    var action = document.createElement("a");
+    action.className = "match-open";
+    action.href = link.href;
+    action.textContent = "Подробнее →";
+    info.appendChild(action);
+    card.addEventListener("click", function(e) {
+      if (e.target.closest("a") && card.closest("#concierge")) closeConcierge(false);
+    });
     card.appendChild(info);
     return card;
   }
@@ -9731,6 +10472,20 @@ function msIdSuccess(isNew){
     appScan();
     initSliders();
     initAccordions();
+    if (window.IntersectionObserver && !matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.msMotion !== "off") {
+      var reveal = new IntersectionObserver(function(entries, observer) {
+        var order = 0;
+        entries.forEach(function(entry) {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          if (document.documentElement.dataset.msMotion !== "off" && entry.target.animate) {
+            entry.target.animate([{opacity:0,translate:"0 28px"},{opacity:1,translate:"0 0"}],
+              {duration:680,delay:Math.min(order++,4)*95,easing:"cubic-bezier(.2,.7,.25,1)",fill:"backwards"});
+          }
+        });
+      });
+      $$("main .ms-term-card, main .ms-section-btn, main .offer-card, main .tariff, main .ms-story-card, main .ms-business-card, main .ms-bonus-card, #search-form, #business-filters").forEach(function(el){reveal.observe(el);});
+    }
   }
 
   // Keep the initialized home screen and its decoded photos across hash navigation.
@@ -9746,7 +10501,12 @@ function msIdSuccess(isNew){
   function photoEvent(e){var im=e.target;if(!(im instanceof HTMLImageElement)||!im.matches('.ms-hero-picture img,.ms-section-photo,.ms-list-photo,.ms-smart-card img'))return;if(e.type==='load'&&im.naturalWidth)im.classList.add('ms-photo-ready');else if(e.type==='error'){im.classList.remove('ms-photo-ready');if(im.isConnected)retryPhoto(im);}}
   document.addEventListener('load',photoEvent,true);document.addEventListener('error',photoEvent,true);
   // показать страницу из шаблона (однофайловая версия)
+  var catalogScroll = null;
+  var lastOpenedListing = null;
   function render() {
+    clearInterval(accountClock);
+    closeFilterSheet();
+    if (renderedHome && !location.hash.match(/^#\/index(?:$|\/)/)) catalogScroll = window.scrollY;
     closeConcierge(false);
     route = parseHash();
     var tpl = $("template[data-page='" + route.page + "']") || $("template[data-page='index']");
@@ -9778,8 +10538,15 @@ function msIdSuccess(isNew){
         document.body.removeAttribute("data-ms-loading");
       }
     }
+    renderDraft();
+    refreshCompare();
     var t = route.anchor && document.getElementById(route.anchor);
-    if (t) t.scrollIntoView({ behavior: "instant" }); else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    if (t) t.scrollIntoView({ behavior: "instant" });
+    else if (defaultHome && restored && catalogScroll != null) {
+      window.scrollTo({top:catalogScroll,behavior:"instant"});
+      var focused=$$("#results [data-id]").find(function (card) { return card.dataset.id === lastOpenedListing; });
+      if(focused) { focused.classList.add("catalog-return"); setTimeout(function(){ focused.classList.remove("catalog-return"); },2300); }
+    } else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -9815,7 +10582,7 @@ function msIdSuccess(isNew){
     });
     document.addEventListener("click", function (e) {
       var pic = e.target.closest(".listing[data-id] .pic");
-      if (!pic || e.target.closest("a, button")) return;
+      if (!pic || e.target.closest("a, button") || Date.now() - Number(pic.dataset.swiped || 0) < 500) return;
       var card = pic.closest(".listing");
       if (card.classList.contains("booking-item")) return;
       openItem(card.dataset.id, pic);
@@ -9852,6 +10619,7 @@ function msIdSuccess(isNew){
       var h = toHash(href);
       if (h) { e.preventDefault(); go(href); }
     });
+    setupCatalogExtras();
     window.addEventListener("hashchange", function () { window.__ipNav++; render(); });
     render();
   });
@@ -10017,11 +10785,11 @@ html{font-size:calc(100% * var(--ms-font-scale,1))}
   };
   var presets={
     original:{glow:"original",pattern:"none",ambient:"aurora",strength:40},
-    river:{glow:"blue",pattern:"none",ambient:"soft",strength:20},
-    park:{glow:"teal",pattern:"none",ambient:"soft",strength:20},
-    brick:{glow:"rose",pattern:"none",ambient:"soft",strength:20},
-    paper:{glow:"amber",pattern:"none",ambient:"soft",strength:25},
-    graphite:{glow:"silver",pattern:"none",ambient:"soft",strength:25}
+    river:{glow:"blue",pattern:"none",ambient:"aurora",strength:20},
+    park:{glow:"teal",pattern:"none",ambient:"aurora",strength:20},
+    brick:{glow:"rose",pattern:"none",ambient:"aurora",strength:20},
+    paper:{glow:"amber",pattern:"none",ambient:"aurora",strength:25},
+    graphite:{glow:"silver",pattern:"none",ambient:"aurora",strength:25}
   };
   // Background, surface, ink, primary action, highlight, sky, reflected light.
   var palettes={
@@ -11058,5 +11826,422 @@ body .listing.ms-catalog-card .ms-card-detail { margin: 0; font-size: calc(12px 
 <script src="spaceik-face-renderer.js?v=styles"></script>
 <script src="spaceik-mascot-home-v2.js?v=styles"></script>
 <script src="spaceik-tour-player-v2.js?v=site-20270101"></script>
+<style>
+/* Живой фон использует три цвета текущего оформления. */
+:root body {
+  --studio-edge:color-mix(in srgb,var(--fg) 12%,transparent);
+  --studio-panel:color-mix(in srgb,var(--surface) 89%,transparent);
+  --studio-shadow:0 12px 34px -18px color-mix(in srgb,var(--fg) 24%,transparent);
+  --studio-radius:var(--ms-style-radius,22px);
+}
+/* Each light travels the same ellipse, a third of a cycle apart. */
+:root:root body::before {content:none;animation:none}
+:root[data-ms-style=original], :root:not([data-ms-style]) {
+  --wash-left:#8271ef; --wash-low:#16bcac; --wash-top:#ff9757;
+}
+:root[data-ms-style=graphite] {--wash-left:#5384c6;--wash-low:#3c9398;--wash-top:#967cbd}
+.mos-orbit {
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;
+  isolation:isolate;opacity:.22;
+}
+:root[data-theme=dark] .mos-orbit {opacity:.18}
+:root[data-ms-ambient=soft] .mos-orbit {opacity:.14}
+:root[data-theme=dark][data-ms-ambient=soft] .mos-orbit {opacity:.11}
+:root[data-ms-ambient=plain] .mos-orbit {display:none}
+.mos-orbit i {
+  position:absolute;inset:-20%;
+  background:radial-gradient(ellipse closest-side,var(--light) 0%,color-mix(in srgb,var(--light) 69%,transparent) 33%,transparent 100%);
+}
+.mos-orbit i:first-child {--light:var(--wash-left);--phase:0s;transform:translate3d(-23%,-13.28%,0)}
+.mos-orbit i:nth-child(2) {--light:var(--wash-low);--phase:-12s;transform:translate3d(23%,-13.28%,0)}
+.mos-orbit i:last-child {--light:var(--wash-top);--phase:-24s;transform:translate3d(0,26.56%,0)}
+@keyframes mos-orbit {
+  0%,100% {transform:translate3d(-23%,-13.28%,0)}
+  8.333% {transform:translate3d(-13.28%,-23%,0)}
+  16.667% {transform:translate3d(0,-26.56%,0)}
+  25% {transform:translate3d(13.28%,-23%,0)}
+  33.333% {transform:translate3d(23%,-13.28%,0)}
+  41.667% {transform:translate3d(26.56%,0,0)}
+  50% {transform:translate3d(23%,13.28%,0)}
+  58.333% {transform:translate3d(13.28%,23%,0)}
+  66.667% {transform:translate3d(0,26.56%,0)}
+  75% {transform:translate3d(-13.28%,23%,0)}
+  83.333% {transform:translate3d(-23%,13.28%,0)}
+  91.667% {transform:translate3d(-26.56%,0,0)}
+}
+@keyframes mos-enter {from{opacity:0;translate:0 24px} to{opacity:1;translate:0 0}}
+@keyframes mos-card-arrive {
+  from {opacity:0; transform:translateY(32px) scale(.972)}
+  to {opacity:1; transform:translateY(0) scale(1)}
+}
+@keyframes mos-page-arrive {from{opacity:.35}to{opacity:1}}
+@keyframes mos-pan {from{transform:scale(1.065)} to{transform:scale(1)}}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-ms-motion=off]) .mos-orbit i {animation:mos-orbit 36s linear var(--phase) infinite}
+  :root:not([data-ms-motion=off]) main > :first-child {animation:mos-page-arrive .48s ease-out}
+  :root:not([data-ms-motion=off]) main .listing[data-id].mos-await-entry:not(:focus-within) {opacity:0}
+  :root:not([data-ms-motion=off]) main .listing[data-id].ms-card-entering {
+    animation:mos-card-arrive .72s cubic-bezier(.18,.75,.22,1) backwards;
+  }
+  :root:not([data-ms-motion=off]) main .ms-card-entering:nth-child(3n+2) {animation-delay:.09s}
+  :root:not([data-ms-motion=off]) main .ms-card-entering:nth-child(3n) {animation-delay:.18s}
+  :root:not([data-ms-motion=off]) main .rv-go {animation:mos-enter .64s cubic-bezier(.18,.75,.22,1) backwards}
+  :root:not([data-ms-motion=off]) main :is(.sky-copy,.sky-search,.ms-page-intro,.ms-service-intro,.ms-story-heading,.tariffs-title,.booking-summary,.booking-form,.ms-company-heading,.ms-completion) {animation:mos-enter .78s cubic-bezier(.2,.7,.25,1) backwards}
+  :root:not([data-ms-motion=off]) main .sky-search {animation-delay:.21s}
+  :root:not([data-ms-motion=off]) .skyline .ms-hero-picture img {animation:mos-pan 2.3s cubic-bezier(.17,.65,.22,1) backwards}
+  :root:not([data-ms-motion=off]) dialog[open] {animation:mos-enter .26s ease-out}
+  :root:not([data-ms-motion=off]) main .btn:active {scale:.975}
+}
+body .site-header {background:color-mix(in srgb,var(--surface) 82%,transparent)!important;backdrop-filter:blur(24px) saturate(1.35);border-bottom:1px solid var(--studio-edge);box-shadow:none!important}
+body .site-header .main-nav>a {letter-spacing:-.02em;font-weight:580}
+body main :is(h1,h2,h3,.price,.tariff-price b) {letter-spacing:-.038em;text-wrap:balance}
+body main :is(.card,.glass-card,.ms-term-card,.ms-service-card,.tariff,.offer-card,.listing[data-id],.ms-company-list-row,.ms-story-card,.ms-article-card,.booking-summary,.ip-side,.acc-item) {
+  border-color:var(--studio-edge)!important;box-shadow:var(--studio-shadow)!important;
+  border-radius:var(--studio-radius);
+}
+body main :is(.glass-card,.card,.ms-term-card,.booking-form,.booking-summary,.ms-account-sections .ms-section-btn,.listing[data-id]) {background-color:var(--studio-panel)!important}
+body main :is(.tariff-optimal,.booking-summary,.ms-bonus-card) {
+  background-image:linear-gradient(142deg,color-mix(in srgb,var(--ms-ink-accent) 11%,transparent),transparent 65%)!important;
+  border:1px solid color-mix(in srgb,var(--ms-ink-accent) 39%,transparent)!important;
+}
+body main :is(.ms-service-intro,.ms-page-intro,.ms-story-heading) h1 {font-size:clamp(34px,4.6vw,66px);line-height:1.04}
+body main :is(.ms-service-intro,.ms-page-intro,.ms-story-heading) p {line-height:1.55}
+body main :is(.btn,.input,.link-btn),body .site-header a {transition:background-color .2s,box-shadow .24s,scale .2s,color .2s}
+body main .input:focus-visible {outline:2px solid var(--ms-ink-accent);outline-offset:3px}
+body main .input {border-color:var(--studio-edge)}
+body main .booking-summary .total {font-size:1.15em;letter-spacing:-.025em}
+body .concierge {border-radius:24px;box-shadow:0 22px 65px #0b142737;border-color:var(--studio-edge)}
+body #cc-chat .msg.bot {line-height:1.5;border-radius:16px 16px 16px 4px}
+body .mos-prompts {display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 12px}
+body .mos-prompts button {
+  border:1px solid var(--studio-edge);background:var(--studio-panel);color:var(--fg);
+  font:inherit;font-weight:560;font-size:14px;cursor:pointer;padding:10px 16px;border-radius:var(--ms-style-button);white-space:nowrap;
+}
+body .mos-prompts button {font-size:13px;padding:8px 11px}
+body .mos-prompts button:hover {background:var(--fg);color:var(--surface)}
+body #search .mos-catalog-heading {margin:0 0 16px;text-align:left;font-size:clamp(26px,3vw,40px)}
+@media(min-width:761px){body #search .mos-catalog-heading {text-align:center}}
+body #search {padding-top:clamp(22px,3vw,40px)}
+body main :is(#search-form,#business-filters) {gap:12px;background:var(--studio-panel);box-shadow:var(--studio-shadow);border:1px solid var(--studio-edge);padding:clamp(15px,1.7vw,24px)}
+body main .skyline {border-radius:calc(var(--studio-radius) + 6px);min-height:clamp(355px,32vw,495px);padding:clamp(24px,3vw,49px) 4.5% 3%;box-shadow:0 18px 44px -26px #0a162b80}
+body main .skyline::before {background:linear-gradient(95deg,#071a33ac 0%,#0d264863 34%,transparent 57%),linear-gradient(0deg,#06162d70,transparent 48%)}
+body main .skyline .sky-copy {text-shadow:0 2px 18px #0412264d;align-self:center;padding:0 0 28px}
+body main .skyline h1 {font-size:calc(clamp(40px,4.55vw,72px)*var(--ms-font-scale,1));color:white;line-height:1.035;letter-spacing:-.052em;max-width:17ch;font-weight:680;text-wrap:initial}
+body main .skyline .sky-search {border-radius:calc(var(--ms-style-button) + 6px);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(18px);box-shadow:0 10px 30px #04122929}
+body main .skyline .sky-search button {padding-inline:26px}
+body main .skyline .sky-bot {margin-right:0;justify-self:center;align-self:end}
+body main .skyline .ms-hero-picture img {object-fit:cover;object-position:50% 50%;transform-origin:center}
+body main .skyline .mos-kicker {display:flex;gap:9px;align-items:center;margin-bottom:20px;color:white;font-size:14px;font-weight:540}
+.mos-kicker::before {content:"";width:26px;height:2px;background:currentColor}
+body main .ms-company-list-row {padding:16px}
+body main .listing[data-id] .body {padding:18px 20px 20px}
+body main .listing[data-id] h4 {font-size:1.2rem;line-height:1.22;letter-spacing:-.025em}
+body main .listing[data-id] .price {font-weight:720}
+body main .listing[data-id] .tag {backdrop-filter:blur(15px)}
+@media(min-width:950px){
+  body main #search-form {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  body main #search-form .ms-area-field{grid-column:span 2}
+  body main #search-form .adv-toggle-row {grid-column:1/3;grid-row:3;align-self:center}
+  body main #search-form .actions {grid-column:3/-1;grid-row:3}
+  body main #search-form .adv:not(.open) {margin-top:-10px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :root:not([data-ms-motion=off]) main :is(.ms-section-btn,.offer-card,.ms-term-card,.ms-service-card,.listing[data-id],.tariff):hover {
+    translate:0 -4px;box-shadow:0 20px 40px -20px #111c3638!important;
+  }
+  body main :is(.ms-section-btn,.offer-card,.ms-term-card,.ms-service-card,.listing[data-id],.tariff) {transition:translate .3s ease,box-shadow .3s ease,border-color .3s}
+}
+@media(max-width:760px){
+  body main .skyline::before {background:linear-gradient(115deg,#061831bd,transparent 73%),linear-gradient(0deg,#06162d70,transparent 40%)}
+  body main .skyline {min-height:286px;padding:21px 14px 14px;grid-template-columns:1.7fr 1fr}
+  body main .skyline h1 {font-size:clamp(24px,6.6vw,39px);overflow-wrap:anywhere}
+  body main .skyline .sky-copy {align-self:start;padding:5px 0 26px 4px}
+  body main .skyline .mos-kicker {font-size:12px;margin-bottom:14px;gap:6px}
+  .mos-kicker::before {width:14px}
+  body main .skyline .sky-search button {padding-inline:11px}
+  body #search .mos-catalog-heading {margin-bottom:10px}
+  body main .listing[data-id] .body {padding:15px}
+}
+@media(max-width:500px){
+  body #search .mos-catalog-heading {font-size:clamp(18px,5.25vw,25px);text-wrap:initial}
+  body main .skyline .sky-search input::placeholder {font-size:13px}
+}
+/* Каталог */
+:root:root[data-ms-style] body main :is(#results,#business-results,.grid,section) .listing[data-id].estate.estate {background:var(--deep)!important;border-radius:22px!important;padding:0!important}
+:root:root[data-ms-style] body main :is(#results,#business-results,.grid,section) .listing[data-id].estate.estate>.pic{border:0!important;box-shadow:none!important;border-radius:0!important}
+:root body main .listing[data-id].estate{
+ --deep:color-mix(in srgb,#0b1718 85%,var(--ms-action));
+ --pearl:color-mix(in srgb,#ecfff6 80%,var(--ms-action));
+ display:flex!important;flex-direction:column;container-type:inline-size;overflow:hidden;padding:0!important;gap:0!important;
+ background:var(--deep)!important;color:white!important;border:none!important;border-radius:23px!important;
+ box-shadow:0 6px 19px #101e2c14!important
+}
+:root[data-ms-style] body main :is(#results,#business-results,.listings,.grid,section) .listing[data-id].estate>.pic,
+:root[data-ms-style] body main .listing[data-id].estate.estate>.pic{
+ position:relative;display:flex;align-items:flex-end;isolation:isolate;overflow:hidden;
+ flex:1 0 auto;width:100%!important;height:auto!important;aspect-ratio:auto!important;min-height:clamp(265px,85cqw,365px)!important;
+ border-radius:0!important;margin:0!important;padding:0!important;background-color:#62706e!important
+}
+body main .estate .pic:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,transparent 34%,#08121030 49%,#081211bf 78%,var(--deep) 100%)!important}
+body main .estate .pic:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 28%,#fff3,transparent 72%) 100% 0/250% 100%}
+body main .estate .pic:has(.ms-photo-ready):before{display:none}
+body main .estate .pic img.ms-list-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:opacity .42s,filter .48s,scale .65s}
+body main .estate .pic img.ms-list-photo:not(.ms-photo-ready){opacity:0;filter:blur(8px)}
+body main .estate .estate-facts{position:absolute;top:15px;left:15px;display:flex;gap:10px;background:#0a181a99;color:white;backdrop-filter:blur(14px);border:1px solid #fff3;border-radius:30px;font-size:12px;line-height:1.2;padding:9px 13px;font-weight:570;z-index:2}
+.estate-facts span+span{display:flex;align-items:center;gap:5px;border-left:1px solid #fff6;padding-left:9px}
+.estate-facts svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+body main .listing.estate .pic .fav-btn{top:13px;right:13px;background:#fffffff2!important;border-radius:50%!important;z-index:3}
+body main .listing.estate .pic .fav-btn:not(.on){color:#182421!important}
+.estate-label{position:relative;z-index:2;width:100%;padding:150px 5.3% 16px;text-align:left;color:white;pointer-events:none}
+:root body main .listing[data-id].estate h4{font-size:clamp(20px,6.1cqw,26px)!important;font-weight:630;letter-spacing:-.036em;line-height:1.12;min-height:0;margin:0 0 9px;text-wrap:balance;color:white!important}
+body main .listing.estate h4 a{color:white!important;pointer-events:auto}
+.estate-stop{display:flex;align-items:center;gap:6px;color:#ffffffed;font-size:clamp(12px,3.55cqw,15px);line-height:1.3}
+body main .estate .estate-stop .ms-card-metro,body main .estate .estate-stop .ms-catalog-walk{color:inherit!important;font-size:inherit;font-weight:500;white-space:normal}
+body main .estate .estate-stop .ms-catalog-walk{white-space:nowrap}
+.estate-bottom{margin:0 5.3%;border-top:1px solid #ffffff36;min-height:82px;padding:14px 0 17px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:13px;color:#ffffffcf}
+.estate-bottom strong{font-size:clamp(18px,5.9cqw,25px);letter-spacing:-.035em;color:white;font-weight:650;line-height:1.1}
+.estate-bottom small{display:block;font-size:12px;color:#ffffffba;margin-top:4px}
+body main .estate a.estate-open{display:grid;place-items:center;min-height:43px;background:var(--pearl)!important;border-radius:30px;padding:0 4.7%;color:#0a2220!important;font-size:14px;font-weight:620;text-decoration:none}
+body main .estate a.estate-open:hover{background:white!important}
+@container(max-width:305px){body main .estate a.estate-open{font-size:12px;padding:0 10px}.estate-bottom{font-size:11px}.estate-bottom small{font-size:11px}}
+/* Навигация и подбор */
+@media(min-width:1000px){
+ :root:root body .site-header{position:sticky!important;top:9px!important;width:calc(100% - 32px);max-width:1370px;margin:10px auto 0;border-radius:24px!important;border:1px solid var(--studio-edge);box-shadow:0 8px 26px #1421300d!important}
+ .site-header .main-nav{position:relative;isolation:isolate}
+ .site-header .main-nav:before{content:"";position:absolute;pointer-events:none;inset:0 auto auto 0;height:36px;border-radius:24px;width:var(--nw,0px);transform:translate(var(--nx,0px),var(--ny,0px));background:color-mix(in srgb,var(--ms-action) 12%,transparent);z-index:-1}
+}
+body main :is(#search-form,#business-filters){gap:12px!important;padding:16px!important;border-radius:22px!important}
+body main :is(#search-form,#business-filters)>.field>label{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.25}
+body main :is(#search-form,#business-filters)>.field>label svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body main :is(#search-form,#business-filters) .input{min-height:42px;padding-block:9px}
+#search-form #adv-filters{display:grid;transition:grid-template-rows .36s ease,opacity .28s,margin .36s}
+#adv-filters:not(.open){opacity:0;grid-template-rows:0fr}
+@media(min-width:901px){
+ :root body .ip-side{position:sticky;align-self:start;top:106px}
+ :root body #item-modal .ip-side{top:8px}
+ :root body :is(#item-modal,#item-page) .listing.ip-hero .pic{height:clamp(340px,37vw,520px)!important}
+}
+.estimate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:18px 0 8px;font-size:13px;text-align:left}
+.estimate label{min-width:0}
+.estimate label[hidden]{display:none}
+.estimate label:nth-child(2):has(+[hidden]),.estimate label[hidden]+label:nth-child(2),.estimate label:nth-child(5),.estimate output{grid-column:1/-1}
+.estimate label:has(+label:nth-child(2)+[hidden]){grid-column:1/-1}
+.estimate :is(input,select){display:block;box-sizing:border-box;font:inherit;font-size:14px;width:100%;min-width:0;margin-top:5px;background:var(--surface);color:var(--fg);border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:11px;height:44px;padding:0 6px}
+.estimate output{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--studio-edge);padding:11px 0 5px}
+.estimate output b{font-size:20px;letter-spacing:-.04em}
+.estimate output small{flex-basis:100%;color:var(--muted);font-size:12px}
+.ip [aria-disabled=true].btn{opacity:.55;pointer-events:none}
+#profile .member-pass{--shine:#506684;display:block;width:100%;max-width:400px;border-radius:20px;padding:20px;margin:18px auto;color:white!important;text-align:left;background:radial-gradient(ellipse at 68% 0%,var(--shine),transparent 58%),linear-gradient(115deg,#112028,#233642 80%,#101722);background-size:160% 150%;font-size:13px;box-shadow:inset 0 1px #fff3}
+#profile .member-pass.optimal{--shine:#257464}
+#profile .member-pass.premium{--shine:#956631}
+#profile .member-pass strong{display:block;font-size:23px;letter-spacing:-.035em;margin:19px 0 3px;color:white}
+.member-pass div{border-top:1px solid #fff4;padding-top:11px;margin-top:16px}
+#concierge .ms-spaceik-matches{gap:12px}
+#concierge .ms-smart-card{display:block;padding:0;overflow:hidden;border-radius:16px;background:var(--surface);border:1px solid var(--studio-edge)}
+#concierge .ms-smart-card img{width:100%;height:118px;object-fit:cover;display:block}
+#concierge .ms-smart-card>div{display:grid;padding:12px;gap:5px}
+#concierge .ms-smart-card .match-open{padding:10px 0 0;margin-top:4px;border-top:1px solid var(--studio-edge);font-weight:620;text-decoration:none}
+@keyframes passLight{to{background-position:100% 30%}}
+@keyframes loadLight{to{background-position:-80% 0}}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-ms-motion=off]) .site-header .main-nav:before{transition:transform .35s cubic-bezier(.22,.7,.25,1),width .32s}
+ :root:not([data-ms-motion=off]) .estate .pic:not(:has(.ms-photo-ready)):before{animation:loadLight 1.8s linear infinite}
+ :root:not([data-ms-motion=off]) .member-pass{animation:passLight 9s ease-in-out infinite alternate}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){:root:not([data-ms-motion=off]) .estate:hover .pic img{scale:1.035}}
+@media(prefers-reduced-motion:reduce){.estate * ,#search-form #adv-filters{transition:none!important}}
+:root[data-ms-motion=off] .estate *, :root[data-ms-motion=off] #search-form #adv-filters{transition:none!important}
+.discovery-block,#favorite-collections{margin:28px 0;padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--studio-edge)}
+.discovery-block>header,#favorite-collections>header,#feature-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.discovery-block h2,#favorite-collections h2,#feature-dialog h2{margin:0;font-size:clamp(19px,3vw,26px);letter-spacing:-.03em}
+.discovery-row{display:flex;align-items:center;gap:10px;padding:8px;color:inherit;text-decoration:none}
+.discovery-row img{width:72px;height:53px;object-fit:cover;border-radius:9px}
+.discovery-row small,.draft-actions small{display:block;color:var(--muted);margin-top:4px}
+.draft-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.estate .card-gallery-controls{position:absolute;inset:0;pointer-events:none;z-index:4}
+.card-gallery-controls button,.compare-toggle{border:0;cursor:pointer;pointer-events:auto}
+.card-gallery-dots{position:absolute;inset:0 12px auto;display:flex;gap:4px}
+.card-gallery-dots button{flex:1;background:transparent;height:22px;padding:7px 0}
+.card-gallery-dots button::after{content:"";display:block;width:100%;height:3px;border-radius:4px;background:#ffffff85}
+.card-gallery-dots button[aria-current=true]::after{background:white}
+.card-gallery-controls .card-prev,.card-gallery-controls .card-next,.compare-toggle{border-radius:50%;width:40px;height:40px;background:#142522cc;color:white;font-size:23px}
+.card-gallery-controls .card-prev,.card-gallery-controls .card-next{position:absolute;top:43%}
+.card-prev{left:10px}.card-next{right:10px}
+.estate:has(.card-gallery-controls) .estate-facts,.estate:has(.card-gallery-controls) .fav-btn{translate:0 8px}
+.estate .compare-toggle{position:absolute;right:13px;top:71px;z-index:5}
+.compare-toggle[aria-pressed=true]{background:#d2f3df;color:#073823}
+@media(min-width:761px) and (hover:hover) and (pointer:fine){
+ .estate .card-gallery-controls{opacity:0;transition:opacity .2s}
+ .estate:not(:hover):not(:focus-within) .card-gallery-controls button{pointer-events:none}
+ .estate:hover .card-gallery-controls,.estate:focus-within .card-gallery-controls{opacity:1}
+}
+.item-tools,.share-actions,.viewer-tools,.viewer-thumbs{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.item-tools{margin-top:10px}
+#comparison-bar{position:fixed;z-index:20;bottom:16px;left:50%;translate:-50% 0;width:min(760px,calc(100% - 26px));display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:18px;background:var(--surface);color:var(--fg);border:1px solid var(--studio-edge);box-shadow:0 5px 25px #0e22243b}
+#comparison-bar[hidden],body:has(#item-modal.open) #comparison-bar{display:none}
+#comparison-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:13px}
+#comparison-bar button,#feature-dialog button:not(.compare-toggle),.viewer-launch,.rental-slots button{border:1px solid var(--studio-edge);border-radius:12px;background:var(--surface-2,var(--surface));color:var(--fg);padding:9px 12px;font:inherit;cursor:pointer}
+#comparison-bar button:disabled,.rental-slots button:disabled{opacity:.5;cursor:default}
+#feature-dialog{width:min(980px,calc(100% - 22px));max-height:92dvh;background:var(--surface);color:var(--fg);border:1px solid var(--studio-edge);border-radius:24px;padding:22px;overscroll-behavior:contain}
+#feature-dialog::backdrop{background:#07131ac7;backdrop-filter:blur(8px)}
+#feature-dialog header button{font-size:23px;min-width:44px}
+#feature-dialog.photo-viewer{width:min(1300px,97vw);background:#102320;color:white}
+.viewer-stage{position:relative;display:grid;place-items:center;overflow:auto;max-height:67dvh;background:#091613;border-radius:14px}
+.viewer-stage>img{max-width:100%;height:61dvh;object-fit:contain}
+.viewer-stage.zoom>img{height:105dvh;max-width:none}
+.viewer-stage button{position:absolute;top:45%;left:10px}
+.viewer-stage button:last-child{left:auto;right:10px}
+.viewer-thumbs button{padding:3px!important}.viewer-thumbs button[aria-current=true]{outline:2px solid #90e5c1}
+.viewer-thumbs img{width:58px;height:39px;object-fit:cover;border-radius:8px}
+.viewer-tools{justify-content:space-between;margin-top:10px}
+.viewer-launch{display:block;margin:9px auto}.ip-slides .pic img{cursor:zoom-in}
+.comparison-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow:auto;padding:8px 0}
+.comparison-grid article{display:grid;gap:11px;padding:12px;border:1px solid var(--studio-edge);border-radius:16px}
+.comparison-grid article small{display:block;color:var(--muted)}
+.metric-best{background:#c9efda;color:#0c492d;border-radius:5px;padding:2px 6px}
+.share-actions{margin:12px 0}
+.collection-form label{display:block;padding:6px 0}
+.rental-slots{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.rental-slots[hidden]{display:none}
+.rental-slots button{padding:7px 1px;font-size:12px}
+.rental-slots button[aria-pressed=true]:not(:disabled){background:var(--ms-action);color:white}
+.rental-slots button:disabled{text-decoration:line-through}
+.site-footer .footer-silhouette {
+  width:min(1120px,100%);height:clamp(112px,18vw,225px);margin:0 auto 20px;
+  color:#c3d6d2;color:color-mix(in srgb,#eef8f3 72%,var(--ms-action,#7eae9d));
+}
+.site-footer .footer-silhouette svg {display:block;width:100%;height:100%;overflow:visible}
+.site-footer .footer-silhouette path {vector-effect:non-scaling-stroke;stroke-width:1;opacity:.76}
+.site-footer .footer-silhouette path[opacity] {opacity:.48}
+@media (max-width:760px) {
+  .site-footer .footer-silhouette {margin-bottom:14px}
+  .site-footer .footer-silhouette path {stroke-width:.9}
+}
+@media(prefers-reduced-motion:no-preference) {
+  :root:not([data-ms-motion=off]) .footer-silhouette.drawn path {
+    animation:draw-footer-moscow 1.65s cubic-bezier(.36,.1,.36,1) both;
+  }
+}
+@keyframes draw-footer-moscow {from {stroke-dasharray:1;stroke-dashoffset:1} to {stroke-dasharray:1;stroke-dashoffset:0}}
+.toast{overflow:hidden}
+.toast button{color:inherit;background:transparent;border:0;text-decoration:underline;font:inherit;margin-inline-start:8px;cursor:pointer}
+.toast.show::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#93e5ba;transform-origin:left;animation:toast-countdown var(--toast-time,3.2s) linear both}
+@keyframes toast-countdown{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.toast.show::after{animation:none}}
+[data-ms-motion=off] .toast.show::after{animation:none}
+.catalog-return{outline:2px solid var(--ms-action);outline-offset:4px}
+.mobile-filter-open,.mobile-filter-head,.mobile-filter-overlay{display:none}
+@media(max-width:760px){
+ #comparison-bar{bottom:calc(68px + env(safe-area-inset-bottom));font-size:13px}
+ #comparison-bar span{display:none}
+ #comparison-bar b{margin-right:auto}
+ body main .mobile-filter-open{display:inline-flex;margin:5px 0 12px}
+ body main :is(#search-form,#business-filters):not(.filter-sheet-open){display:none!important}
+ body main :is(#search-form,#business-filters).filter-sheet-open{display:grid!important;position:fixed!important;z-index:99;inset:auto 0 0;margin:0!important;max-height:86dvh;overflow:auto;overscroll-behavior:contain;background:var(--surface)!important;border-radius:24px 24px 0 0!important;padding:18px 16px calc(15px + env(safe-area-inset-bottom))!important}
+ .mobile-filter-head{display:flex;justify-content:space-between;align-items:center;grid-column:1/-1}
+ .mobile-filter-overlay{display:block;position:fixed;inset:0;background:#071014a8;z-index:98}
+ body:has(.filter-sheet-open){overflow:hidden}
+ @media(prefers-reduced-motion:no-preference){:root:not([data-ms-motion=off]) .filter-sheet-open{animation:filter-slide .27s ease-out}}
+ @keyframes filter-slide{from{transform:translateY(40px);opacity:.5}}
+}
+#account{--desk-border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);--desk-gap:clamp(12px,1.4vw,20px)}
+#account .ms-account-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+#desk-greeting{margin:0 auto 0 0;letter-spacing:-.045em;line-height:1.12;font-size:clamp(26px,3vw,42px)}
+.desk-profile,#desk-notifications,#account .account-gear{border:var(--desk-border);background:var(--surface);color:var(--fg);cursor:pointer;min-height:44px}
+.desk-profile{font:inherit;font-weight:600;display:flex;align-items:center;gap:9px;padding:5px 16px 5px 5px;border-radius:32px}
+#desk-initials{display:grid;place-items:center;background:color-mix(in srgb,var(--ms-action),#10212c 38%);color:white;font-size:13px;border-radius:50%;width:36px;height:36px}
+#desk-notifications{position:relative}
+#desk-notifications.unread:after{content:"";position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--ms-action);border:2px solid var(--surface)}
+#desk-stay,.desk-metrics>*{border:var(--desk-border);background:color-mix(in srgb,var(--surface) 92%,transparent);border-radius:24px;overflow:hidden;box-shadow:0 10px 28px -22px #12263744}
+#desk-stay{display:flex;align-items:stretch}
+.desk-photo{width:42%;min-height:250px;max-height:340px;object-fit:cover}
+.stay-copy{flex:1;align-self:center;padding:clamp(20px,3vw,38px)}
+.stay-copy h2{margin:14px 0 10px;font-size:clamp(23px,2.4vw,34px);line-height:1.15;letter-spacing:-.035em}
+.stay-copy p{margin:6px 0}
+.stay-status,.desk-line,#desk-expense>div,.desk-links,.desk-actions,#desk-stay.vacant .stay-copy{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stay-status{font-size:15px;font-weight:570}
+#desk-clock{background:color-mix(in srgb,var(--ms-action) 12%,var(--surface));padding:6px 11px;border-radius:99px}
+#desk-stay.vacant .stay-copy h2{margin:0}
+.desk-actions{justify-content:flex-start;margin-top:18px}
+.desk-actions .btn{min-height:44px}
+.desk-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--desk-gap);margin:var(--desk-gap) 0}
+.desk-metrics>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;padding:clamp(18px,2vw,26px);min-width:0;font:inherit;color:inherit;text-align:left}
+.desk-metrics strong{display:block;font-size:clamp(24px,2.2vw,34px);letter-spacing:-.045em;line-height:1.15}
+#desk-pass{--tint:#5b7187;cursor:pointer;color:white;position:relative;background:radial-gradient(ellipse at 82% 15%,var(--tint),transparent 65%),linear-gradient(115deg,#10202a,color-mix(in srgb,var(--tint),black 48%));background-size:140% 150%}
+#desk-pass[data-plan=optimal]{--tint:#137557}
+#desk-pass[data-plan=premium]{--tint:#8c6637}
+#desk-pass:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-radial-gradient(ellipse 42% 100% at 135% 30%,transparent 0 9px,#fff3 10px,transparent 11px);mask-image:linear-gradient(90deg,transparent 46%,black)}
+#desk-pass small{border-top:1px solid #fff4;padding-top:10px;width:100%;font-size:14px}
+@media(prefers-reduced-motion:no-preference){:root:not([data-ms-motion=off]) #desk-pass{animation:passLight 10s ease-in-out infinite alternate}}
+#desk-bonus{background:linear-gradient(125deg,color-mix(in srgb,var(--ms-action) 15%,var(--surface)),var(--surface))}
+#desk-bonus button{margin:0;text-align:left}
+#desk-expense>div,#desk-expense button{width:100%}
+#desk-expense select,#desk-expense button,.desk-links button,.desk-links a{border:none;background:none;cursor:pointer;color:inherit;font:inherit;padding:0;text-align:left}
+#expense-period{max-width:100%;font-size:14px!important}
+#expense-period option{background:var(--surface)}
+#expense-graph{display:flex;align-items:end;gap:3px;height:52px;margin-top:12px}
+#expense-graph i{flex:1;background:color-mix(in srgb,var(--fg) 14%,transparent);border-radius:4px}
+#expense-graph .charge{background:var(--ms-action)}
+#expense-graph .refund{background:#bf834b}
+#account .quick-actions{display:flex;justify-content:flex-end;gap:12px;margin:12px 0}
+#account .quick-actions:has([data-qa=renew][hidden]),#account .quick-actions [hidden],#account [data-qa=docs],#account [data-qa=chat]{display:none!important}
+#account .quick-actions .qa{flex-direction:row;gap:8px;padding:8px 14px}
+#account .quick-actions .qa>span{width:30px;height:30px;margin:0}
+#account .ms-account-sections{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--desk-gap);margin:0}
+.desk-links{justify-content:center;gap:12px 30px;margin:20px auto;font-size:15px;font-weight:600}
+.desk-links :is(a,button):hover{text-decoration:underline}
+#personal-details label,.desk-line small{display:block;margin:10px 0}
+#personal-details .input{margin-top:5px}
+#profile-dialog #logout{margin:20px 0 0}
+.desk-line{padding:14px 0;border-bottom:var(--desk-border)}
+.desk-line small{margin:3px 0;color:var(--muted)}
+#plan-off[hidden]{display:none}
+@media(max-width:930px){
+ #account .ms-account-sections,.desk-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #desk-expense{grid-column:1/-1}
+ #desk-expense button{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ #expense-graph{margin:0;width:48%;height:40px}
+}
+@media(max-width:670px){
+ #desk-greeting{flex-basis:100%}
+ #account .ms-account-head{justify-content:flex-start;margin-bottom:14px}
+ #account .desk-profile{margin-right:auto}
+ #desk-stay{flex-direction:column}
+ .desk-photo{width:100%;height:clamp(128px,38vw,204px);min-height:0}
+ .stay-copy{width:100%;padding:16px}
+ .stay-status{font-size:13px}
+ #desk-stay .desk-actions{gap:7px}
+ #desk-stay .desk-actions .btn{font-size:13px;flex:auto;padding:10px 7px}
+ .desk-metrics>*{border-radius:17px;padding:13px;font-size:13px}
+ .desk-metrics strong{font-size:clamp(16px,4.55vw,23px)}
+ #desk-pass small,#desk-bonus button{font-size:12px}
+ #account .ms-section-btn{flex-direction:column;align-items:flex-start;padding:12px;gap:8px}
+ #account .ms-section-btn b{font-size:14px}
+ #account .ms-section-btn small{font-size:12px}
+ .desk-links{font-size:14px;gap:12px 16px}
+}
+@media(max-width:355px){.desk-metrics,#account .ms-account-sections{grid-template-columns:1fr}}
+@layer mosmesto-design {
+ :root body main .listing[data-id].estate{background-color:var(--deep)!important}
+ :root[data-ms-style] body main .listing[data-id].ms-catalog-card.estate>.pic{border-radius:0!important;aspect-ratio:auto!important}
+}
+body[data-page=privacy] main h1{font-size:clamp(22px,6.6vw,36px)!important;overflow-wrap:anywhere;hyphens:auto}
+body:has(#comparison-bar:not([hidden])) footer{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+@media(max-width:930px){
+ :root body:has(#comparison-bar:not([hidden])):not(:has(#item-modal.open)) :is(.ms-spaceik-trigger,.contact-fab,.to-top){bottom:calc(151px + env(safe-area-inset-bottom))!important}
+ #comparison-bar:not([hidden]){z-index:875;bottom:calc(72px + env(safe-area-inset-bottom));gap:6px;padding:8px;font-size:13px}
+ #comparison-bar button{min-height:40px;padding-inline:10px}
+ #comparison-bar b{white-space:nowrap}
+ body[data-page=item]:has(#comparison-bar:not([hidden])) main .ip-dock{bottom:calc(138px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+ #comparison-bar:not([hidden]){font-size:12px;width:calc(100% - 12px);padding:6px;gap:4px}
+ #comparison-bar button{padding-inline:7px;font-size:13px}
+}
+@media(max-width:760px){
+ :root:root body:has(.filter-sheet-open) :is(.ms-bottom-nav,.contact-fab,.to-top,#comparison-bar,.ms-spaceik-trigger){display:none!important}
+ body main :is(#search-form,#business-filters).filter-sheet-open{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+}
+</style>
 </body>
 </html>
