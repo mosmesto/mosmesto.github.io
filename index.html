@@ -3218,6 +3218,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
             <div class="field"><input class="input" name="exp" type="text" placeholder="Срок действия (ММ/ГГ)" data-v="expiry" inputmode="numeric" autocomplete="off" data-mask="expiry"><div class="error-text"></div></div>
             <div class="field"><input class="input" name="cvc" type="password" placeholder="CVC" data-v="cvc" inputmode="numeric" autocomplete="off" data-mask="cvc"><div class="error-text"></div></div>
           </div>
+          <p class="notice hidden" id="ms-booking-refund" aria-live="polite"></p>
           <button class="btn black full" type="submit">Оплатить <span class="pay-sum"></span></button>
           <p class="notice">Учебный проект: оплата демонстрационная — деньги не списываются, данные карты никуда не отправляются и не сохраняются. Тестовая карта «Мир»: 2200 0000 0000 0004, любой будущий срок и любой CVC.</p>
         </form>
@@ -3624,7 +3625,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       </fieldset>
       <div class="plan-advice" role="status"></div>
       <div class="plan-options"></div>
-      <p class="small muted">На «Базовом» при отмене возвращается 90% уплаченной суммы. Списанные при оплате баллы не возвращаются, начисленные за бронь баллы списываются. На «Оптимальном» и «Премиуме» оплата и списанные баллы возвращаются при отмене за 24 часа до начала или раньше.</p>
+      <p class="small muted">До начала аренды можно вернуть всю оплату или её половину. Срок полного возврата зависит от тарифа. После начала аренды возврата нет.</p>
     </dialog>
   </div>
 </section>
@@ -3650,8 +3651,8 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <h3>Базовый</h3>
         <div class="tariff-price"><b>499&nbsp;₽</b> / мес</div>
         <p class="tariff-tag">Для регулярной аренды</p>
-        <ul class="tariff-list"><li>До 2 активных бронирований</li><li>Комиссия 5%</li><li>Начисление 2% баллами</li></ul>
-        <div class="tariff-more" id="more-basic"><ul class="tariff-list"><li>Оплата баллами до 10% стоимости аренды</li><li>При отмене возвращается 90% уплаченной суммы</li><li>Потраченные баллы не возвращаются, начисленные за бронь баллы списываются</li></ul><p>Для самостоятельных специалистов и небольших команд, которым нужны рабочие пространства без лишних расходов.</p></div>
+        <ul class="tariff-list"><li>До 2 активных бронирований</li><li>Комиссия 5%</li><li>Начисление 2% баллами</li><li>Полный возврат за 48 ч до начала</li></ul>
+        <div class="tariff-more" id="more-basic"><ul class="tariff-list"><li>Оплата баллами до 10% стоимости аренды</li></ul><p>Для самостоятельных специалистов и небольших команд, которым нужны рабочие пространства без лишних расходов.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-basic">Показать полностью</button>
         <a class="btn plan-btn-blue" href="#/pay?plan=basic">Подключить</a>
       </article>
@@ -3659,8 +3660,8 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <h3>Оптимальный</h3>
         <div class="tariff-price"><b>899&nbsp;₽</b> / мес</div>
         <p class="tariff-tag">Для активной работы и бизнеса</p>
-        <ul class="tariff-list"><li>До 4 активных бронирований</li><li>Комиссия 2%</li><li>Начисление 4% баллами</li></ul>
-        <div class="tariff-more" id="more-optimal"><ul class="tariff-list"><li>Оплата баллами до 15% стоимости аренды</li><li>Бесплатная отмена не позднее чем за 24 часа до начала аренды</li></ul><p>При расходах на аренду 20 000 ₽ в месяц экономия относительно «Базового» составляет 200 ₽ без учёта баллов.</p></div>
+        <ul class="tariff-list"><li>До 4 активных бронирований</li><li>Комиссия 2%</li><li>Начисление 4% баллами</li><li>Полный возврат за 24 ч до начала</li></ul>
+        <div class="tariff-more" id="more-optimal"><ul class="tariff-list"><li>Оплата баллами до 15% стоимости аренды</li></ul><p>При расходах на аренду 20 000 ₽ в месяц экономия относительно «Базового» составляет 200 ₽ без учёта баллов.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-optimal">Показать полностью</button>
         <a class="btn plan-btn-green btn-pulse" href="#/pay?plan=optimal">Подключить</a>
       </article>
@@ -3668,12 +3669,13 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <h3>Премиум</h3>
         <div class="tariff-price"><b>1 499&nbsp;₽</b> / мес</div>
         <p class="tariff-tag">Для компаний и команд</p>
-        <ul class="tariff-list"><li>Безлимит бронирований</li><li>Комиссия 1%</li><li>Начисление 5% баллами</li></ul>
-        <div class="tariff-more" id="more-premium"><ul class="tariff-list"><li>Оплата баллами до 20% стоимости аренды</li><li>Бесплатная отмена не позднее чем за 24 часа до начала аренды</li><li>Оформление договоров для юридических лиц</li></ul><p>Для компаний с несколькими проектами и меняющимся расписанием.</p></div>
+        <ul class="tariff-list"><li>Безлимит бронирований</li><li>Комиссия 1%</li><li>Начисление 5% баллами</li><li>Полный возврат за 12 ч до начала</li></ul>
+        <div class="tariff-more" id="more-premium"><ul class="tariff-list"><li>Оплата баллами до 20% стоимости аренды</li><li>Оформление договоров для юридических лиц</li></ul><p>Для компаний с несколькими проектами и меняющимся расписанием.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-premium">Показать полностью</button>
         <a class="btn plan-btn-gold" href="#/pay?plan=premium">Подключить</a>
       </article>
     </div>
+    <p class="small muted">При отмене до срока полного возврата включительно вернутся вся оплата и все потраченные баллы. Позже, пока аренда не началась, вернётся 50% оплаты и половина потраченных баллов с округлением вниз. С начала аренды возврата нет. Начисленные за отменённую бронь баллы списываются в пределах доступного остатка.</p>
     <article id="loyalty" class="tariff-free ms-loyalty" style="margin-top:24px"><div><h3>МосМесто Бонус</h3><p class="tariff-tag">Накапливайте баллы и оплачивайте ими часть аренды</p></div><a class="btn outline" href="#/account">Мои баллы</a><ul class="tariff-list inline"><li>1 балл = 1 ₽</li><li>Начисление 2–5% в зависимости от подписки</li><li>Оплата баллами до 10–20% аренды</li></ul><p class="small muted" style="grid-column:1/-1">Баллы начисляются на оплаченную деньгами часть аренды. Лимит списания определяется подпиской. Программа демонстрационная.</p></article>
   </div>
 </section>
@@ -6092,9 +6094,9 @@ var qrcode = function() {
 
   // тарифы: fee — сервисная комиссия сайта, limit — сколько броней может быть активно одновременно,
   var PLANS = {
-    basic: { name: "Базовый", price: 499, fee: 0.05, limit: 2, bonusRate:2, bonusLimit:10, cancelRefundRate:0.9 },
-    optimal: { name: "Оптимальный", price: 899, fee: 0.02, limit: 4, bonusRate:4, bonusLimit:15, freeCancel:true },
-    premium: { name: "Премиум", price: 1499, fee: 0.01, limit: Infinity, bonusRate:5, bonusLimit:20, freeCancel: true, legalDocs: true }
+    basic: { name: "Базовый", price: 499, fee: 0.05, limit: 2, bonusRate:2, bonusLimit:10, refundNoticeHours:48 },
+    optimal: { name: "Оптимальный", price: 899, fee: 0.02, limit: 4, bonusRate:4, bonusLimit:15, refundNoticeHours:24 },
+    premium: { name: "Премиум", price: 1499, fee: 0.01, limit: Infinity, bonusRate:5, bonusLimit:20, refundNoticeHours:12, legalDocs: true }
   };
   var LONG_TERM_MONTHS = 6, LONG_TERM_DISCOUNT = 0.20;
 
@@ -6300,33 +6302,43 @@ var qrcode = function() {
 
   // брони и заявки; «активная» бронь — оплаченная и ещё не закончившаяся
   function bookings() { return store.get("bookings", []); }
-  var FREE_CANCEL_NOTICE = 24 * 3600000;
+  var HOUR_MS = 3600000;
+  function legacyRefundRate(booking, timeUntilStart) {
+    if (booking.plan === "basic") return 0.9;
+    return ["optimal", "premium"].includes(booking.plan) && timeUntilStart >= 24 * HOUR_MS ? 1 : 0;
+  }
   function cancellationTerms(booking) {
-    var plan = PLANS[booking.plan];
-    var eligible = !!plan?.freeCancel && Date.parse(booking.start) - Date.now() >= FREE_CANCEL_NOTICE;
-    var rate = eligible ? 1 : plan?.cancelRefundRate || 0;
+    var timeUntilStart = Date.parse(booking.start) - Date.now();
+    var rate = booking.refundNoticeHours
+      ? (timeUntilStart >= booking.refundNoticeHours * HOUR_MS ? 1 : timeUntilStart > 0 ? 0.5 : 0)
+      : legacyRefundRate(booking, timeUntilStart);
     var paid = Math.max(0, Number(booking.paid) || 0);
-    var returned = eligible ? Math.max(0, Number(booking.bonusSpent) || 0) : 0;
+    var bonusRate = booking.refundNoticeHours || rate === 1 ? rate : 0;
+    var returned = Math.floor(Math.max(0, Number(booking.bonusSpent) || 0) * bonusRate);
     return {
-      eligible:eligible,
+      rate:rate,
       refund:Math.round(paid * rate * 100) / 100,
       returned:returned,
       reversed:Math.min(bonusBalance() + returned, Math.max(0, Number(booking.earned) || 0))
     };
   }
+  function bookingRefundPolicy(booking) {
+    if (booking.refundNoticeHours) return "При отмене за " + booking.refundNoticeHours +
+      " ч до начала аренды или раньше возвращаются 100% оплаты и все потраченные баллы. Позднее до начала аренды возвращаются 50% оплаты и половина потраченных баллов с округлением вниз. С начала аренды возврата нет. Начисленные за отменённую бронь баллы списываются в пределах доступного остатка.";
+    if (booking.plan === "basic") return "При отмене возвращаются 90% уплаченной суммы. Потраченные баллы не возвращаются, начисленные за бронь баллы списываются.";
+    if (["optimal", "premium"].includes(booking.plan)) return "При отмене не позднее чем за 24 часа до начала аренды возвращаются оплата и списанные баллы. При более поздней отмене возврата нет.";
+    return "При отмене оплата и списанные баллы не возвращаются.";
+  }
   function openBookingCancellation(id) {
     var booking = activeBookings().find(function(row) { return row.id === id; });
     if (!booking) return;
     var dialog = $("#ms-cancel-booking"), form = $("form", dialog);
-    var terms = cancellationTerms(booking);
+    var terms = cancellationTerms(booking), profile = user();
+    var refresh = isCompany(profile) ? initCompanyAccount : initAccount;
     function paint(row, info) {
       var plan = PLANS[row.plan];
       $("#ms-cancel-description").textContent = row.title + (plan ? " · Тариф «" + plan.name + "» при бронировании" : "");
-      $("#ms-cancel-terms").textContent = info.eligible
-        ? "До начала аренды не меньше 24 часов. Оплата и списанные баллы возвращаются."
-        : plan?.cancelRefundRate ? "Вернётся " + Math.round(plan.cancelRefundRate * 100) + "% уплаченной суммы. Потраченные баллы не возвращаются."
-          : plan?.freeCancel ? "До начала аренды меньше 24 часов. Оплата и списанные баллы не возвращаются."
-            : "По условиям этой брони оплата и списанные баллы не возвращаются.";
+      $("#ms-cancel-terms").textContent = bookingRefundPolicy(row);
       $("#ms-cancel-refund").textContent = "Возврат " + money(info.refund) + " и " + points(info.returned) + "." +
         (info.reversed ? " Из начисленных за бронь спишется " + points(info.reversed) + "." : "");
     }
@@ -6334,10 +6346,11 @@ var qrcode = function() {
     $("[role=status]", form).textContent = "";
     form.onsubmit = function(event) {
       event.preventDefault();
+      if (!user() || !sameProfile(profile, user())) { dialog.close(); return; }
       var current = activeBookings().find(function(row) { return row.id === id; });
-      if (!current) { dialog.close(); initAccount(); return; }
+      if (!current) { dialog.close(); refresh(); return; }
       var latest = cancellationTerms(current);
-      if (latest.eligible !== terms.eligible || latest.refund !== terms.refund || latest.returned !== terms.returned || latest.reversed !== terms.reversed) {
+      if (latest.rate !== terms.rate || latest.refund !== terms.refund || latest.returned !== terms.returned || latest.reversed !== terms.reversed) {
         terms = latest;
         paint(current, terms);
         $("[role=status]", form).textContent = "Условия возврата изменились. Проверьте сумму и баллы, затем подтвердите отмену ещё раз.";
@@ -6348,7 +6361,7 @@ var qrcode = function() {
       changeBonus(terms.returned - terms.reversed);
       dialog.close();
       toast("Бронь отменена. Демо-возврат " + money(terms.refund) + ".");
-      initAccount();
+      refresh();
     };
     dialog.showModal();
   }
@@ -7883,7 +7896,7 @@ var qrcode = function() {
       clearCard(form);
       var b = addBooking({ kind: TYPES[item.type], type: item.type, itemId: item.id, title: item.title, metro: item.metro, mode: sel.mode,
         hours: sel.mode === "hours" ? sel.qty : 0, months: sel.mode === "months" ? sel.qty : 0, start: sel.start.toISOString(), until: sel.until.toISOString(),
-        rent: q.rent, discounts: q.discounts, feePct: q.feePct, fee: q.fee, paid: invoice ? 0 : q.payNow, total: q.total, bonusSpent:invoice ? 0 : q.bonusSpent, earned:invoice ? 0 : q.earned, plan: subscription.key, name: c.name, phone: c.phone, email: c.email, company: company && companyRequisites(company, c), paymentMethod: form.dataset.pm, invoicePending: invoice, amountDue: invoice ? q.payNow : 0 });
+        rent: q.rent, discounts: q.discounts, feePct: q.feePct, fee: q.fee, paid: invoice ? 0 : q.payNow, total: q.total, bonusSpent:invoice ? 0 : q.bonusSpent, earned:invoice ? 0 : q.earned, plan: subscription.key, refundNoticeHours:PLANS[subscription.key].refundNoticeHours, name: c.name, phone: c.phone, email: c.email, company: company && companyRequisites(company, c), paymentMethod: form.dataset.pm, invoicePending: invoice, amountDue: invoice ? q.payNow : 0 });
       if (!invoice) changeBonus(q.earned-q.bonusSpent);
       $("#booking-form").classList.add("hidden");
       $(".booking-summary")?.classList.add("hidden");
@@ -8359,10 +8372,20 @@ function msIdSuccess(isNew){
       var sel = bookingSelection();
       if (!validBookingTime(sel)) {
         $("#ms-bonus-choice").classList.add("hidden");
+        $("#ms-booking-refund").classList.add("hidden");
         $("#quote").innerHTML = "<dt>Дата и время</dt><dd>Выберите период аренды</dd>";
         $$(".pay-sum").forEach(function(el) { el.textContent = ""; });
         return;
       }
+      var refundNote = $("#ms-booking-refund");
+      var fullRefundUntil = new Date(sel.start.getTime() - p.refundNoticeHours * HOUR_MS);
+      var cutoffTime = fullRefundUntil.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit", timeZone:"Europe/Moscow"});
+      refundNote.textContent = fullRefundUntil >= Date.now()
+        ? "100% оплаты и все потраченные баллы при отмене до " + fmtDate(fullRefundUntil) + ", " + cutoffTime +
+          " мск включительно. Позже до начала аренды — 50% оплаты и половина баллов."
+        : "Срок полного возврата для этого времени истёк. До начала аренды при отмене вернутся 50% оплаты и половина потраченных баллов.";
+      refundNote.textContent += " После начала аренды возврата нет.";
+      refundNote.classList.remove("hidden");
       var payingByInvoice = $("#pay-form").dataset.pm === "invoice";
       var q = quote(item, sel.mode, sel.qty, p, payingByInvoice);
       renderBonusChoice(q, p, payingByInvoice);
@@ -8407,12 +8430,12 @@ function msIdSuccess(isNew){
     var basic = PLANS.basic, optimal = PLANS.optimal, premium = PLANS.premium;
     var reasons = {
       basic: "Экономия " + money(optimal.price - basic.price) + " в месяц на подписке по сравнению с «Оптимальным». Подойдёт, если двух броней хватает и даты уже известны.",
-      optimal: "Вдвое больше активных броней, чем на «Базовом», и бесплатная отмена за сутки. Сервисный сбор снижается с 5% до 2%.",
+      optimal: "Вдвое больше активных броней, чем на «Базовом», и полный возврат при отмене за 24 ч или раньше. Сервисный сбор снижается с 5% до 2%.",
       premium: "Можно держать открытыми пять и более броней одновременно. Сбор вдвое ниже, чем на «Оптимальном»."
     };
     var benefits = {
-      basic: "Возврат " + Math.round(basic.cancelRefundRate * 100) + "% оплаты при отмене",
-      optimal: "Бесплатная отмена и ещё два места для брони",
+      basic: "Самая низкая плата за подписку",
+      optimal: "Ещё два места для брони",
       premium: "Любое число броней и самый низкий сбор"
     };
     $(".plan-options", dialog).innerHTML = Object.entries(PLANS).map(function(entry) {
@@ -8425,7 +8448,7 @@ function msIdSuccess(isNew){
         "<div><strong>" + benefits[id] + "</strong><small>" + planLimitText(id) +
         " одновременно, сбор " + Math.round(plan.fee * 100) + "%</small>" +
         "<small>Возврат баллами " + plan.bonusRate + "%, оплата баллами до " + plan.bonusLimit + "%</small>" +
-        (plan.cancelRefundRate ? "<small>Потраченные баллы не возвращаются, начисленные списываются</small>" : "") + "</div>" +
+        "<small>100% оплаты при отмене за " + plan.refundNoticeHours + " ч или раньше</small></div>" +
         choice + "</article>";
     }).join("");
     function recommend() {
@@ -8601,10 +8624,7 @@ function msIdSuccess(isNew){
         blocks.push({title:"4. Передача и возврат помещения", notes:[
           "Стороны фиксируют состояние помещения и комплект ключей в акте приёма-передачи. К окончанию срока арендатор освобождает помещение и возвращает ключи."
         ]}, {title:"5. Условия отмены", notes:[
-          PLANS[b.plan]?.freeCancel ? "При отмене не позднее чем за 24 часа до начала аренды возвращаются оплата и списанные баллы. При более поздней отмене возврата нет." :
-            PLANS[b.plan]?.cancelRefundRate ? "При отмене возвращается " + Math.round(PLANS[b.plan].cancelRefundRate * 100) +
-              "% уплаченной суммы. Потраченные баллы не возвращаются, начисленные за бронь баллы списываются." :
-              "При отмене оплата и списанные баллы не возвращаются."
+          bookingRefundPolicy(b)
         ]});
       }
     }
@@ -8891,10 +8911,15 @@ function msIdSuccess(isNew){
         var meta=[b.docNo && "№ "+b.docNo, period, amount > 0 && money(Number(amount))].filter(Boolean).map(esc).join(" · ");
         return "<div class='ms-company-list-row'><strong>"+esc(b.title || b.kind || "Помещение")+"</strong><span class='ms-company-state'>"+statuses[o.state]+(b.invoicePaidAt && o.state==="active" ? " · Оплачено" : "")+"</span>"+
           (meta ? "<p class='small muted'>"+meta+"</p>" : "")+
-          "<div class='ms-document-actions'>"+documentButtons(b)+invoicePayButton(b)+(item ? "<a class='link-btn' href='#/booking?item="+encodeURIComponent(item.id)+"'>Забронировать снова</a>" : "")+"</div></div>";
+          "<div class='ms-document-actions'>"+documentButtons(b)+invoicePayButton(b)+
+          (o.state==="active" ? "<button type='button' class='ms-document-link' data-company-cancel='"+esc(b.id)+"'>Отменить бронь</button>" : "")+(item ? "<a class='link-btn' href='#/booking?item="+encodeURIComponent(item.id)+"'>Забронировать снова</a>" : "")+"</div></div>";
       }).join("") : "<p class='small muted'>"+(orders.length ? "Заказов с таким статусом пока нет." : "Здесь появятся бронирования и счета компании.")+"</p>";
     }
     filter.onchange=renderOrders;
+    $("#company-bookings").onclick=function(event) {
+      var button=event.target.closest("[data-company-cancel]");
+      if (button) openBookingCancellation(button.dataset.companyCancel);
+    };
     renderOrders();
 
     var paperRows=rows.filter(function(b){return documentsFor(b).length;});
