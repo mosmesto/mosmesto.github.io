@@ -74,8 +74,12 @@
     function update(save) {
       const filters = Object.fromEntries(new FormData(form));
       const matches = filterRooms(filters);
-      list.innerHTML = matches.map(renderCard).join("");
-      requestAnimationFrame(() => { if (list.isConnected) onRender(list); });
+      const order = matches.map(room => room.id).join(",");
+      if (list.dataset.order !== order) {
+        list.dataset.order = order;
+        list.innerHTML = matches.map(renderCard).join("");
+        onRender(list);
+      }
       count.textContent = "Найдено: " + matches.length + " из " + rooms.length;
       empty.hidden = matches.length > 0;
       filterUI.render(matches.length);
