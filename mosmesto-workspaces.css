@@ -338,3 +338,47 @@ body:has(:is(.modal.open, #concierge:not(.hidden), .ms-sheet.on, dialog[open])) 
 }
 .booking:has(.ms-completion) .booking-grid { display:block; }
 .booking:has(.ms-completion) :is(.booking-title,#booking-item) { display:none; }
+
+.ms-bonus-choice {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:10px 12px;
+  margin-block:10px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--surface-2);
+  cursor:pointer;
+}
+.ms-bonus-choice.is-applied {
+  border-color:var(--scheme-action);
+  background:color-mix(in srgb,var(--scheme-action) 10%,var(--surface));
+}
+.ms-bonus-choice input { accent-color:var(--acc); margin:4px 0 0; }
+.ms-bonus-choice strong,.ms-bonus-choice small { display:block; }
+.ms-bonus-choice small { color:var(--muted); margin-top:3px; }
+.ms-loyalty-dialog {
+  color:var(--fg);
+  background:var(--surface);
+  width:min(500px,calc(100% - 24px));
+  max-height:calc(100dvh - 26px);
+  padding:0;
+  border:1px solid var(--ms-design-edge);
+  border-radius:16px;
+}
+.ms-loyalty-dialog::backdrop { background:var(--ms-review-shade); }
+.ms-loyalty-dialog-body { padding:14px clamp(12px,3vw,20px) 20px; }
+.ms-loyalty-dialog-body p { margin:8px 0 0; }
+.ms-loyalty-dialog-body [role="status"]:empty { display:none; }
+#ms-bonus-history-list { list-style:none; padding:0; margin:9px 0 0; }
+#ms-bonus-history-list li {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:3px 12px;
+  padding:9px 0;
+  border-top:1px solid var(--border);
+}
+#ms-bonus-history-list small { display:block; color:var(--muted); }
+.ms-bonus-card [data-bonus-history] { margin-inline-start:5px; }

@@ -2917,6 +2917,10 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
           </select></div>
           <div id="company-bookings" aria-live="polite"></div>
         </article>
+        <article class="glass-card ms-business-card ms-bonus-card">
+          <h2>МосМесто Бонус</h2><p id="ms-company-bonus-balance" class="muted small"></p>
+          <button class="ms-document-link" type="button" data-bonus-history>История баллов</button>
+        </article>
         <article class="glass-card ms-business-card" id="company-paperwork"><h2>Счета, договоры и акты</h2><p class="small muted">Скачать документы в PDF</p><div id="company-docs"></div></article>
       </div>
     </div>
@@ -2938,7 +2942,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <div class="glass-card profile" id="profile"></div>
         <div class="glass-card pm-account" id="pm-account"></div>
       </div>
-      <article class="glass-card ms-bonus-card"><h3>МосМесто Бонус</h3><div style="font-size:clamp(24px,4vw,36px);font-weight:750" id="ms-bonus-balance">0 баллов</div><p class="muted small" id="ms-bonus-note"></p><a class="ms-bonus-terms" href="#/subscriptions/loyalty">Условия программы <span aria-hidden="true">→</span></a></article>
+      <article class="glass-card ms-bonus-card"><h3>МосМесто Бонус</h3><div style="font-size:clamp(24px,4vw,36px);font-weight:750" id="ms-bonus-balance">0 баллов</div><p class="muted small" id="ms-bonus-note"></p><a class="ms-bonus-terms" href="#/subscriptions/loyalty">Условия программы <span aria-hidden="true">→</span></a> <button class="ms-document-link" type="button" data-bonus-history>История баллов</button></article>
       <nav class="ms-account-sections" aria-label="Разделы личного кабинета">
         <button type="button" class="glass-card ms-section-btn" data-account-open="ms-doc-dialog"><span class="neon-icon"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8"/></svg></span><span><b>Документы</b><small id="ms-doc-summary">Договоры и акты</small></span><span aria-hidden="true">›</span></button>
         <button type="button" class="glass-card ms-section-btn" data-account-open="ms-history-dialog"><span class="neon-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span><b>История</b><small>Прошлые брони и заявки</small></span><span aria-hidden="true">›</span></button>
@@ -3195,7 +3199,10 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
             <div class="field"><label for="term">Срок аренды</label><select class="input" id="term" name="term"><option value="1">1 месяц</option><option value="3">3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select></div>
           </div>
           <div class="discount-note" id="discount-note"></div>
-          <label class="hidden" id="ms-bonus-choice"><input type="checkbox" name="useBonus"> Списать баллы <span class="small muted" id="ms-bonus-available"></span></label>
+          <label class="hidden ms-bonus-choice" id="ms-bonus-choice">
+            <input type="checkbox" name="useBonus" aria-describedby="ms-bonus-available">
+            <span><strong id="ms-bonus-action">Списать баллы</strong><small id="ms-bonus-available" aria-live="polite"></small></span>
+          </label>
           <h3 class="form-sub">Контакты</h3>
           <div class="field"><input class="input" name="name" type="text" placeholder="Ваше имя" data-v="name" autocomplete="name" data-fill="name"><div class="error-text"></div></div>
           <div class="field"><div class="phone-wrap"><span class="cc">🇷🇺 +7</span><input class="input" name="phone" type="tel" inputmode="tel" placeholder="(000) 000-00-00" data-v="phone" data-mask="phone" autocomplete="tel-national"></div><div class="error-text"></div></div>
@@ -3617,7 +3624,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       </fieldset>
       <div class="plan-advice" role="status"></div>
       <div class="plan-options"></div>
-      <p class="small muted">Бесплатная отмена доступна на «Оптимальном» и «Премиуме» за 24 часа до начала или раньше.</p>
+      <p class="small muted">На «Базовом» отмена без возврата. На «Оптимальном» и «Премиуме» оплата и списанные баллы возвращаются при отмене за 24 часа до начала или раньше.</p>
     </dialog>
   </div>
 </section>
@@ -3644,7 +3651,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <div class="tariff-price"><b>499&nbsp;₽</b> / мес</div>
         <p class="tariff-tag">Для регулярной аренды</p>
         <ul class="tariff-list"><li>До 2 активных бронирований</li><li>Комиссия 5%</li><li>Начисление 2% баллами</li></ul>
-        <div class="tariff-more" id="more-basic"><ul class="tariff-list"><li>Оплата баллами до 10% стоимости аренды</li></ul><p>Для самостоятельных специалистов и небольших команд, которым нужны рабочие пространства без лишних расходов.</p></div>
+        <div class="tariff-more" id="more-basic"><ul class="tariff-list"><li>Оплата баллами до 10% стоимости аренды</li><li>Отмена без возврата оплаты и списанных баллов</li></ul><p>Для самостоятельных специалистов и небольших команд, которым нужны рабочие пространства без лишних расходов.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-basic">Показать полностью</button>
         <a class="btn plan-btn-blue" href="#/pay?plan=basic">Подключить</a>
       </article>
@@ -3653,7 +3660,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <div class="tariff-price"><b>899&nbsp;₽</b> / мес</div>
         <p class="tariff-tag">Для активной работы и бизнеса</p>
         <ul class="tariff-list"><li>До 4 активных бронирований</li><li>Комиссия 2%</li><li>Начисление 4% баллами</li></ul>
-        <div class="tariff-more" id="more-optimal"><ul class="tariff-list"><li>Оплата баллами до 15% стоимости аренды</li><li>Бесплатная отмена за 24 часа до начала аренды</li></ul><p>При расходах на аренду 20 000 ₽ в месяц экономия относительно «Базового» составляет 200 ₽ без учёта баллов.</p></div>
+        <div class="tariff-more" id="more-optimal"><ul class="tariff-list"><li>Оплата баллами до 15% стоимости аренды</li><li>Бесплатная отмена не позднее чем за 24 часа до начала аренды</li></ul><p>При расходах на аренду 20 000 ₽ в месяц экономия относительно «Базового» составляет 200 ₽ без учёта баллов.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-optimal">Показать полностью</button>
         <a class="btn plan-btn-green btn-pulse" href="#/pay?plan=optimal">Подключить</a>
       </article>
@@ -3662,7 +3669,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <div class="tariff-price"><b>1 499&nbsp;₽</b> / мес</div>
         <p class="tariff-tag">Для компаний и команд</p>
         <ul class="tariff-list"><li>Безлимит бронирований</li><li>Комиссия 1%</li><li>Начисление 5% баллами</li></ul>
-        <div class="tariff-more" id="more-premium"><ul class="tariff-list"><li>Оплата баллами до 20% стоимости аренды</li><li>Бесплатная отмена за 24 часа до начала аренды</li><li>Оформление договоров для юридических лиц</li></ul><p>Для компаний с несколькими проектами и меняющимся расписанием.</p></div>
+        <div class="tariff-more" id="more-premium"><ul class="tariff-list"><li>Оплата баллами до 20% стоимости аренды</li><li>Бесплатная отмена не позднее чем за 24 часа до начала аренды</li><li>Оформление договоров для юридических лиц</li></ul><p>Для компаний с несколькими проектами и меняющимся расписанием.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-premium">Показать полностью</button>
         <a class="btn plan-btn-gold" href="#/pay?plan=premium">Подключить</a>
       </article>
@@ -6293,6 +6300,80 @@ var qrcode = function() {
 
   // брони и заявки; «активная» бронь — оплаченная и ещё не закончившаяся
   function bookings() { return store.get("bookings", []); }
+  var FREE_CANCEL_NOTICE = 24 * 3600000;
+  function cancellationTerms(booking) {
+    var plan = PLANS[booking.plan];
+    var eligible = !!plan?.freeCancel && Date.parse(booking.start) - Date.now() >= FREE_CANCEL_NOTICE;
+    return {
+      eligible:eligible,
+      refund:eligible ? Math.max(0, Number(booking.paid) || 0) : 0,
+      returned:eligible ? Math.max(0, Number(booking.bonusSpent) || 0) : 0
+    };
+  }
+  function openBookingCancellation(id) {
+    var booking = activeBookings().find(function(row) { return row.id === id; });
+    if (!booking) return;
+    var dialog = $("#ms-cancel-booking"), form = $("form", dialog);
+    var terms = cancellationTerms(booking);
+    function paint(row, info) {
+      var plan = PLANS[row.plan];
+      $("#ms-cancel-description").textContent = row.title + (plan ? " · Тариф «" + plan.name + "» при бронировании" : "");
+      $("#ms-cancel-terms").textContent = info.eligible
+        ? "До начала аренды не меньше 24 часов. Оплата и списанные баллы возвращаются."
+        : plan?.freeCancel ? "До начала аренды меньше 24 часов. Оплата и списанные баллы не возвращаются."
+          : "По условиям этой брони оплата и списанные баллы не возвращаются.";
+      $("#ms-cancel-refund").textContent = "Возврат " + money(info.refund) + " и " + points(info.returned) + ".";
+    }
+    paint(booking, terms);
+    $("[role=status]", form).textContent = "";
+    form.onsubmit = function(event) {
+      event.preventDefault();
+      var current = activeBookings().find(function(row) { return row.id === id; });
+      if (!current) { dialog.close(); initAccount(); return; }
+      var latest = cancellationTerms(current);
+      if (latest.eligible !== terms.eligible || latest.refund !== terms.refund || latest.returned !== terms.returned) {
+        terms = latest;
+        paint(current, terms);
+        $("[role=status]", form).textContent = "Условия возврата изменились. Проверьте сумму и подтвердите отмену ещё раз.";
+        return;
+      }
+      var reversed = Math.min(bonusBalance() + terms.returned, Math.max(0, Number(current.earned) || 0));
+      updateBooking(id, {cancelled:true, cancelledAt:new Date().toISOString(), refundAmount:terms.refund,
+        bonusReturned:terms.returned, bonusReversed:reversed});
+      changeBonus(terms.returned - reversed);
+      dialog.close();
+      toast("Бронь отменена. Демо-возврат " + money(terms.refund) + ".");
+      initAccount();
+    };
+    dialog.showModal();
+  }
+  function showBonusHistory() {
+    var dialog = $("#ms-bonus-history"), rows = [];
+    function add(booking, value, label, date) {
+      var amount = Math.floor(Number(value) || 0);
+      if (amount && Number.isFinite(Date.parse(date))) rows.push({booking:booking,amount:amount,label:label,date:date});
+    }
+    bookings().forEach(function(booking) {
+      if (booking.invoicePending || isHallRequest(booking)) return;
+      var date = booking.invoicePaidAt || booking.created;
+      add(booking, -booking.bonusSpent, "Списание за бронь", date);
+      add(booking, booking.earned, "Начисление за бронь", date);
+      add(booking, booking.bonusReturned, "Возврат баллов после отмены", booking.cancelledAt);
+      add(booking, -booking.bonusReversed, "Снятие начисленных баллов после отмены", booking.cancelledAt);
+    });
+    rows.sort(function(a,b) { return Date.parse(b.date) - Date.parse(a.date); });
+    $("#ms-bonus-history-balance").textContent = "На счёте " + points(bonusBalance());
+    $("#ms-bonus-history-list").innerHTML = rows.length ? rows.map(function(row) {
+      var meta = fmtDate(row.date) + (row.booking.docNo ? " · Бронь № " + row.booking.docNo : "");
+      return "<li><div><b>" + esc(row.label) + "</b><small>" + esc(meta) + "</small></div><strong>" +
+        (row.amount > 0 ? "+" : "−") + esc(points(Math.abs(row.amount))) + "</strong></li>";
+    }).join("") : "<li class='muted'>Здесь появятся начисления и списания по бронированиям.</li>";
+    dialog.showModal();
+  }
+  document.addEventListener("click", function(event) {
+    if (event.target.closest("[data-bonus-history]") && user()) showBonusHistory();
+  });
+
   function isHallRequest(b) {
     return b.status === "request" || (b.type === "hall" && b.paid == null && !!b.date && !!b.time);
   }
@@ -8131,8 +8212,14 @@ function msIdSuccess(isNew){
     var rent = Math.round(base * (1 - pct));
     var firstRent = mode === "months" ? Math.round(rent / qty) : rent;
     var fee = Math.round(firstRent * p.fee), feeTotal = Math.round(rent * p.fee);
-    var before=firstRent+fee, use=$("#booking-form input[name=useBonus]"), spend=!skipBonus&&use&&use.checked?Math.min(bonusBalance(),Math.floor(firstRent*p.bonusLimit/100)):0, earn=user()?Math.floor(Math.max(0,firstRent-spend)*p.bonusRate/100):0;
-    return { unitPrice: unitPrice, qty: qty, base: base, discounts: discounts, rent: rent, feePct: p.fee, fee: fee, payNow: before-spend, total: rent + feeTotal-spend, bonusSpent:spend, earned:earn };
+    var bonusCap = Math.floor(firstRent * p.bonusLimit / 100);
+    var bonusAvailable = Math.min(bonusBalance(), bonusCap);
+    var use = $("#booking-form input[name=useBonus]");
+    var spend = !skipBonus && use && use.checked ? bonusAvailable : 0;
+    var earn = user() ? Math.floor(Math.max(0, firstRent - spend) * p.bonusRate / 100) : 0;
+    return { unitPrice: unitPrice, qty: qty, base: base, discounts: discounts, rent: rent, feePct: p.fee, fee: fee,
+      payNow: firstRent + fee - spend, total: rent + feeTotal - spend, bonusSpent: spend, earned: earn,
+      bonusAvailable: bonusAvailable };
   }
   function bookingSelection() {
     var form = $("#booking-form"), mode = form.dataset.mode;
@@ -8192,6 +8279,22 @@ function msIdSuccess(isNew){
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
+  function points(value) {
+    var category = new Intl.PluralRules("ru-RU").select(value);
+    return Number(value).toLocaleString("ru-RU") + " " + {one:"балл",few:"балла",many:"баллов",other:"балла"}[category];
+  }
+  function renderBonusChoice(quote, plan, invoice) {
+    var choice = $("#ms-bonus-choice"), balance = bonusBalance();
+    var available = quote.bonusAvailable, applied = quote.bonusSpent, remaining = balance - available;
+    var description = applied ? "Экономия " + money(applied) + ". К оплате " + money(quote.payNow) + "." :
+      "На счёте " + points(balance) + ". До " + plan.bonusLimit + "% стоимости аренды.";
+    if (remaining) description += " Останется " + points(remaining) + ".";
+    choice.classList.toggle("hidden", !available);
+    choice.classList.toggle("is-applied", !!applied);
+    $("input", choice).disabled = invoice || !available;
+    $("#ms-bonus-action").textContent = invoice ? "Баллы при оплате картой" : "Списать " + points(available);
+    $("#ms-bonus-available").textContent = invoice ? "Для оплаты по счёту баллы недоступны." : description;
+  }
   function initBooking() {
     var form = $("#booking-form");
     if (!form) return;
@@ -8250,16 +8353,18 @@ function msIdSuccess(isNew){
       if (+hrs.value > maxH) hrs.value = String(maxH);
       var sel = bookingSelection();
       if (!validBookingTime(sel)) {
+        $("#ms-bonus-choice").classList.add("hidden");
         $("#quote").innerHTML = "<dt>Дата и время</dt><dd>Выберите период аренды</dd>";
         $$(".pay-sum").forEach(function(el) { el.textContent = ""; });
         return;
       }
-      var q = quote(item, sel.mode, sel.qty, p);
+      var payingByInvoice = $("#pay-form").dataset.pm === "invoice";
+      var q = quote(item, sel.mode, sel.qty, p, payingByInvoice);
+      renderBonusChoice(q, p, payingByInvoice);
       var rows = "<dt>Аренда</dt><dd>" + money(q.unitPrice) + " × " + q.qty + (sel.mode === "hours" ? " ч" : " мес") + "</dd>";
       q.discounts.forEach(function (d) { rows += "<dt>" + esc(d.label) + "</dt><dd class='minus'>−" + Math.round(d.pct * 100) + "%</dd>"; });
       rows += "<dt>Сервисный сбор " + Math.round(q.feePct * 100) + "%</dt><dd>" + (q.fee ? "+" + money(q.fee) : "0 ₽") + "</dd>";
-      $("#ms-bonus-choice").classList.toggle("hidden",!bonusBalance()||!bonusLimit()); $("#ms-bonus-available").textContent=bonusBalance()+" баллов · до "+bonusLimit()+"% аренды";
-      if(q.bonusSpent) rows += "<dt>Списано баллов</dt><dd class='minus'>−"+money(q.bonusSpent)+"</dd>";
+      if(q.bonusSpent) rows += "<dt>Списание баллов</dt><dd class='minus'>−"+money(q.bonusSpent)+"</dd>";
       if(q.earned) rows += "<dt>Начислим баллов</dt><dd>+"+q.earned+"</dd>";
       if (sel.mode === "months") rows += "<dt>Итого за " + q.qty + " мес</dt><dd>" + money(q.total) + "</dd>";
       rows += "<dt class='total'>" + (sel.mode === "months" ? "К оплате сейчас (1-й месяц)" : "К оплате") + "</dt><dd class='total'>" + money(q.payNow) + "</dd>";
@@ -8281,6 +8386,9 @@ function msIdSuccess(isNew){
       $("#mode-switch").addEventListener("click", function (e) { var b = e.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode); });
     }
     form.addEventListener("change", upd);
+    $("#pay-form").addEventListener("click", function(event) {
+      if (event.target.closest("[data-pm]")) upd();
+    });
     setMode(param("mode") === "hours" && modes.indexOf("hours") >= 0 ? "hours" : modes.indexOf("months") >= 0 ? "months" : "hours");
     if (limitReached()) showLimit(form);
   }
@@ -8298,7 +8406,7 @@ function msIdSuccess(isNew){
       premium: "Можно держать открытыми пять и более броней одновременно. Сбор вдвое ниже, чем на «Оптимальном»."
     };
     var benefits = {
-      basic: "Самая низкая плата за подписку",
+      basic: "Недорогая подписка, отмена без возврата",
       optimal: "Бесплатная отмена и ещё два места для брони",
       premium: "Любое число броней и самый низкий сбор"
     };
@@ -8487,8 +8595,8 @@ function msIdSuccess(isNew){
         blocks.push({title:"4. Передача и возврат помещения", notes:[
           "Стороны фиксируют состояние помещения и комплект ключей в акте приёма-передачи. К окончанию срока арендатор освобождает помещение и возвращает ключи."
         ]}, {title:"5. Условия отмены", notes:[
-          PLANS[b.plan]?.freeCancel ? "Бесплатная отмена не позднее чем за 24 часа до начала аренды." :
-            "Условия отмены определяются тарифом бронирования."
+          PLANS[b.plan]?.freeCancel ? "При отмене не позднее чем за 24 часа до начала аренды возвращаются оплата и списанные баллы. При более поздней отмене возврата нет." :
+            "При отмене оплата и списанные баллы не возвращаются."
         ]});
       }
     }
@@ -8744,6 +8852,7 @@ function msIdSuccess(isNew){
     $("#company-active-count").textContent=orders.filter(function(o){return o.state==="active";}).length;
     $("#company-invoice-count").textContent=orders.filter(function(o){return o.state==="invoice";}).length;
     $("#company-paid-amount").textContent=money(paid);
+    $("#ms-company-bonus-balance").textContent = "На счёте " + points(bonusBalance());
     $("#company-pending-amount").textContent=money(orders.reduce(function(sum,o){
       return sum+(o.state==="invoice" ? Number(o.booking.amountDue)||0 : 0);
     },0));
@@ -8795,7 +8904,7 @@ function msIdSuccess(isNew){
     initAccountTour();
     msAppApproval();
     var ap = activePlan(), pk = ap ? ap.key : "free", p = PLANS[pk], now = Date.now();
-    $("#ms-bonus-balance").textContent=bonusBalance().toLocaleString("ru-RU")+" баллов";
+    $("#ms-bonus-balance").textContent=points(bonusBalance());
     $("#ms-bonus-note").textContent=bonusRate()?bonusRate()+"% баллами по вашему тарифу · 1 балл = 1 ₽ · списание до "+bonusLimit()+"% аренды":"Подключите подписку, чтобы начислять и использовать баллы";
     var all = bookings(), active = activeBookings();
     active.sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
@@ -8872,16 +8981,9 @@ function msIdSuccess(isNew){
     var cap = $("#capsules");
     cap.innerHTML = caps + (!ap ? "<div class='limit-alert'>Для новых бронирований нужна подписка. <a href='#/subscriptions'>Выбрать тариф</a></div>" :
       limit !== Infinity && active.length >= limit ? "<div class='limit-alert'>Все слоты заняты. " + esc(limitMessage()) + " <a href='#/subscriptions'>Тарифы</a></div>" : "");
-    cap.onclick = function (e) {
-      var x = e.target.closest("[data-cancel]");
-      if (!x) return;
-      if (!x.dataset.sure) { x.dataset.sure = "1"; x.textContent = "Точно отменить?"; return; }
-      var bk = all.filter(function (q) { return q.id === x.dataset.cancel; })[0];
-      var free = p?.freeCancel && new Date(bk.start).getTime() - Date.now() >= 24 * 3600000;
-      updateBooking(bk.id, { cancelled: true, refundAmount: free ? Number(bk.paid) || 0 : 0, cancelledAt: new Date().toISOString() });
-      changeBonus(-(bk.earned||0)+(free?(bk.bonusSpent||0):0));
-      toast(free ? "Бронь отменена бесплатно, вернём " + money(bk.paid || 0) : "Бронь отменена. Бесплатная отмена за 24 часа — на тарифах «Оптимальный» и «Премиум»");
-      initAccount();
+    cap.onclick = function(event) {
+      var button = event.target.closest("[data-cancel]");
+      if (button) openBookingCancellation(button.dataset.cancel);
     };
 
     // история: прошлые и отменённые брони, заявки
@@ -10657,6 +10759,20 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
     </div>
   </div>
 </dialog>
+<dialog id="ms-bonus-history" class="ms-loyalty-dialog" aria-labelledby="ms-bonus-history-title">
+  <header class="ms-document-head"><h2 id="ms-bonus-history-title">История баллов</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()" autofocus>×</button></header>
+  <div class="ms-loyalty-dialog-body"><strong id="ms-bonus-history-balance"></strong><ul id="ms-bonus-history-list"></ul></div>
+</dialog>
+<dialog id="ms-cancel-booking" class="ms-loyalty-dialog" aria-labelledby="ms-cancel-title">
+  <header class="ms-document-head"><h2 id="ms-cancel-title">Отмена брони</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()" autofocus>×</button></header>
+  <form class="ms-loyalty-dialog-body">
+    <strong id="ms-cancel-description"></strong>
+    <p id="ms-cancel-terms"></p><p><b id="ms-cancel-refund"></b></p>
+    <p class="small" role="status"></p>
+    <div class="ms-document-actions"><button class="btn black" type="submit">Подтвердить отмену</button>
+      <button class="btn outline" type="button" onclick="this.closest('dialog').close()">Оставить бронь</button></div>
+  </form>
+</dialog>
 <dialog id="ms-invoice-payment" aria-labelledby="ms-invoice-title">
   <header class="ms-document-head"><h2 id="ms-invoice-title">Оплата счёта</h2><button class="ms-settings-icon" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()" autofocus>×</button></header>
   <form class="ms-invoice-form" novalidate autocomplete="off">
@@ -10696,7 +10812,7 @@ body main>section.section.dark:not(.hero) .muted{color:var(--muted)}
 <link rel="stylesheet" href="mosmesto-site-design.css?v=tariff-colors">
 <link rel="stylesheet" href="account-button.css">
 <link rel="stylesheet" href="service-sections.css">
-<link rel="stylesheet" href="mosmesto-workspaces.css?v=completion-cards">
+<link rel="stylesheet" href="mosmesto-workspaces.css?v=loyalty-cancel">
 <link rel="stylesheet" href="business-photo-preview.css">
 <link rel="stylesheet" href="mosmesto-appearance.css?v=footer-flow">
 <style id="ms-catalog-cards">
