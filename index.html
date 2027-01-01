@@ -3624,7 +3624,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
       </fieldset>
       <div class="plan-advice" role="status"></div>
       <div class="plan-options"></div>
-      <p class="small muted">На «Базовом» отмена без возврата. На «Оптимальном» и «Премиуме» оплата и списанные баллы возвращаются при отмене за 24 часа до начала или раньше.</p>
+      <p class="small muted">На «Базовом» при отмене возвращается 90% уплаченной суммы. Списанные при оплате баллы не возвращаются, начисленные за бронь баллы списываются. На «Оптимальном» и «Премиуме» оплата и списанные баллы возвращаются при отмене за 24 часа до начала или раньше.</p>
     </dialog>
   </div>
 </section>
@@ -3651,7 +3651,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
         <div class="tariff-price"><b>499&nbsp;₽</b> / мес</div>
         <p class="tariff-tag">Для регулярной аренды</p>
         <ul class="tariff-list"><li>До 2 активных бронирований</li><li>Комиссия 5%</li><li>Начисление 2% баллами</li></ul>
-        <div class="tariff-more" id="more-basic"><ul class="tariff-list"><li>Оплата баллами до 10% стоимости аренды</li><li>Отмена без возврата оплаты и списанных баллов</li></ul><p>Для самостоятельных специалистов и небольших команд, которым нужны рабочие пространства без лишних расходов.</p></div>
+        <div class="tariff-more" id="more-basic"><ul class="tariff-list"><li>Оплата баллами до 10% стоимости аренды</li><li>При отмене возвращается 90% уплаченной суммы</li><li>Потраченные баллы не возвращаются, начисленные за бронь баллы списываются</li></ul><p>Для самостоятельных специалистов и небольших команд, которым нужны рабочие пространства без лишних расходов.</p></div>
         <button class="more-btn" type="button" aria-expanded="false" aria-controls="more-basic">Показать полностью</button>
         <a class="btn plan-btn-blue" href="#/pay?plan=basic">Подключить</a>
       </article>
@@ -6092,7 +6092,7 @@ var qrcode = function() {
 
   // тарифы: fee — сервисная комиссия сайта, limit — сколько броней может быть активно одновременно,
   var PLANS = {
-    basic: { name: "Базовый", price: 499, fee: 0.05, limit: 2, bonusRate:2, bonusLimit:10 },
+    basic: { name: "Базовый", price: 499, fee: 0.05, limit: 2, bonusRate:2, bonusLimit:10, cancelRefundRate:0.9 },
     optimal: { name: "Оптимальный", price: 899, fee: 0.02, limit: 4, bonusRate:4, bonusLimit:15, freeCancel:true },
     premium: { name: "Премиум", price: 1499, fee: 0.01, limit: Infinity, bonusRate:5, bonusLimit:20, freeCancel: true, legalDocs: true }
   };
@@ -6304,10 +6304,14 @@ var qrcode = function() {
   function cancellationTerms(booking) {
     var plan = PLANS[booking.plan];
     var eligible = !!plan?.freeCancel && Date.parse(booking.start) - Date.now() >= FREE_CANCEL_NOTICE;
+    var rate = eligible ? 1 : plan?.cancelRefundRate || 0;
+    var paid = Math.max(0, Number(booking.paid) || 0);
+    var returned = eligible ? Math.max(0, Number(booking.bonusSpent) || 0) : 0;
     return {
       eligible:eligible,
-      refund:eligible ? Math.max(0, Number(booking.paid) || 0) : 0,
-      returned:eligible ? Math.max(0, Number(booking.bonusSpent) || 0) : 0
+      refund:Math.round(paid * rate * 100) / 100,
+      returned:returned,
+      reversed:Math.min(bonusBalance() + returned, Math.max(0, Number(booking.earned) || 0))
     };
   }
   function openBookingCancellation(id) {
@@ -6320,9 +6324,11 @@ var qrcode = function() {
       $("#ms-cancel-description").textContent = row.title + (plan ? " · Тариф «" + plan.name + "» при бронировании" : "");
       $("#ms-cancel-terms").textContent = info.eligible
         ? "До начала аренды не меньше 24 часов. Оплата и списанные баллы возвращаются."
-        : plan?.freeCancel ? "До начала аренды меньше 24 часов. Оплата и списанные баллы не возвращаются."
-          : "По условиям этой брони оплата и списанные баллы не возвращаются.";
-      $("#ms-cancel-refund").textContent = "Возврат " + money(info.refund) + " и " + points(info.returned) + ".";
+        : plan?.cancelRefundRate ? "Вернётся " + Math.round(plan.cancelRefundRate * 100) + "% уплаченной суммы. Потраченные баллы не возвращаются."
+          : plan?.freeCancel ? "До начала аренды меньше 24 часов. Оплата и списанные баллы не возвращаются."
+            : "По условиям этой брони оплата и списанные баллы не возвращаются.";
+      $("#ms-cancel-refund").textContent = "Возврат " + money(info.refund) + " и " + points(info.returned) + "." +
+        (info.reversed ? " Из начисленных за бронь спишется " + points(info.reversed) + "." : "");
     }
     paint(booking, terms);
     $("[role=status]", form).textContent = "";
@@ -6331,16 +6337,15 @@ var qrcode = function() {
       var current = activeBookings().find(function(row) { return row.id === id; });
       if (!current) { dialog.close(); initAccount(); return; }
       var latest = cancellationTerms(current);
-      if (latest.eligible !== terms.eligible || latest.refund !== terms.refund || latest.returned !== terms.returned) {
+      if (latest.eligible !== terms.eligible || latest.refund !== terms.refund || latest.returned !== terms.returned || latest.reversed !== terms.reversed) {
         terms = latest;
         paint(current, terms);
-        $("[role=status]", form).textContent = "Условия возврата изменились. Проверьте сумму и подтвердите отмену ещё раз.";
+        $("[role=status]", form).textContent = "Условия возврата изменились. Проверьте сумму и баллы, затем подтвердите отмену ещё раз.";
         return;
       }
-      var reversed = Math.min(bonusBalance() + terms.returned, Math.max(0, Number(current.earned) || 0));
       updateBooking(id, {cancelled:true, cancelledAt:new Date().toISOString(), refundAmount:terms.refund,
-        bonusReturned:terms.returned, bonusReversed:reversed});
-      changeBonus(terms.returned - reversed);
+        bonusReturned:terms.returned, bonusReversed:terms.reversed});
+      changeBonus(terms.returned - terms.reversed);
       dialog.close();
       toast("Бронь отменена. Демо-возврат " + money(terms.refund) + ".");
       initAccount();
@@ -8406,7 +8411,7 @@ function msIdSuccess(isNew){
       premium: "Можно держать открытыми пять и более броней одновременно. Сбор вдвое ниже, чем на «Оптимальном»."
     };
     var benefits = {
-      basic: "Недорогая подписка, отмена без возврата",
+      basic: "Возврат " + Math.round(basic.cancelRefundRate * 100) + "% оплаты при отмене",
       optimal: "Бесплатная отмена и ещё два места для брони",
       premium: "Любое число броней и самый низкий сбор"
     };
@@ -8419,7 +8424,8 @@ function msIdSuccess(isNew){
         "<div><h3>" + esc(plan.name) + "</h3><span>" + money(plan.price) + " / мес.</span></div>" +
         "<div><strong>" + benefits[id] + "</strong><small>" + planLimitText(id) +
         " одновременно, сбор " + Math.round(plan.fee * 100) + "%</small>" +
-        "<small>Возврат баллами " + plan.bonusRate + "%, оплата баллами до " + plan.bonusLimit + "%</small></div>" +
+        "<small>Возврат баллами " + plan.bonusRate + "%, оплата баллами до " + plan.bonusLimit + "%</small>" +
+        (plan.cancelRefundRate ? "<small>Потраченные баллы не возвращаются, начисленные списываются</small>" : "") + "</div>" +
         choice + "</article>";
     }).join("");
     function recommend() {
@@ -8596,7 +8602,9 @@ function msIdSuccess(isNew){
           "Стороны фиксируют состояние помещения и комплект ключей в акте приёма-передачи. К окончанию срока арендатор освобождает помещение и возвращает ключи."
         ]}, {title:"5. Условия отмены", notes:[
           PLANS[b.plan]?.freeCancel ? "При отмене не позднее чем за 24 часа до начала аренды возвращаются оплата и списанные баллы. При более поздней отмене возврата нет." :
-            "При отмене оплата и списанные баллы не возвращаются."
+            PLANS[b.plan]?.cancelRefundRate ? "При отмене возвращается " + Math.round(PLANS[b.plan].cancelRefundRate * 100) +
+              "% уплаченной суммы. Потраченные баллы не возвращаются, начисленные за бронь баллы списываются." :
+              "При отмене оплата и списанные баллы не возвращаются."
         ]});
       }
     }
