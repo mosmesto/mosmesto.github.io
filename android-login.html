@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Вход в приложение · МосМесто</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#dceafc,transparent 65%),#f4f6fb;color:#152743;font:16px/1.5 system-ui;padding:18px}main{background:white;border-radius:26px;padding:clamp(22px,6vw,36px);width:min(100%,410px);box-shadow:0 12px 52px #20396a10}strong{color:#315fac}h1{font-size:25px;line-height:1.2;letter-spacing:-.03em}p{overflow-wrap:anywhere}output{display:block;font-size:36px;font-weight:650;letter-spacing:.15em;font-variant-numeric:tabular-nums}a{display:block;text-align:center;padding:13px;border-radius:14px;background:#285cb2;color:white;text-decoration:none;margin-top:16px;font-weight:600}small{display:block;margin-top:20px;opacity:.72}[hidden]{display:none}
+@media(prefers-color-scheme:dark){body{background:#10182a;color:#ecf4ff}main{background:#1b273b}strong{color:#9bc0ff}}
+</style></head>
+<body><main><strong>МосМесто ID</strong><h1>Вход в приложение</h1><p id="message">Откройте эту страницу из приложения МосМесто.</p><output></output><a hidden id="back">Вернуться в приложение</a><a href="/#/account" id="account">Личный кабинет</a><small>Демонстрационный вход на этом телефоне. Никому не сообщайте код.</small></main>
+<script>
+const message=document.querySelector('#message'),back=document.querySelector('#back'),out=document.querySelector('output');
+window.addEventListener('hashchange',()=>{if(location.hash)location.reload()});
+const args=new URLSearchParams(location.hash.slice(1)),request=args.get('id'),match=args.get('match');
+history.replaceState(null,'',location.pathname);
+async function digest(value){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+}
+function returnLink(result){
+ const pkg='ru.mosmesto.android'+(args.get('preview')==='1'?'.preview':'');
+ back.href='intent://login/'+request+'/'+result+'#Intent;scheme=mosmesto33;package='+pkg+';end';
+ back.hidden=false;
+}
+async function check(){
+ if(window.top!==window||!/^\w{32}$/.test(request)||!/^[a-f0-9]{64}$/.test(match))return;
+ const user=JSON.parse(localStorage.getItem('ms_user')||'null');
+ const accounts=JSON.parse(localStorage.getItem('ms_accounts')||'[]');
+ const matches=async u=>u&&u.kind!=='company'&&u.email&&await digest(request+':'+u.email.trim().toLowerCase())===match;
+ if(!await matches(user)){
+  for(const record of accounts)if(await matches(record)){
+   message.textContent='Войдите на сайте под указанной почтой и повторите запрос из приложения.';return;
+  }
+  message.textContent='В этом браузере нет такого личного профиля. Можно создать профиль в приложении или открыть сайт в браузере, где вы уже вошли.';
+  back.textContent='Создать профиль в приложении';returnLink('new');return;
+ }
+ const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+ const until=Date.now()+300000;
+ const proof=await digest(request+':'+code);
+ const ticket={email:user.email,code,until,request};
+ localStorage.setItem('ms_demo_app_request',JSON.stringify(ticket));
+ message.textContent='Запомните код и нажмите «Вернуться в приложение». Введите его в течение 5 минут.';
+ out.textContent=code;
+ document.querySelector('#account').hidden=true;
+ returnLink(proof);
+ function expire(){
+  out.textContent='';back.hidden=true;message.textContent='Запрос завершён. Для нового входа запросите другой код.';
+  if(JSON.parse(localStorage.getItem('ms_demo_app_request')||'null')?.request===request)localStorage.removeItem('ms_demo_app_request');
+ }
+ setTimeout(expire,300000);
+ window.addEventListener('storage',e=>{if(['ms_user','ms_demo_app_request'].includes(e.key))expire()});
+ window.addEventListener('pageshow',()=>{if(Date.now()>=until)expire()});
+}
+check().catch(()=>{message.textContent='Откройте страницу в обычной вкладке браузера с разрешённым хранилищем.'});
+</script></body></html>
